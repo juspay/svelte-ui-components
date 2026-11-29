@@ -68,7 +68,7 @@ describe('the committed legacy-palette asset', () => {
       join(repoRoot(), 'scripts/codemod/assets/legacy-palette.css'),
       'utf8'
     );
-    const pins = committed.match(/^:root \{/gm) ?? [];
+    const pins = committed.match(/^:where\(:root\) \{/gm) ?? [];
 
     expect(pins.length).toBeGreaterThan(20);
     expect(committed).toContain('--loader-text-color');

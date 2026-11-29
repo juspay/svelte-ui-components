@@ -77,8 +77,19 @@
      so a Combobox with no messages keeps the accessibility tree it had before
      these props existed. */
   const fieldUid = $props.id();
+  const committedIds = $derived(multiple ? selected : value === '' ? [] : [value]);
+  const missingSelectionText = 'Choose an option to continue.';
+  let validationAttempted = $state(false);
+  const missingSelection = $derived(
+    requireSelection && validationAttempted && !disabled && committedIds.length === 0
+  );
+  const displayedError = $derived(
+    missingSelection && (typeof errorMessage !== 'string' || errorMessage.trim() === '')
+      ? missingSelectionText
+      : errorMessage
+  );
   const field = $derived(
-    describeField(fieldUid, { error: errorMessage, info: infoMessage, invalid })
+    describeField(fieldUid, { error: displayedError, info: infoMessage, invalid })
   );
   const describedGroup = $derived(field.describedBy !== null || field.ariaInvalid !== null);
 
@@ -106,12 +117,29 @@
   let inputRef: ReturnType<typeof Input> | null = $state(null);
   const initialValue = untrack(() => value);
   const initialSelected = untrack(() => [...selected]);
-  const committedIds = $derived(multiple ? selected : value === '' ? [] : [value]);
   const initialIds = $derived(
     multiple ? initialSelected : initialValue === '' ? [] : [initialValue]
   );
   let formSelect: HTMLSelectElement | null = $state(null);
   let inputRevision = 0;
+  const selectionInputAttrs = $derived(
+    missingSelection
+      ? {
+          ...inputProperties?.nativeAttrs,
+          'aria-invalid': 'true' as const,
+          'aria-describedby': [inputProperties?.nativeAttrs?.['aria-describedby'], field.errorId]
+            .filter((id) => typeof id === 'string' && id !== '')
+            .join(' ')
+        }
+      : inputProperties?.nativeAttrs
+  );
+
+  // eslint-disable-next-line no-restricted-syntax
+  $effect(() => {
+    if (!requireSelection || committedIds.length > 0) {
+      validationAttempted = false;
+    }
+  });
 
   // Default option selectedness drives native reset before FormData can be read.
   // eslint-disable-next-line no-restricted-syntax
@@ -132,11 +160,22 @@
     if (carrier === null) {
       return;
     }
-    return watchSettledFormReset(
-      carrier,
+    const root = carrier.getRootNode();
+    const host =
+      root instanceof ShadowRoot && root.host.localName === 'sui-combobox' ? root.host : null;
+    const invalid = () => (validationAttempted = true);
+    host?.addEventListener('invalid', invalid);
+    const stop = watchSettledFormReset(
+      host ?? carrier,
       () => ({ value, selected: [...selected], multiple, revision: inputRevision }),
       (previous) => {
-        if (previous.revision !== inputRevision || previous.multiple !== multiple) {
+        validationAttempted = false;
+        // The custom-element host restores both its selection and query defaults.
+        if (
+          host !== null ||
+          previous.revision !== inputRevision ||
+          previous.multiple !== multiple
+        ) {
           return;
         }
         if (multiple) {
@@ -151,6 +190,10 @@
         }
       }
     );
+    return () => {
+      host?.removeEventListener('invalid', invalid);
+      stop();
+    };
   });
 
   function focusAfterValidation(event: FocusEvent & { currentTarget: HTMLSelectElement }): void {
@@ -449,6 +492,15 @@
   }
 </script>
 
+{#snippet selectionError()}
+  <FieldMessage
+    id={field.errorId}
+    text={displayedError}
+    testId={typeof testId === 'string' ? `${testId}-error-message` : null}
+    alert
+  />
+{/snippet}
+
 <div
   class="combobox {classes ?? ''}"
   class:disabled
@@ -491,6 +543,7 @@
         tabindex={-1}
         aria-hidden="true"
         onfocus={focusAfterValidation}
+        oninvalid={() => (validationAttempted = true)}
       >
         {#each initialIds as id (id)}
           <option value={id} selected></option>
@@ -503,6 +556,7 @@
     <div class="combobox-input">
       <Input
         {...inputProperties}
+        nativeAttrs={selectionInputAttrs}
         bind:value={inputValue}
         bind:this={inputRef}
         placeholder={multiple && selected.length > 0 ? '' : placeholder}
@@ -527,6 +581,10 @@
       <div class="combobox-input-suffix">{@render inputSuffix()}</div>
     {/if}
   </div>
+
+  {#if missingSelection && field.showsError}
+    {@render selectionError()}
+  {/if}
 
   {#if open && !disabled}
     <!-- tabindex="-1": Firefox gives keyboard focus to a scroll container that holds no
@@ -643,13 +701,8 @@
   {/if}
 </div>
 
-{#if field.showsError}
-  <FieldMessage
-    id={field.errorId}
-    text={errorMessage}
-    testId={typeof testId === 'string' ? `${testId}-error-message` : null}
-    alert
-  />
+{#if !missingSelection && field.showsError}
+  {@render selectionError()}
 {/if}
 {#if field.showsInfo}
   <FieldMessage

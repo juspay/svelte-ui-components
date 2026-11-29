@@ -1,6 +1,10 @@
 <script lang="ts">
   import FieldMessage from '../_field/FieldMessage.svelte';
-  import { viewportPortalTarget, watchViewport } from '../_interaction/viewport';
+  import {
+    viewportPortalPosition,
+    viewportPortalTarget,
+    watchViewport
+  } from '../_interaction/viewport';
   import { eventHitsInside, registerDismissible } from '../_interaction/dismissal';
   import { getActiveElement } from '../_interaction/focus';
   import { watchFieldsetDisabled } from '../_field/fieldset-disabled';
@@ -476,12 +480,19 @@
 
   let portalStyle: string = $derived.by(() => {
     const placement = portalPlacement;
-    if (placement === null) {
+    if (placement === null || triggerEl === null) {
       return '';
     }
+    const fixed = viewportPortalPosition(
+      viewportPortalTarget(triggerEl, true),
+      placement.left,
+      placement.top
+    );
+    const transform =
+      fixed.transform === '' ? '' : `transform-origin:0 0;transform:${fixed.transform};`;
     const maxWidth = Math.max(0, document.documentElement.clientWidth - 16 - dropdownBorderWidth);
     const minimumRule = `min-width:max(min(${placement.minWidth}px,${maxWidth}px),var(--select-dropdown-min-width,0px));`;
-    return `top:${placement.top}px;left:${placement.left}px;--_select-available-width:${maxWidth}px;${minimumRule}${portalTheme}`;
+    return `top:${fixed.top}px;left:${fixed.left}px;${transform}--_select-available-width:${maxWidth}px;${minimumRule}${portalTheme}`;
   });
 
   const inlineStyle = $derived.by(() => {

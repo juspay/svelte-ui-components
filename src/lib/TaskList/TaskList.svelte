@@ -257,9 +257,9 @@
     flex-shrink: 0;
     align-self: center;
     --button-color: var(--task-list-retry-background, rgba(201, 63, 56, 0.12));
-    --button-text-color: var(--task-list-retry-color, #c93f38);
+    --button-text-color: var(--task-list-retry-color, #a9322c);
     --button-hover-color: var(--task-list-retry-hover-background, rgba(201, 63, 56, 0.2));
-    --button-hover-text-color: var(--task-list-retry-color, #c93f38);
+    --button-hover-text-color: var(--task-list-retry-color, #a9322c);
     --button-border: none;
     --button-padding: var(--task-list-retry-padding, 3px 10px);
     --button-border-radius: var(--task-list-retry-radius, 999px);

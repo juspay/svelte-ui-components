@@ -191,17 +191,32 @@
     }
   }
 
-  /* Small, fixed-height, overflow-clipping card — proves the popover escapes
+  /* Small, overflow-clipping card — proves the popover escapes
      via its document.body portal instead of being cut off (mirrors Menu's
      usePortal clipping demo). */
   .clipper {
     width: 220px;
-    height: 90px;
+    max-width: calc(100% - 26px);
+    min-height: 90px;
     overflow: hidden;
     border: 1px dashed #bbb;
     border-radius: 6px;
     padding: 12px;
     margin: 12px 0 28px;
+  }
+  .clipper :global(.chip-wrap) {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .clipper :global(.chip) {
+    box-sizing: border-box;
+    flex-wrap: wrap;
+  }
+  .clipper :global(.chip-label),
+  .clipper :global(.chip-meta) {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   .clipper-label {
     display: block;

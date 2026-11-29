@@ -5,7 +5,11 @@
     // The Svelte form carrier stays in this shadow root. ElementInternals
     // submits the host's selection to the outer form, one entry per selected
     // ID, independently of any text in the in-trigger search field.
-    extend: formAssociated({ values: 'value', innerControlIsNotTheValue: true }),
+    extend: formAssociated({
+      values: 'value',
+      innerControlIsNotTheValue: true,
+      validationAnchor: '.select-form-control'
+    }),
     props: {
       required: { type: 'Boolean' },
       fieldId: { type: 'String', attribute: 'field-id' },
@@ -63,6 +67,8 @@
   // the JavaScript property name differs.
   let {
     element = $bindable<HTMLSelectElement | null>(null),
+    value = $bindable([]),
+    open = $bindable(false),
     fieldId,
     selectAriaLabel,
     selectAriaLabelledby,
@@ -127,6 +133,8 @@
 <Select
   id={fieldId}
   bind:element
+  bind:value
+  bind:open
   {...props}
   {...dispatchers}
   ariaLabel={selectAriaLabel?.trim() ? selectAriaLabel : referencedLabel}

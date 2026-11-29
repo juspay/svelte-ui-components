@@ -1,10 +1,15 @@
-type FormControl = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+function ownerForm(control: Element): HTMLFormElement | null {
+  const Form = control.ownerDocument.defaultView?.HTMLFormElement;
+  return typeof Form === 'function' && 'form' in control && control.form instanceof Form
+    ? control.form
+    : null;
+}
 
 /** Observe native reset in the control's own tree, including shadow-root forms. */
 export function watchFormReset(
-  control: FormControl,
+  control: Element,
   callback: (event: Event) => void,
-  getForm: () => HTMLFormElement | null = () => control.form
+  getForm: () => HTMLFormElement | null = () => ownerForm(control)
 ): () => void {
   const roots = new Set<EventTarget>();
   let alive = true;
@@ -41,7 +46,7 @@ export function watchFormReset(
 
 /** Reconcile controlled state after the native reset and any consumer veto. */
 export function watchSettledFormReset<T>(
-  control: FormControl,
+  control: Element,
   read: () => T,
   restore: (previous: T) => void
 ): () => void {

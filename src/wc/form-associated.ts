@@ -64,6 +64,10 @@ export type FormValueBinding = {
    * submits exactly what it did before.
    */
   readonly values?: string;
+  /** A mode which makes an empty array authoritative too. */
+  readonly multiple?: string;
+  /** Selector for a control that can receive interactive validation focus. */
+  readonly validationAnchor?: string;
   /**
    * Set when the control's inner native input is NOT its value.
    *
@@ -130,6 +134,7 @@ export function formAssociated(binding: FormValueBinding = {}) {
       binding.indeterminate,
       binding.selected,
       binding.values,
+      binding.multiple,
       disabledProp,
       requiredProp
     ].filter((prop): prop is string => typeof prop === 'string');
@@ -281,22 +286,21 @@ export function formAssociated(binding: FormValueBinding = {}) {
         // `values` names a SEPARATE prop -- Combobox's `selected`, empty in single-select
         // mode -- an empty array means "not multi-selecting" and the single `value` is
         // still authoritative, so the fall-through below has to stay intact.
-        if (Array.isArray(multi) && (multi.length > 0 || valuesProp === valueProp)) {
+        if (
+          Array.isArray(multi) &&
+          (multi.length > 0 || valuesProp === valueProp || readBoolean(this, binding.multiple))
+        ) {
+          if (multi.length === 0) {
+            return null;
+          }
           const name = this.getAttribute('name');
+          const data = new FormData();
           if (typeof name === 'string' && name !== '') {
-            const data = new FormData();
             for (const member of multi) {
               data.append(name, typeof member === 'string' ? member : String(member));
             }
-            // An EMPTY array returns empty FormData, not a fall-through. Once this
-            // prop holds an array it IS the control's value, and "nothing selected"
-            // must submit nothing -- which is what a native `<select multiple>` does,
-            // and what the Svelte build's per-selection hidden inputs do by rendering
-            // none. Falling through sent the array itself down the single-value path,
-            // where `String([])` is '' and the form collected `name=''`: an empty entry
-            // that reads to a server as "the user chose the empty option".
-            return data;
           }
+          return data;
         }
         const inner = binding.innerControlIsNotTheValue === true ? null : this.#innerControl();
         if (inner !== null) {
@@ -345,7 +349,15 @@ export function formAssociated(binding: FormValueBinding = {}) {
           // The anchor is the host: the inner control lives in a shadow root,
           // and reportValidity() must scroll and point at something the user
           // and the form can both see.
-          internals.setValidity({ valueMissing: true }, 'Please fill in this field.', file ?? this);
+          const anchor =
+            typeof binding.validationAnchor === 'string'
+              ? this.shadowRoot?.querySelector(binding.validationAnchor)
+              : null;
+          internals.setValidity(
+            { valueMissing: true },
+            'Please fill in this field.',
+            file ?? (anchor instanceof HTMLElement ? anchor : this)
+          );
           return;
         }
         if (

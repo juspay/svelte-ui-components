@@ -414,6 +414,8 @@
   /* ── Custom layout demo ─────────────────────────────── */
 
   .card-row-theme {
+    min-width: 0;
+    max-width: 100%;
     --card-background: var(--doc-demo-bg);
     --card-border: 1px solid var(--doc-border);
     --card-width: 100%;
@@ -427,6 +429,7 @@
 
   .card-row {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     padding: 12px 16px;
@@ -441,6 +444,8 @@
   }
 
   .row-label-group {
+    min-width: 0;
+    overflow-wrap: anywhere;
     display: flex;
     flex-direction: column;
     gap: 2px;

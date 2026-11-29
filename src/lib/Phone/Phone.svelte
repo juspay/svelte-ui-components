@@ -75,6 +75,7 @@
   .phone-wrapper {
     display: inline-block;
     position: relative;
+    max-width: 100%;
     transform-origin: top left;
     transform: scale(var(--phone-scale, 1));
     rotate: var(--phone-rotation, 0deg);
@@ -83,6 +84,7 @@
   .phone-frame {
     position: relative;
     width: var(--phone-frame-width, 375px);
+    max-width: 100%;
     border-radius: var(--phone-frame-border-radius, 50px);
     padding: var(--phone-frame-padding, 12px);
     box-sizing: border-box;

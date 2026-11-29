@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import AnimatedNumber from '#lib/AnimatedNumber/AnimatedNumber.svelte';
 
   let counter = $state(99);
@@ -25,6 +26,35 @@
     });
   };
 
+  function scrollNumberRow(event: KeyboardEvent & { currentTarget: HTMLDivElement }): void {
+    const region = event.currentTarget;
+    if (
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      region.scrollWidth <= region.clientWidth ||
+      (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+    region.scrollLeft += event.key === 'ArrowRight' ? 40 : -40;
+  }
+
+  function watchNumberRow(region: HTMLDivElement): { destroy(): void } {
+    const update = () => {
+      region.tabIndex = region.scrollWidth > region.clientWidth ? 0 : -1;
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(region);
+    for (const child of region.children) {
+      observer.observe(child);
+    }
+    update();
+    return { destroy: () => observer.disconnect() };
+  }
+
   const randomise = (): void => {
     counter = Math.floor(Math.random() * 10000);
     revenue = Math.floor(Math.random() * 99999999);
@@ -32,6 +62,20 @@
     money = Math.round(Math.random() * 100000) / 100;
   };
 </script>
+
+{#snippet numberRow(label: string, content: Snippet)}
+  <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+  <div
+    class="demo-row big"
+    role="region"
+    aria-label={label}
+    tabindex="-1"
+    onkeydown={scrollNumberRow}
+    use:watchNumberRow
+  >
+    {@render content()}
+  </div>
+{/snippet}
 
 <div class="page-header">
   <span class="category-badge">Data Display</span>
@@ -48,9 +92,10 @@
 </p>
 
 <h3>Click to watch it roll</h3>
-<div class="demo-row big">
+{#snippet numberExample1()}
   <AnimatedNumber value={counter} testId="counter" />
-</div>
+{/snippet}
+{@render numberRow('Rolling counter', numberExample1)}
 <div class="demo-row">
   <button onclick={() => (counter += 1)}>+1</button>
   <button onclick={() => (counter += 7)}>+7</button>
@@ -64,17 +109,19 @@
 </p>
 
 <h3>Grouping, currency and percent</h3>
-<div class="demo-row big">
+{#snippet numberExample2()}
   <AnimatedNumber
     value={revenue}
     format={{ style: 'currency', currency: 'INR' }}
     testId="revenue"
   />
-</div>
-<div class="demo-row big">
+{/snippet}
+{@render numberRow('Currency amount', numberExample2)}
+{#snippet numberExample3()}
   <AnimatedNumber value={money} format={{ style: 'currency', currency: 'USD' }} testId="money" />
   <AnimatedNumber value={percent / 100} format={{ style: 'percent' }} testId="percent" />
-</div>
+{/snippet}
+{@render numberRow('Dollar and percent amounts', numberExample3)}
 <div class="demo-row">
   <button onclick={randomise}>randomise all</button>
   <button onclick={() => (money = 100.01)}>$99.99 &rarr; $100.01</button>
@@ -82,17 +129,19 @@
 </div>
 
 <h3>Indian grouping (the shape changes, not just the digits)</h3>
-<div class="demo-row big">
+{#snippet numberExample4()}
   <AnimatedNumber value={revenue} locale="en-IN" testId="en-in" />
-</div>
+{/snippet}
+{@render numberRow('Indian grouping', numberExample4)}
 <p class="state-display">
   en-IN groups 1,00,000 rather than 100,000 &mdash; the separator positions move.
 </p>
 
 <h3>Pre-formatted strings &mdash; the StatCard case</h3>
-<div class="demo-row big">
+{#snippet numberExample5()}
   <AnimatedNumber value={statValue} testId="stat" />
-</div>
+{/snippet}
+{@render numberRow('Pre-formatted amount', numberExample5)}
 <div class="demo-row">
   <button onclick={cycleStat}>next value</button>
 </div>
@@ -103,20 +152,22 @@
 </p>
 
 <h3>Edge cases</h3>
-<div class="demo-row big">
+{#snippet numberExample6()}
   <AnimatedNumber value={signed} testId="signed" />
   <AnimatedNumber value={0} testId="zero" />
   <AnimatedNumber value={Number.NaN} testId="nan" />
   <AnimatedNumber value={Number.POSITIVE_INFINITY} testId="infinity" />
-</div>
-<div class="demo-row big">
+{/snippet}
+{@render numberRow('Signed and special number values', numberExample6)}
+{#snippet numberExample7()}
   <AnimatedNumber value={3.14159} format={{ minimumFractionDigits: 5 }} testId="fraction" />
   <AnimatedNumber value={98765432109876} testId="huge" />
   <AnimatedNumber value="N/A" testId="no-digits" />
   <!-- A string whose literals include an ordinary space. Durations reach this
-       shape ("12m 15s"), and so does any caller formatting its own value. -->
+         shape ("12m 15s"), and so does any caller formatting its own value. -->
   <AnimatedNumber value="12m 15s" testId="spaced" />
-</div>
+{/snippet}
+{@render numberRow('Fraction and large number values', numberExample7)}
 
 <div class="demo-row">
   <button onclick={() => (signed = signed > 0 ? -signed : Math.abs(signed) || 5)}>flip sign</button>
@@ -135,7 +186,7 @@
   that arrives with a fetch and then sits there &mdash; because without it such a number is static for
   its whole life and the odometer never does anything at all.
 </p>
-<div class="demo-row big">
+{#snippet numberExample8()}
   <AnimatedNumber value={60000} animateOnMount testId="entry" />
   <AnimatedNumber
     value={1240}
@@ -143,13 +194,15 @@
     animateOnMount
     testId="entry-currency"
   />
-</div>
+{/snippet}
+{@render numberRow('Entry animation amounts', numberExample8)}
 
 <h3>Theming through the motion tokens</h3>
-<div class="demo-row big">
+{#snippet numberExample9()}
   <span class="slow"><AnimatedNumber value={counter} testId="slow" /></span>
   <span class="snappy"><AnimatedNumber value={counter} testId="snappy" /></span>
-</div>
+{/snippet}
+{@render numberRow('Motion timing amounts', numberExample9)}
 <p class="state-display">
   Left: <code>--motion-duration: 2s</code>. Right:
   <code>--animated-number-digit-transition-duration: 120ms</code>. Same component, same value.
@@ -164,6 +217,8 @@
     margin-bottom: 0.75rem;
   }
   .demo-row.big {
+    min-width: 0;
+    overflow-x: auto;
     font-size: 2.5rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;

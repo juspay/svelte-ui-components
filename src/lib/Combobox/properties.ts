@@ -31,6 +31,8 @@ export type OptionalComboboxProperties = {
   placeholder?: string;
   disabled?: boolean;
   name?: string;
+  /** Submit committed option IDs and require a selection. */
+  requireSelection?: boolean;
   testId?: string;
   classes?: string;
   noResultsText?: string;

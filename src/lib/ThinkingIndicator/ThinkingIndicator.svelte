@@ -811,16 +811,16 @@
   }
 
   .row-primary {
+    min-width: 0;
     font-weight: var(--thinking-indicator-trace-row-weight, 500);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    overflow-wrap: anywhere;
   }
 
   .row-secondary {
     color: var(--thinking-indicator-trace-secondary-color, #4b5563);
     font-size: var(--thinking-indicator-trace-secondary-font-size, 0.75rem);
-    white-space: nowrap;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   .row-secondary.mono {

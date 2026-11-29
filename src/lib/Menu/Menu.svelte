@@ -1,6 +1,10 @@
 <script lang="ts">
   import { nextEnabledIndex } from '../_interaction/nextEnabledIndex';
-  import { viewportPortalTarget, watchViewport } from '../_interaction/viewport';
+  import {
+    viewportPortalPosition,
+    viewportPortalTarget,
+    watchViewport
+  } from '../_interaction/viewport';
   import { tick, onDestroy } from 'svelte';
   import { SvelteMap } from 'svelte/reactivity';
   import Img from '../Img/Img.svelte';
@@ -124,7 +128,7 @@
     if (!usePortal) {
       return;
     }
-    viewportPortalTarget(node).appendChild(node);
+    viewportPortalTarget(node, true).appendChild(node);
     return { destroy: () => node.remove() };
   };
 
@@ -154,7 +158,10 @@
     // driven entirely by these fixed coordinates. Default into the top-layer
     // z-index band (root stacking context competes with modals/sheets); consumers
     // still override via --menu-z-index.
-    return `position:fixed;left:${left}px;top:${top}px;right:auto;bottom:auto;margin:0;z-index:var(--menu-z-index,1000);`;
+    const fixed = viewportPortalPosition(viewportPortalTarget(menuContainerEl, true), left, top);
+    const transform =
+      fixed.transform === '' ? '' : `transform-origin:0 0;transform:${fixed.transform};`;
+    return `position:fixed;left:${fixed.left}px;top:${fixed.top}px;right:auto;bottom:auto;margin:0;${transform}z-index:var(--menu-z-index,1000);`;
   });
 
   let selectableItems: MenuItem[] = $derived(

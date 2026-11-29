@@ -31,7 +31,7 @@
 </div>
 
 <div class="demo-row" style="max-width: 400px;">
-  <h3>Blocklist entry (with onadd/ondismiss)</h3>
+  <h3 class="blocklist-heading">Blocklist entry (with onadd/ondismiss)</h3>
   <ChipInput
     bind:values={blockedEmails}
     placeholder="e.g. name@example.com"
@@ -101,6 +101,10 @@
 </div>
 
 <style>
+  .blocklist-heading {
+    overflow-wrap: anywhere;
+  }
+
   :global(.chip-input-accent) {
     --chip-input-pill-background: #d1ecf1;
     --chip-input-pill-color: #0c5460;

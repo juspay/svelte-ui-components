@@ -1351,7 +1351,7 @@
     ]}
     classes="custom-cell-table"
     sortableColumns={[0, 3]}
-    --table-row-hover-background="#f8fafc"
+    --table-row-hover-background="light-dark(#f8fafc, #252535)"
     --table-header-text-transform="uppercase"
     --table-header-font-size="12px"
   >
@@ -1382,7 +1382,7 @@
       ['AirPods Pro', 'Audio', '$249']
     ]}
     onrowclick={handleRowClick}
-    --table-row-hover-background="#f0f9ff"
+    --table-row-hover-background="light-dark(#f0f9ff, #252535)"
   />
   {#if clickedRow}
     <p style="margin-top: 8px; color: var(--doc-text-muted, #64748b); font-size: 14px;">
@@ -1512,7 +1512,7 @@
     onrowclick={(rowIndex, rowData) => {
       lastCellTestId = getCellTestId(rowData, rowData[0], rowIndex);
     }}
-    --table-row-hover-background="#f0f9ff"
+    --table-row-hover-background="light-dark(#f0f9ff, #252535)"
   />
   {#if lastCellTestId}
     <p class="state-display">Last clicked row data-pw prefix: {lastCellTestId}</p>

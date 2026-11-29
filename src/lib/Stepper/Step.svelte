@@ -21,6 +21,10 @@
   // comes first in the document — naming a step after a different Stepper's.
   const uid = $props.id();
   const labelId = `step-label-${uid}`;
+  const numberId = `step-number-${uid}`;
+  const hasVisibleNumber = $derived(
+    !(typeof icon === 'string' && icon.length > 0) && status !== 'in-progress'
+  );
 
   const handleStepClick = (): void => {
     onclick?.({ selectedIndex: stepIndex });
@@ -65,7 +69,11 @@
   role={suppressRoleAndTabindex ? null : 'button'}
   tabindex={suppressRoleAndTabindex ? null : 0}
   aria-label={suppressRoleAndTabindex ? null : (ariaLabel ?? null)}
-  aria-labelledby={suppressRoleAndTabindex || ariaLabel ? null : labelId}
+  aria-labelledby={suppressRoleAndTabindex || ariaLabel
+    ? null
+    : hasVisibleNumber
+      ? `${numberId} ${labelId}`
+      : labelId}
   aria-current={status === 'active' ? 'step' : null}
 >
   {#if typeof icon === 'string' && icon.length > 0}
@@ -99,7 +107,7 @@
     </div>
   {:else}
     <div class="step-index-container">
-      <div class="step-index-text">
+      <div class="step-index-text" id={numberId}>
         {stepIndex}
       </div>
     </div>

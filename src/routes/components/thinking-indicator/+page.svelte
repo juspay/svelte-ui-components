@@ -380,7 +380,9 @@
   }
 
   .trace-host {
-    max-width: 520px;
+    box-sizing: border-box;
+    max-width: min(100%, 520px);
+    min-width: 0;
     padding: 14px 16px;
     border-radius: 12px;
     background: var(--doc-input-bg);

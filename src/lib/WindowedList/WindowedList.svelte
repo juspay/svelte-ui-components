@@ -1,5 +1,6 @@
 <script lang="ts" generics="T">
   import { tick } from 'svelte';
+  import { getActiveElement, getFocusTrapBoundary } from '../_interaction/focus';
   import Button from '../Button/Button.svelte';
   import type { WindowedListProperties } from './properties';
 
@@ -76,7 +77,11 @@
     if (start === 0) {
       return;
     }
-    const firstRow = controlEl?.nextElementSibling ?? null;
+    const control = controlEl;
+    const list = control?.parentElement ?? null;
+    const focused = getActiveElement(control);
+    const controlOwnedFocus = control?.matches(':focus-within') === true;
+    const firstRow = control?.nextElementSibling ?? null;
     const before = firstRow instanceof HTMLElement ? firstRow.getBoundingClientRect().top : null;
     reveal = { key: keyAt(Math.max(0, start - step)) };
     await tick();
@@ -87,6 +92,48 @@
         scroller.scrollTop += delta;
       }
     }
+    if (!controlOwnedFocus || start !== 0 || list === null || !list.isConnected) {
+      return;
+    }
+    const active = getActiveElement(list);
+    if (active !== null && active !== list.ownerDocument.body && active !== focused) {
+      // A different control took focus while the reveal was rendering.
+      return;
+    }
+    const row = list.firstElementChild;
+    if (!(row instanceof HTMLElement)) {
+      return;
+    }
+    const firstTabbable = getFocusTrapBoundary(list).first;
+    const target = firstTabbable === row ? row : (getFocusTrapBoundary(row).first ?? row);
+    if (focusRevealedRow(target)) {
+      return;
+    }
+    if (firstTabbable !== null && focusRevealedRow(firstTabbable)) {
+      return;
+    }
+    // A consumer can render an unavailable first row (for example a disabled button).
+    const scroller = scrollParent(list);
+    if (scroller !== null) {
+      focusRevealedRow(scroller);
+    }
+  }
+
+  function focusRevealedRow(target: HTMLElement): boolean {
+    const temporaryTabIndex = target.tabIndex < 0 && !target.hasAttribute('tabindex');
+    if (temporaryTabIndex) {
+      target.tabIndex = -1;
+    }
+    target.focus({ preventScroll: true });
+    const focused = target.matches(':focus-within');
+    if (temporaryTabIndex) {
+      if (focused) {
+        target.addEventListener('blur', () => target.removeAttribute('tabindex'), { once: true });
+      } else {
+        target.removeAttribute('tabindex');
+      }
+    }
+    return focused;
   }
 </script>
 

@@ -196,7 +196,7 @@ order listed below rather than relying on `var()` fallback.
 | `--command-menu-group-heading-padding`        | `8px 12px 4px` | padding        | Padding of each group heading label.            |
 | `--command-menu-group-heading-font-size`      | `12px`         | font-size      | Font size of group heading labels.              |
 | `--command-menu-group-heading-font-weight`    | `600`          | font-weight    | Font weight of group heading labels.            |
-| `--command-menu-group-heading-color`          | `#94a3b8`      | color          | Text color of group heading labels.             |
+| `--command-menu-group-heading-color`          | `#475569`      | color          | Text color of group heading labels.             |
 | `--command-menu-group-heading-text-transform` | `uppercase`    | text-transform | Text transform applied to group heading labels. |
 | `--command-menu-group-heading-letter-spacing` | `0.05em`       | letter-spacing | Letter spacing of group heading labels.         |
 
@@ -226,7 +226,7 @@ order listed below rather than relying on `var()` fallback.
 | `--command-menu-kbd-border-radius`        | `4px`               | border-radius    | Corner rounding of keyboard shortcut badges.                                                            |
 | `--command-menu-kbd-background`           | `#f1f5f9`           | background-color | Background color of keyboard shortcut badges.                                                           |
 | `--command-menu-kbd-border`               | `1px solid #e2e8f0` | border           | Border of keyboard shortcut badges.                                                                     |
-| `--command-menu-kbd-color`                | `#64748b`           | color            | Text color of keyboard shortcut badges.                                                                 |
+| `--command-menu-kbd-color`                | `#475569`           | color            | Text color of keyboard shortcut badges.                                                                 |
 | `--command-menu-kbd-font-size`            | `11px`              | font-size        | Font size of keyboard shortcut badge text.                                                              |
 | `--command-menu-kbd-font-family`          | `inherit`           | font-family      | Font family of keyboard shortcut badge text.                                                            |
 | `--command-menu-kbd-font-weight`          | `500`               | font-weight      | Font weight of keyboard shortcut badge text.                                                            |

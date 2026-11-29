@@ -120,7 +120,7 @@ test('WC informational Stepper preserves list text while interactive steps retai
   await page.keyboard.press('Tab');
   const prepare = page
     .locator('#step-active')
-    .getByRole('button', { name: 'Prepare', exact: true });
+    .getByRole('button', { name: '1 Prepare', exact: true });
   await expect(prepare).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.locator('#step-active')).toHaveAttribute('data-selected', '1');

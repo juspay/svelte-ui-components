@@ -555,6 +555,7 @@
   --command-menu-item-active-background: #252535;
   --command-menu-item-active-color: #d1d5db;
   --command-menu-item-color: #9ca3af;
+  --command-menu-group-heading-color: #94a3b8;
   --command-menu-kbd-background: #252535;
   --command-menu-kbd-color: #9ca3af;
 
@@ -722,6 +723,7 @@
 
   /* Scroller */
   --scroller-focus-outline: 2px solid #818cf8;
+  --scroller-fade-surface: #1e1e2e;
   --scroller-arrow-background: #1e1e2e;
   --scroller-arrow-color: #d1d5db;
   --scroller-arrow-hover-background: #252535;

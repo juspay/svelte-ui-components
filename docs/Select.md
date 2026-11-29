@@ -116,6 +116,8 @@ An SVG source is **inlined into the component's DOM**, so an icon drawn with `cu
 
 `Home`/`End` operate on the same row list as arrow-key navigation, including the `showSelectAll` row when present — it is never skipped, since it has no `disabled` concept. A row is only skipped when its own `item.disabled` is `true`; `ArrowUp`/`ArrowDown` are unchanged and can still land on a disabled row (e.g. from an adjacent enabled row), but selecting it — by click, `Enter`, or `Space` — is a no-op, same as clicking it directly.
 
+In an open non-searchable list, type a letter or prefix to move to a matching enabled option. Repeated letters cycle through matches. Press Enter to commit.
+
 ## Props
 
 | Prop             | Type                                                                     | Required | Default        | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |

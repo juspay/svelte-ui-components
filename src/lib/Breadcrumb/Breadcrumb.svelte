@@ -42,12 +42,15 @@
     padding: 0;
     margin: 0;
     gap: var(--breadcrumb-list-gap);
-    flex-wrap: var(--breadcrumb-flex-wrap, nowrap);
+    flex-wrap: var(--breadcrumb-flex-wrap, wrap);
     align-items: center;
   }
 
   .breadcrumb-item {
     display: flex;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
     align-items: center;
   }
 

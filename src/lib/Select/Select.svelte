@@ -44,6 +44,7 @@
     selectAllLabel = 'Select all',
     showSelectedTick = false,
     triggerSummary,
+    triggerPrefix,
     testId,
     itemTestId,
     onchange,
@@ -344,6 +345,11 @@
     const compact = items.find((item) => item.id === value.at(0))?.displayLabel;
     return typeof compact === 'string' && compact.trim().length > 0 ? compact : displayText;
   });
+
+  // "Status: " before the value in a single-choice, non-searchable trigger; empty otherwise.
+  let prefixText = $derived(
+    typeof triggerPrefix === 'string' && triggerPrefix.length > 0 ? `${triggerPrefix}: ` : ''
+  );
 
   let highlightedOptionId: string | null = $derived(
     open && !disabled && highlightedIndex >= 0 && highlightedIndex < optionRows.length
@@ -1184,10 +1190,10 @@
             title={triggerText !== displayText ? displayText : void 0}
           >
             {#if displayText.length > 0 && triggerText !== displayText}
-              <span aria-hidden="true">{triggerText}</span><span class="select-a11y-value"
-                >{displayText}</span
+              <span aria-hidden="true">{prefixText}{triggerText}</span><span
+                class="select-a11y-value">{displayText}</span
               >
-            {:else}{displayText.length > 0 ? displayText : placeholder}{/if}
+            {:else}{prefixText}{displayText.length > 0 ? displayText : placeholder}{/if}
           </span>
         {/if}
         <!-- eslint-disable svelte/no-at-html-tags -->

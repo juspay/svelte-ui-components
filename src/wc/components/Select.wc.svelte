@@ -21,6 +21,7 @@
       multiple: { type: 'Boolean', reflect: true },
       searchable: { type: 'Boolean', reflect: true },
       searchPosition: { type: 'String', attribute: 'search-position' },
+      triggerPrefix: { type: 'String', attribute: 'trigger-prefix' },
       placeholder: { type: 'String', reflect: true },
       selectAriaLabel: { type: 'String', attribute: 'aria-label', reflect: true },
       selectAriaLabelledby: { type: 'String', attribute: 'aria-labelledby' },

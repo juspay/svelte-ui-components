@@ -153,6 +153,21 @@ What `shrinkable` sets, and what it leaves alone:
 <Button text={saving ? 'Saving…' : 'Save'} loading={saving} onclick={save} />
 ```
 
+### Async onclick
+
+With `trackPending`, an `onclick` that returns a Promise needs no flag of its own: the button shows the loader and ignores clicks until the Promise settles. A Promise that resolves `false`, or rejects, shows an error toast when `errorMessage` is set. Without `trackPending` an async handler leaves the button enabled, as before (so a handler that awaits a modal or a navigation is unaffected).
+
+```svelte
+<Button
+  trackPending
+  iconOnly
+  ariaLabel="Reload"
+  icon={refreshIcon}
+  errorMessage="Couldn't refresh. Showing the data loaded earlier."
+  onclick={async () => (await reload()).ok}
+/>
+```
+
 ### Coming from 1.x
 
 Three opt-ins restore 1.x behaviour without changing anything for current consumers:
@@ -225,6 +240,8 @@ With `href` the button renders as a styled `<a>`. A disabled link is rendered in
 | title                | `string`                                                          | No       | `-`         | Native `title`, rendered as the browser's own hover tooltip. Distinct from `ariaLabel`, which names the control for assistive tech without any visible affordance — an icon-only button generally wants both.                                              |
 | statusText           | `string`                                                          | No       | `-`         | Opt-in sr-only `role="status"` polite live region beside the button (never around it), e.g. "Copied" after a copy click. Pass `""` to keep it mounted before its first announcement.                                                                       |
 | statusTestId         | `string`                                                          | No       | `-`         | Value for the `data-pw` attribute on the `statusText` region.                                                                                                                                                                                              |
+| errorMessage         | `string`                                                          | No       | `-`         | Error toast text for a tracked (`trackPending`) async `onclick` that resolves `false` or rejects. Unset shows no toast (a rejection is then re-thrown).                                                                                                    |
+| trackPending         | `boolean`                                                         | No       | `false`     | Opt in to tracking an async `onclick`: the loader and disabled state last until the returned Promise settles; `false` or a rejection shows the `errorMessage` toast.                                                                                       |
 | style                | `string`                                                          | No       | `-`         | Inline style applied to the outer `.button-container`. Use for per-instance dynamic values a static class can't express (e.g. a CSS custom property driven by runtime state, `--offset: {n}px`). Prefer `classes`/`--button-*` tokens for anything static. |
 | role                 | `string`                                                          | No       | `-`         | Overrides the default ARIA role of the button element. Use `'option'` when the button represents a selectable item in a listbox pattern, or `'tab'` for tab-like navigation.                                                                               |
 | classes              | `string`                                                          | No       | `-`         | CSS class string applied to the component's top-level element. Useful for theming — define classes with CSS variable overrides (e.g., `.btn-primary { --button-color: #0070f3; }`) and pass them to create variant styles.                                 |

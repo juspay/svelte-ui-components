@@ -1,3 +1,5 @@
+import { composedParent } from './focusable';
+
 /** Position reads can follow nested scroll events without running more than once per frame. */
 export function watchViewport(onChange: () => void, coalesce = true): () => void {
   let frame: number | null = null;
@@ -36,28 +38,49 @@ export function viewportPortalTarget(node: Node, withinDialog = false): Node {
   return typeof ShadowRoot !== 'undefined' && root instanceof ShadowRoot ? root : document.body;
 }
 
-/** Convert a viewport anchor to a transformed dialog's fixed-position space. */
+/** Convert viewport coordinates to the portal's actual fixed-position space. */
 export function viewportPortalPosition(target: Node, left: number, top: number) {
   const unchanged = { left, top, transform: '' };
-  if (typeof HTMLDialogElement === 'undefined' || !(target instanceof HTMLDialogElement)) {
-    return unchanged;
-  }
-  const style = target.ownerDocument.defaultView?.getComputedStyle(target);
+  const owner = target?.ownerDocument;
   if (
-    ![style?.transform, style?.translate, style?.rotate, style?.scale].some(
-      (value) => typeof value === 'string' && value !== '' && value !== 'none'
-    )
+    owner === null ||
+    typeof owner === 'undefined' ||
+    typeof Element === 'undefined' ||
+    typeof ShadowRoot === 'undefined'
   ) {
     return unchanged;
   }
+  let ancestor =
+    target instanceof Element ? target : target instanceof ShadowRoot ? target.host : null;
+  const view = owner.defaultView;
+  while (ancestor !== null) {
+    const style = view?.getComputedStyle(ancestor);
+    if (
+      [
+        style?.transform,
+        style?.translate,
+        style?.rotate,
+        style?.scale,
+        style?.filter,
+        style?.backdropFilter,
+        style?.perspective
+      ].some((value) => typeof value === 'string' && value !== '' && value !== 'none')
+    ) {
+      break;
+    }
+    ancestor = composedParent(ancestor);
+  }
+  if (ancestor === null) {
+    return unchanged;
+  }
 
-  // Fixed offsets are relative to the dialog's padding box when it has a transform.
-  // Measure its origin and basis so scroll, the transform origin and combined 2D
-  // transforms all agree with the coordinates the browser actually paints.
-  const probe = target.ownerDocument.createElement('span');
+  // Measure inside the portal itself. A containing block can be outside its
+  // shadow tree, and measuring inside the ancestor would miss the portal's
+  // actual origin and basis when nested transforms or scrolling are present.
+  const probe = owner.createElement('span');
   probe.style.cssText =
-    'position:fixed;left:0;top:0;width:0;height:0;padding:0;border:0;margin:0;visibility:hidden';
-  target.append(probe);
+    'all:initial;position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none';
+  target.appendChild(probe);
   const origin = probe.getBoundingClientRect();
   probe.style.left = '100px';
   const x = probe.getBoundingClientRect();

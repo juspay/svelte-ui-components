@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { fixtureBaseURL } from './support/fixture-server';
 import { gotoHydrated } from './support/hydrated';
+import { gotoWcTestHost } from './support/wc-test-host';
 
 const fixture = `${fixtureBaseURL}/usability-repairs/`;
 
@@ -166,7 +167,7 @@ test.describe('consumer usability repairs', () => {
       ['Invoice', 'Opens the shipment invoice']
     ]) {
       const trigger = dialog.getByRole('button', { name: label, exact: true });
-      await trigger.hover();
+      await trigger.focus();
       const bubble = dialog.getByRole('tooltip').filter({ hasText: text });
       await expect(bubble).toBeVisible();
       const triggerBox = await trigger.boundingBox();
@@ -458,4 +459,285 @@ test('dark theme preserves readable table hover rows, embedded text and scroller
   await gotoHydrated(page, '/components/scroller');
   const gradient = page.locator('.scroller .gradient-end').filter({ visible: true }).first();
   await expect(gradient).toHaveCSS('background-image', /rgb\(30, 30, 46\)/);
+});
+
+test.describe('post-merge custom-element regressions', () => {
+  test.beforeEach(async ({ page }) => {
+    await gotoWcTestHost(page);
+    await page.addScriptTag({ path: 'dist-wc/index.js', type: 'module' });
+  });
+
+  for (const requireSelection of [false, true]) {
+    test(`compiled Combobox resets visible and submitted country together (requireSelection=${requireSelection})`, async ({
+      page
+    }) => {
+      await page.evaluate(async (required) => {
+        await customElements.whenDefined('sui-combobox');
+        const form = document.createElement('form');
+        const combo = document.createElement('sui-combobox');
+        Object.assign(combo, {
+          name: 'country',
+          value: 'us',
+          inputValue: 'US',
+          requireSelection: required,
+          items: [
+            { id: 'us', label: 'US' },
+            { id: 'ca', label: 'Canada' }
+          ]
+        });
+        combo.setAttribute('aria-label', 'Shipping country');
+        const reset = document.createElement('button');
+        reset.type = 'reset';
+        reset.textContent = 'Reset checkout';
+        form.append(combo, reset);
+        document.body.append(form);
+      }, requireSelection);
+      const combo = page.getByRole('combobox', { name: 'Shipping country' });
+      const form = page.locator('form');
+      const reset = page.getByRole('button', { name: 'Reset checkout' });
+      const submitted = () =>
+        form.evaluate((element) => new FormData(element as HTMLFormElement).get('country'));
+      await expect(combo).toHaveValue('US');
+      await combo.fill('Can');
+      await page.getByRole('option', { name: 'Canada', exact: true }).click();
+      await expect.poll(submitted).toBe('ca');
+      await form.evaluate((element) =>
+        element.addEventListener('reset', (event) => event.preventDefault(), { once: true })
+      );
+      await reset.click();
+      await expect(combo).toHaveValue('Canada');
+      expect(await submitted()).toBe('ca');
+      await reset.click();
+      await expect(combo).toHaveValue('US');
+      await expect.poll(submitted).toBe('us');
+    });
+  }
+
+  test('required compiled Combobox focuses the search field and shows its error', async ({
+    page
+  }) => {
+    const focusErrors: string[] = [];
+    page.on('console', (message) => {
+      if (
+        message.type() === 'error' &&
+        /invalid form control.*not focusable/i.test(message.text())
+      ) {
+        focusErrors.push(message.text());
+      }
+    });
+    await page.evaluate(async () => {
+      await customElements.whenDefined('sui-combobox');
+      const form = document.createElement('form');
+      form.id = 'checkout';
+      const combo = document.createElement('sui-combobox');
+      Object.assign(combo, {
+        name: 'country',
+        requireSelection: true,
+        items: [{ id: 'us', label: 'US' }]
+      });
+      combo.setAttribute('aria-label', 'Shipping country');
+      const save = document.createElement('button');
+      save.type = 'submit';
+      save.textContent = 'Save checkout';
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        form.dataset.country = String(new FormData(form).get('country'));
+      });
+      form.append(combo, save);
+      document.body.append(form);
+    });
+    const combo = page.getByRole('combobox', { name: 'Shipping country' });
+    await expect(combo).toBeVisible();
+    await page.getByRole('button', { name: 'Save checkout' }).click();
+    await expect(combo).toBeFocused();
+    await expect(combo).toHaveAttribute('aria-invalid', 'true');
+    await expect(combo).toHaveAccessibleDescription('Choose an option to continue.');
+    await expect(page.getByRole('alert')).toHaveText('Choose an option to continue.');
+    await page
+      .locator('sui-combobox')
+      .evaluate((element) => Reflect.set(element, 'inputProperties', { useTextArea: true }));
+    await expect(combo).toHaveJSProperty('tagName', 'TEXTAREA');
+    await page.locator('#checkout').evaluate((form) => {
+      (form as HTMLFormElement).requestSubmit();
+    });
+    await expect(combo).toBeFocused();
+    await expect(combo).toHaveAccessibleDescription('Choose an option to continue.');
+    await combo.fill('us');
+    await page.getByRole('option', { name: 'US', exact: true }).click();
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(combo).not.toHaveAttribute('aria-invalid', 'true');
+    await page.getByRole('button', { name: 'Save checkout' }).click();
+    await expect(page.locator('#checkout')).toHaveAttribute('data-country', 'us');
+    expect(focusErrors).toEqual([]);
+  });
+
+  test('compiled Select stays anchored in a scaled native dialog across shadow DOM', async ({
+    page
+  }) => {
+    await page.evaluate(async () => {
+      await customElements.whenDefined('sui-select');
+      const dialog = document.createElement('dialog');
+      dialog.style.cssText =
+        'width:320px;height:150px;padding:20px;overflow:visible;transform:translate(44px, 28px) scale(.8)';
+      const select = document.createElement('sui-select');
+      Object.assign(select, {
+        items: [
+          { id: 'us', label: 'US' },
+          { id: 'ca', label: 'Canada and the northern territories' }
+        ],
+        value: ['us'],
+        usePortal: true
+      });
+      select.setAttribute('aria-label', 'Destination country');
+      dialog.append(select);
+      document.body.append(dialog);
+      dialog.showModal();
+    });
+    const combo = page.getByRole('combobox', { name: 'Destination country' });
+    await combo.click();
+    const menu = page.getByRole('listbox', { name: 'Destination country' });
+    await expect(menu).toBeVisible();
+    await expect
+      .poll(async () => {
+        const [anchor, panel] = await Promise.all([combo.boundingBox(), menu.boundingBox()]);
+        return anchor === null || panel === null
+          ? Number.POSITIVE_INFINITY
+          : Math.max(Math.abs(panel.x - anchor.x), Math.abs(panel.y - anchor.y - anchor.height));
+      })
+      .toBeLessThan(12);
+    await menu.getByRole('option', { name: 'Canada and the northern territories' }).click();
+    await expect(combo).toContainText('Canada and the northern territories');
+  });
+
+  test('compiled Tooltip stays centered in a filtered native dialog', async ({ page }) => {
+    await page.evaluate(async () => {
+      await customElements.whenDefined('sui-tooltip');
+      const dialog = document.createElement('dialog');
+      dialog.style.cssText =
+        'width:320px;height:150px;padding:20px;overflow:visible;filter:brightness(1)';
+      const tooltip = document.createElement('sui-tooltip');
+      Object.assign(tooltip, { text: 'Shows the invoice total', usePortal: true });
+      const other = document.createElement('button');
+      other.textContent = 'Other billing control';
+      const trigger = document.createElement('button');
+      trigger.textContent = 'Invoice information';
+      tooltip.append(trigger);
+      dialog.append(other, tooltip);
+      document.body.append(dialog);
+      dialog.showModal();
+    });
+    const trigger = page.getByRole('button', { name: 'Invoice information' });
+    await trigger.focus();
+    const bubble = page.getByRole('tooltip').filter({ hasText: 'Shows the invoice total' });
+    await expect(bubble).toBeVisible();
+    const [anchor, tip] = await Promise.all([trigger.boundingBox(), bubble.boundingBox()]);
+    if (anchor === null || tip === null) {
+      throw new Error('Missing tooltip geometry');
+    }
+    expect(Math.abs(tip.x + tip.width / 2 - (anchor.x + anchor.width / 2))).toBeLessThan(12);
+    expect(Math.abs(anchor.y - tip.y - tip.height)).toBeLessThan(24);
+  });
+});
+
+test('the clipping-card demo keeps the edit label and counts inside the card at 200% text size', async ({
+  page
+}) => {
+  await page.setViewportSize({ width: 320, height: 850 });
+  await gotoHydrated(page, '/components/tool-call-log');
+  await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
+  const card = page.getByTestId('tool-call-log-clipper');
+  const chip = page.getByTestId('tool-call-log-clip-demo-chip-0');
+  await chip.focus();
+  const outer = await card.boundingBox();
+  if (outer === null) {
+    throw new Error('Missing clipping card');
+  }
+  const contained = await chip.evaluate((node, box) => {
+    return [node, ...node.querySelectorAll('.chip-label, .chip-meta, .diffstat-pill')].every(
+      (part) => {
+        const range = document.createRange();
+        range.selectNodeContents(part);
+        const area = range.getBoundingClientRect();
+        return area.right <= box.x + box.width && area.bottom <= box.y + box.height;
+      }
+    );
+  }, outer);
+  expect(contained).toBe(true);
+  await page.keyboard.press('Enter');
+  await expect(chip).toHaveAttribute('aria-expanded', 'true');
+});
+
+test('the numbered Stepper exposes meaningful visible badge text', async ({ page }) => {
+  await gotoHydrated(page, '/components/stepper');
+  await expect(page.getByRole('button', { name: '1 Cart Done', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '2 Shipping ETA 2d', exact: true })).toBeVisible();
+});
+
+test('the active TaskList Retry label meets AA contrast in light mode', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+  await gotoHydrated(page, '/components/task-list');
+  const retry = page.getByTestId('task-list-demo-row-2-retry');
+  await expect(retry).toBeEnabled({ timeout: 10000 });
+  async function renderedContrast() {
+    const colors = await retry.evaluate((button) => {
+      const text = button.querySelector('.button-text') ?? button;
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 1;
+      const ctx = canvas.getContext('2d');
+      if (ctx === null) {
+        throw new Error('Missing canvas context');
+      }
+      const layers = [];
+      for (let node: Element | null = button; node !== null; node = node.parentElement) {
+        layers.unshift(getComputedStyle(node).backgroundColor);
+      }
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, 1, 1);
+      for (const layer of layers) {
+        ctx.fillStyle = layer;
+        ctx.fillRect(0, 0, 1, 1);
+      }
+      return {
+        foreground: getComputedStyle(text).color,
+        background: `rgb(${Array.from(ctx.getImageData(0, 0, 1, 1).data)
+          .slice(0, 3)
+          .join(',')})`
+      };
+    });
+    return contrast(colors.foreground, colors.background);
+  }
+  expect(await renderedContrast()).toBeGreaterThanOrEqual(4.5);
+  await retry.hover();
+  await expect.poll(renderedContrast).toBeGreaterThanOrEqual(4.5);
+});
+
+test('explicit dark theme tokens take precedence over legacy palette pins in either order', async ({
+  page
+}) => {
+  await gotoWcTestHost(page);
+  const theme = 'src/lib/styles/theme-dark.css';
+  const legacy = 'scripts/codemod/assets/legacy-palette.css';
+  for (const order of [
+    [theme, legacy],
+    [legacy, theme]
+  ]) {
+    for (const path of order) {
+      await page.addStyleTag({ path });
+    }
+    const colors = () =>
+      page.evaluate(() => {
+        const style = getComputedStyle(document.documentElement);
+        return [
+          style.getPropertyValue('--task-list-retry-color').trim(),
+          style.getPropertyValue('--thinking-indicator-trace-removed-color').trim()
+        ];
+      });
+    await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
+    expect(await colors()).toEqual(['#f87171', '#f87171']);
+    await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
+    expect(await colors()).toEqual(['#c93f38', '#c93f38']);
+    await page.evaluate(() =>
+      document.querySelectorAll('style').forEach((style) => style.remove())
+    );
+  }
 });

@@ -537,7 +537,7 @@ function renderInheritanceSection(restores: readonly InheritanceRestore[]): stri
   const rules = restores
     .map(
       (restore) =>
-        `:root { ${restore.name}: ; }   /* ${restore.property} on ${restore.selector} (${restore.file}:${restore.line}) was inherited, never declared */`
+        `:where(:root) { ${restore.name}: ; }   /* ${restore.property} on ${restore.selector} (${restore.file}:${restore.line}) was inherited, never declared */`
     )
     .join('\n');
 
@@ -564,6 +564,8 @@ export function renderStylesheet(
     ' * is the intended end state. This exists to make that change reviewable',
     ' * one property at a time, not to be a permanent fixture in a consumer',
     ' * build.',
+    ' * Explicit themes take precedence over these zero-specificity defaults,',
+    ' * even when this stylesheet loads last.',
     ' *',
     ` * ${diff.pins.length} ${propertyNoun(diff.pins.length)} pinned below.${
       diff.ambiguous.length === 0
@@ -579,7 +581,7 @@ export function renderStylesheet(
   const rules = diff.pins
     .map(
       (pin) =>
-        `:root { ${pin.name}: ${pin.previousLiteral}; }   /* was the ${versionPhrase} default */`
+        `:where(:root) { ${pin.name}: ${pin.previousLiteral}; }   /* was the ${versionPhrase} default */`
     )
     .join('\n');
 

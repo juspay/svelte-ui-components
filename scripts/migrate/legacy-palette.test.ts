@@ -320,7 +320,9 @@ describe('renderStylesheet', () => {
   it('emits one :root rule per pin, in the documented format', () => {
     const css = renderStylesheet({ pins: diff.pins, ambiguous: [] }, '4.27.x');
 
-    expect(css).toContain(':root { --tabs-active-color: #1a73e8; }   /* was the 4.27.x default */');
+    expect(css).toContain(
+      ':where(:root) { --tabs-active-color: #1a73e8; }   /* was the 4.27.x default */'
+    );
   });
 
   it('states the pre-AA / WCAG-AA-failure / not-permanent framing in the header', () => {
@@ -334,7 +336,7 @@ describe('renderStylesheet', () => {
   it('never emits a :root rule for an ambiguous property, only a trailing note', () => {
     const css = renderStylesheet(diff, '4.27.x');
 
-    expect(css).not.toContain(':root { --tabs-item-color');
+    expect(css).not.toContain(':where(:root) { --tabs-item-color');
     expect(css).toContain('--tabs-item-color: #666666 (Tabs.svelte:10), #999999 (Tabs.svelte:40)');
   });
 
@@ -365,7 +367,7 @@ describe('renderStylesheet — inheritance restores', () => {
     const css = renderStylesheet(noPins, '4.27.x', [restore]);
 
     expect(css).toContain(
-      ':root { --loader-sub-text-color: ; }   /* color on .sub-text (src/lib/BrandLoader/BrandLoader.svelte:87) was inherited, never declared */'
+      ':where(:root) { --loader-sub-text-color: ; }   /* color on .sub-text (src/lib/BrandLoader/BrandLoader.svelte:87) was inherited, never declared */'
     );
   });
 
@@ -376,8 +378,8 @@ describe('renderStylesheet — inheritance restores', () => {
     };
     const css = renderStylesheet(withPin, '4.27.x', [restore]);
 
-    const pinIndex = css.indexOf(':root { --tabs-active-color');
-    const restoreIndex = css.indexOf(':root { --loader-sub-text-color');
+    const pinIndex = css.indexOf(':where(:root) { --tabs-active-color');
+    const restoreIndex = css.indexOf(':where(:root) { --loader-sub-text-color');
     expect(pinIndex).toBeGreaterThan(-1);
     expect(restoreIndex).toBeGreaterThan(pinIndex);
     // The section states why an empty value is used, and explicitly rules
@@ -413,7 +415,7 @@ describe('renderStylesheet — inheritance restores', () => {
     };
     const css = renderStylesheet(both, '4.27.x', [restore]);
 
-    const restoreIndex = css.indexOf(':root { --loader-sub-text-color');
+    const restoreIndex = css.indexOf(':where(:root) { --loader-sub-text-color');
     const ambiguousIndex = css.indexOf('Not pinned above');
     expect(restoreIndex).toBeGreaterThan(-1);
     expect(ambiguousIndex).toBeGreaterThan(restoreIndex);
@@ -502,11 +504,13 @@ describe('buildLegacyPalette (end to end against a real git history)', () => {
 
     const css = buildLegacyPalette(root, sha);
 
-    expect(css).toContain(':root { --tabs-active-color: #1a73e8; }   /* was the 4.27.x default */');
     expect(css).toContain(
-      ':root { --nul-adjacent-color: #445566; }   /* was the 4.27.x default */'
+      ':where(:root) { --tabs-active-color: #1a73e8; }   /* was the 4.27.x default */'
     );
-    expect(css).not.toContain(':root { --tabs-item-color');
+    expect(css).toContain(
+      ':where(:root) { --nul-adjacent-color: #445566; }   /* was the 4.27.x default */'
+    );
+    expect(css).not.toContain(':where(:root) { --tabs-item-color');
     expect(css).toMatch(/--tabs-item-color: #666666 .*#999999/);
   });
 
@@ -538,7 +542,7 @@ describe('buildLegacyPalette (end to end against a real git history)', () => {
     );
 
     const css = buildLegacyPalette(root, sha);
-    expect(css).toContain(':root { --multibyte-color: #112233; }');
+    expect(css).toContain(':where(:root) { --multibyte-color: #112233; }');
     expect(css).not.toContain('--new-only-color');
     expect(css).toContain('was the 4.27.x default');
   });
@@ -584,9 +588,11 @@ describe('buildLegacyPalette (end to end against a real git history)', () => {
 
     const css = buildLegacyPalette(root, sha);
 
-    expect(css).toContain(':root { --loader-text-color: white; }   /* was the 4.27.x default */');
     expect(css).toContain(
-      ':root { --loader-sub-text-color: ; }   /* color on .sub-text (src/lib/BrandLoader/BrandLoader.svelte:5) was inherited, never declared */'
+      ':where(:root) { --loader-text-color: white; }   /* was the 4.27.x default */'
+    );
+    expect(css).toContain(
+      ':where(:root) { --loader-sub-text-color: ; }   /* color on .sub-text (src/lib/BrandLoader/BrandLoader.svelte:5) was inherited, never declared */'
     );
   });
 });

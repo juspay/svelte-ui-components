@@ -22,8 +22,15 @@
   const uid = $props.id();
   const labelId = `step-label-${uid}`;
   const numberId = `step-number-${uid}`;
+  const badgeId = `step-badge-${uid}`;
   const hasVisibleNumber = $derived(
     !(typeof icon === 'string' && icon.length > 0) && status !== 'in-progress'
+  );
+
+  const defaultLabelledBy = $derived(
+    [hasVisibleNumber ? numberId : null, labelId, typeof badge === 'function' ? badgeId : null]
+      .filter((id) => id !== null)
+      .join(' ')
   );
 
   const handleStepClick = (): void => {
@@ -69,11 +76,7 @@
   role={suppressRoleAndTabindex ? null : 'button'}
   tabindex={suppressRoleAndTabindex ? null : 0}
   aria-label={suppressRoleAndTabindex ? null : (ariaLabel ?? null)}
-  aria-labelledby={suppressRoleAndTabindex || ariaLabel
-    ? null
-    : hasVisibleNumber
-      ? `${numberId} ${labelId}`
-      : labelId}
+  aria-labelledby={suppressRoleAndTabindex || ariaLabel ? null : defaultLabelledBy}
   aria-current={status === 'active' ? 'step' : null}
 >
   {#if typeof icon === 'string' && icon.length > 0}
@@ -118,7 +121,7 @@
   </div>
 
   {#if typeof badge === 'function'}
-    <div class="step-badge">
+    <div class="step-badge" id={badgeId}>
       {@render badge()}
     </div>
   {/if}

@@ -2,7 +2,7 @@
 
 A progress indicator showing numbered steps with completion and active states. Each step shows either a step number or a custom icon, a label, and a dashed separator line to the next step. Steps before `currentStepIndex` are styled as completed (green), the step at `currentStepIndex` is active (dark), and remaining steps are inactive (grey). Steps support explicit per-step `status` values (`completed`, `active`, `pending`, `failure`, `in-progress`, `muted`). Each step is clickable, firing `onhandlestepclick` with the 1-based selected index. The component supports both horizontal and vertical layouts.
 
-When a step displays a number, its default accessible name includes that number and the label, such as “2 Shipping”. A caller-supplied accessible label takes precedence.
+When a step displays a number, its default accessible name includes that number and the label, such as “2 Shipping”. Visible text from a badge snippet is included in the default name. A caller-supplied accessible label takes precedence.
 
 ## Usage
 

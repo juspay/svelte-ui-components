@@ -188,7 +188,7 @@ and in different sections. `--loader-text-color` had a previous literal
 literal to restore, only inheritance. That is emitted as an empty value:
 
 ```css
-:root {
+:where(:root) {
   --loader-sub-text-color: ;
 }
 ```
@@ -209,6 +209,8 @@ any visual-snapshot suite that photographs this library's defaults.
 ```bash
 node --experimental-strip-types scripts/migrate/legacy-palette.ts --out legacy-palette.css
 ```
+
+The generated pins are fallback declarations. Explicit theme tokens, including the library’s dark palette, take precedence in either stylesheet order.
 
 generates `:root` rules pinning each changed property to its 4.27.x value, by
 diffing the fixed `4.27.6` tag against the current release rather than from a hand-written

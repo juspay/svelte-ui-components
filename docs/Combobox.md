@@ -284,7 +284,7 @@ Pass Input props via `inputProperties` to enable validation, text formatting, an
 
 When a user changes a committed single choice, the old item ID is cleared. By default the Svelte field submits its named input text. The custom element submits committed IDs and omits an uncommitted draft.
 
-Set `requireSelection` (`require-selection` on `<sui-combobox>`) to require a committed selection and submit its ID instead of query text in either distribution. Multi-select submits one entry per selected ID in this mode. Native form reset restores the initial selection. An immediate `FormData` read already reflects the reset.
+Set `requireSelection` (`require-selection` on `<sui-combobox>`) to require a committed selection and submit its ID instead of query text in either distribution. Multi-select submits one entry per selected ID in this mode. Native form reset restores the initial selection and the custom element’s initial query text. An immediate `FormData` read already reflects the reset. Attempting to submit without a choice focuses the search field and shows an associated error.
 
 ```svelte
 <form method="post" action="/shipping">

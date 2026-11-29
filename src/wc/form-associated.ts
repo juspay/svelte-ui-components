@@ -68,6 +68,8 @@ export type FormValueBinding = {
   readonly multiple?: string;
   /** Selector for a control that can receive interactive validation focus. */
   readonly validationAnchor?: string;
+  /** Additional component state to restore with the native form defaults. */
+  readonly resetProps?: readonly string[];
   /**
    * Set when the control's inner native input is NOT its value.
    *
@@ -161,6 +163,8 @@ export function formAssociated(binding: FormValueBinding = {}) {
       #internalsAttached = false;
       #defaults: Map<string, unknown> = new Map();
       #captured = false;
+      #validationAnchor: HTMLElement | null = null;
+      #validationObserver: MutationObserver | null = null;
       #activationEvents = ['pointerdown', 'mousedown', 'click', 'keydown', 'keyup', 'beforeinput'];
 
       #preventDisabledActivation = (event: Event): void => {
@@ -331,12 +335,19 @@ export function formAssociated(binding: FormValueBinding = {}) {
         return readString(this, valueProp);
       }
 
+      #readValidationAnchor(): HTMLElement | null {
+        return typeof binding.validationAnchor === 'string'
+          ? (this.shadowRoot?.querySelector<HTMLElement>(binding.validationAnchor) ?? null)
+          : null;
+      }
+
       #syncValidity(): void {
         const internals = this.#elementInternals();
         if (internals === null) {
           return;
         }
         const file = this.#fileControl();
+        this.#validationAnchor = this.#readValidationAnchor();
         const isRequired = binding.files
           ? Boolean(file?.required)
           : readBoolean(this, requiredProp);
@@ -346,17 +357,11 @@ export function formAssociated(binding: FormValueBinding = {}) {
           !this.matches(':disabled') &&
           (binding.files ? !file?.files?.length : this.#formValue() === null);
         if (missing) {
-          // The anchor is the host: the inner control lives in a shadow root,
-          // and reportValidity() must scroll and point at something the user
-          // and the form can both see.
-          const anchor =
-            typeof binding.validationAnchor === 'string'
-              ? this.shadowRoot?.querySelector(binding.validationAnchor)
-              : null;
+          // Use the named focus anchor when the visible control lives in shadow DOM.
           internals.setValidity(
             { valueMissing: true },
             'Please fill in this field.',
-            file ?? (anchor instanceof HTMLElement ? anchor : this)
+            file ?? this.#validationAnchor ?? this
           );
           return;
         }
@@ -407,7 +412,7 @@ export function formAssociated(binding: FormValueBinding = {}) {
           return;
         }
         this.#captured = true;
-        for (const prop of watched) {
+        for (const prop of new Set([...watched, ...(binding.resetProps ?? [])])) {
           this.#defaults.set(prop, Reflect.get(this, prop));
         }
       }
@@ -424,6 +429,20 @@ export function formAssociated(binding: FormValueBinding = {}) {
         }
         // @ts-expect-error -- the base class defines it; TS cannot see through T.
         super.connectedCallback?.();
+        const root = this.shadowRoot;
+        const Observer = this.ownerDocument.defaultView?.MutationObserver;
+        if (
+          typeof binding.validationAnchor === 'string' &&
+          root !== null &&
+          typeof Observer === 'function'
+        ) {
+          this.#validationObserver = new Observer(() => {
+            if (this.#readValidationAnchor() !== this.#validationAnchor) {
+              this.#syncValidity();
+            }
+          });
+          this.#validationObserver.observe(root, { childList: true, subtree: true });
+        }
         for (const type of this.#activationEvents) {
           this.addEventListener(type, this.#preventDisabledActivation, true);
         }
@@ -453,6 +472,9 @@ export function formAssociated(binding: FormValueBinding = {}) {
       }
 
       disconnectedCallback(): void {
+        this.#validationObserver?.disconnect();
+        this.#validationObserver = null;
+        this.#validationAnchor = null;
         for (const type of this.#activationEvents) {
           this.removeEventListener(type, this.#preventDisabledActivation, true);
         }

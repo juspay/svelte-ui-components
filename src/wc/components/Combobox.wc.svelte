@@ -20,7 +20,9 @@
       values: 'selected',
       multiple: 'multiple',
       innerControlIsNotTheValue: true,
-      required: 'requireSelection'
+      required: 'requireSelection',
+      resetProps: ['inputValue'],
+      validationAnchor: '.combobox-input input, .combobox-input textarea'
     }),
     props: {
       items: { type: 'Array' },
@@ -110,6 +112,20 @@
   // the rune itself (sveltejs/svelte#13715), reporting `$host` as used before its
   // declaration.
   const hostEl = $host();
+
+  // Firefox checks the form-associated host's focusability during validation
+  // even when the validity anchor points at the visible shadow input.
+  $effect(() => {
+    if (rest.requireSelection !== true || hostEl.hasAttribute('tabindex')) {
+      return;
+    }
+    hostEl.tabIndex = -1;
+    return () => {
+      if (hostEl.getAttribute('tabindex') === '-1') {
+        hostEl.removeAttribute('tabindex');
+      }
+    };
+  });
 
   // onselect, oninput, onclose, onkeydown, onfocus, onblur, and onchange collide
   // with HTMLElement's own accessors with no recorded exception, so dispatchEvents

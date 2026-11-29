@@ -4,7 +4,8 @@
   import { eventHitsInside, registerDismissible } from '../_interaction/dismissal';
   import { getActiveElement } from '../_interaction/focus';
   import { describeField } from '../_field/description';
-  import { onMount, tick } from 'svelte';
+  import { watchSettledFormReset } from '../_field/form-reset';
+  import { onMount, tick, untrack } from 'svelte';
   import type { SelectItem, SelectPlacement, SelectProperties } from './properties';
   import Pill from '#lib/Pill/Pill.svelte';
   import Img from '#lib/Img/Img.svelte';
@@ -72,7 +73,46 @@
   // scroll/resize so the derived style re-runs while the dropdown is open.
   let portalTick = $state(0);
   let portalTheme = $state('');
-  let portalCustomWidth = $state(false);
+  const initialValue = untrack(() => [...value]);
+  let formSelect: HTMLSelectElement | null = $state(null);
+  let validationAttempted = $state(false);
+
+  // Keep both option sets in the carrier so FormData observes the correct order
+  // immediately after native reset, even when the current selection is reordered.
+  // eslint-disable-next-line no-restricted-syntax
+  $effect(() => {
+    const node = formSelect;
+    // Track the selection array as well as replacement of the array itself.
+    void [...value];
+    if (node === null) {
+      return;
+    }
+    for (const option of node.options) {
+      option.selected = option.hasAttribute('data-current');
+    }
+    return watchSettledFormReset(
+      node,
+      () => [...value],
+      (previous) => {
+        if (
+          value.length === previous.length &&
+          value.every((id, index) => id === previous.at(index))
+        ) {
+          value = [...initialValue];
+          validationAttempted = false;
+        }
+      }
+    );
+  });
+
+  function focusAfterValidation(event: FocusEvent & { currentTarget: HTMLSelectElement }): void {
+    const carrier = event.currentTarget;
+    queueMicrotask(() => {
+      if (carrier === getActiveElement(carrier)) {
+        (searchInputEl ?? triggerEl)?.focus();
+      }
+    });
+  }
 
   // Gap between trigger and portaled panel, matching the --select-dropdown-gap
   // default. The in-flow panel still honours the CSS var via its margin-top.
@@ -129,7 +169,8 @@
       containerRect.left + panelRect.width > viewportWidth - AUTO_PLACEMENT_VIEWPORT_MARGIN;
     const fitsRightAnchored =
       containerRect.right - panelRect.width >= AUTO_PLACEMENT_VIEWPORT_MARGIN;
-    const horizontal = overflowsRight && fitsRightAnchored ? 'right' : 'left';
+    const moreRoomOnLeft = containerRect.right > viewportWidth - containerRect.left;
+    const horizontal = overflowsRight && (fitsRightAnchored || moreRoomOnLeft) ? 'right' : 'left';
 
     const overflowsBottom =
       containerRect.bottom + panelRect.height > viewportHeight - AUTO_PLACEMENT_VIEWPORT_MARGIN;
@@ -277,7 +318,7 @@
   // layout with a getBoundingClientRect on every event.
   // eslint-disable-next-line no-restricted-syntax
   $effect(() => {
-    if (!usePortal || !open || typeof window === 'undefined') {
+    if (!open || typeof window === 'undefined') {
       return;
     }
     return watchViewport(() => {
@@ -305,12 +346,6 @@
         return;
       }
       const style = getComputedStyle(owner);
-      portalCustomWidth = ['--select-dropdown-width', '--select-dropdown-min-width'].some(
-        (property) => {
-          const value = style.getPropertyValue(property).trim();
-          return value !== '' && value !== 'auto';
-        }
-      );
       const declarations: string[] = [];
       const triggerWidth =
         triggerEl?.getBoundingClientRect().width ?? owner.getBoundingClientRect().width;
@@ -352,7 +387,6 @@
         observer.disconnect();
         window.removeEventListener('resize', refreshTheme);
         portalTheme = '';
-        portalCustomWidth = false;
         node.remove();
       }
     };
@@ -377,7 +411,7 @@
         width: rect.width
       },
       dropdown: { width: dropdownWidth, height: dropdownHeight },
-      matchTriggerWidth: !portalCustomWidth,
+      matchTriggerWidth: false,
       viewport,
       align: placementAlign,
       /* Unset and explicit 'auto' placements keep the fit-based flip and viewport
@@ -392,14 +426,53 @@
     return placement;
   });
 
+  const dropdownBorderWidth = $derived.by(() => {
+    void dropdownWidth;
+    void portalTheme;
+    if (dropdownEl === null) {
+      return 0;
+    }
+    const style = getComputedStyle(dropdownEl);
+    return Number.parseFloat(style.borderLeftWidth) + Number.parseFloat(style.borderRightWidth);
+  });
+
   let portalStyle: string = $derived.by(() => {
     const placement = portalPlacement;
     if (placement === null) {
       return '';
     }
-    const widthRule = placement.width === null ? '' : `width:${placement.width}px;`;
-    const minimumRule = `min-width:max(${placement.minWidth}px,var(--select-dropdown-min-width,0px));`;
-    return `top:${placement.top}px;left:${placement.left}px;${minimumRule}${widthRule}${portalTheme}`;
+    const maxWidth = Math.max(0, document.documentElement.clientWidth - 16 - dropdownBorderWidth);
+    const minimumRule = `min-width:max(min(${placement.minWidth}px,${maxWidth}px),var(--select-dropdown-min-width,0px));`;
+    return `top:${placement.top}px;left:${placement.left}px;--_select-available-width:${maxWidth}px;${minimumRule}${portalTheme}`;
+  });
+
+  const inlineStyle = $derived.by(() => {
+    if (usePortal || !open || containerEl === null || typeof window === 'undefined') {
+      return '';
+    }
+    void portalTick;
+    const rect = containerEl.getBoundingClientRect();
+    const viewportWidth = document.documentElement.clientWidth;
+    const margin = AUTO_PLACEMENT_VIEWPORT_MARGIN;
+    const fitsEitherSide = placement == null || measuringPlacement;
+    const available = fitsEitherSide
+      ? viewportWidth - margin * 2
+      : placementAlign === 'right'
+        ? rect.right - margin
+        : viewportWidth - rect.left - margin;
+    const maxWidth = Math.max(0, available - dropdownBorderWidth);
+    const minWidth = Math.max(
+      0,
+      rect.width - (placementAlign === 'left' ? dropdownBorderWidth : 0)
+    );
+    let style = `--_select-available-width:${maxWidth}px;--_select-trigger-min-width:${Math.min(minWidth, maxWidth)}px;`;
+    if (placement == null && dropdownWidth > 0) {
+      const anchor = placementAlign === 'right' ? rect.right - dropdownWidth : rect.left;
+      const left = Math.max(margin, Math.min(anchor, viewportWidth - margin - dropdownWidth));
+      const shift = placementAlign === 'right' ? anchor - left : left - anchor;
+      style += `--_select-dropdown-shift:${shift}px;`;
+    }
+    return style;
   });
 
   /* A portaled panel's side comes from the geometry, which still flips on fit
@@ -889,15 +962,28 @@
     bind:this={containerEl}
     {...typeof testId === 'string' ? { 'data-pw': testId, testID: testId } : {}}
   >
-    {#if typeof name === 'string' && name.length > 0}
-      <!-- No native <select> exists to carry `name`/`value` -- this is a custom
-         combobox/listbox. One hidden input per selected id mirrors a native
-         `<select multiple>`, which likewise submits one FormData entry per
-         selected <option> under the same name; `disabled` matches native
-         behaviour by excluding all of them from the submission. -->
-      {#each value as id (id)}
-        <input type="hidden" {name} value={id} {disabled} />
-      {/each}
+    {#if required || (typeof name === 'string' && name.length > 0)}
+      <!-- A multiple carrier keeps one form entry per selected ID for both
+           trigger modes and separates native validity from the search text. -->
+      <select
+        bind:this={formSelect}
+        class="select-form-control"
+        multiple
+        tabindex={-1}
+        aria-hidden="true"
+        name={typeof name === 'string' && name.length > 0 ? name : null}
+        {required}
+        {disabled}
+        onfocus={focusAfterValidation}
+        oninvalid={() => (validationAttempted = true)}
+      >
+        {#each initialValue as id (id)}
+          <option value={id} selected></option>
+        {/each}
+        {#each value as id (id)}
+          <option value={id} data-current></option>
+        {/each}
+      </select>
     {/if}
     <div class="select-control" class:has-clear={showClearButton}>
       <div
@@ -912,7 +998,9 @@
         aria-label={accessibleName}
         aria-labelledby={accessibleLabelledby}
         aria-disabled={disabled ? 'true' : null}
-        aria-invalid={field.ariaInvalid}
+        aria-required={required ? 'true' : null}
+        aria-invalid={field.ariaInvalid ??
+          (validationAttempted && required && value.length === 0 ? 'true' : null)}
         aria-describedby={field.describedBy}
         {...highlightedOptionId !== null ? { 'aria-activedescendant': highlightedOptionId } : {}}
         tabindex={disabled ? -1 : searchInTrigger ? -1 : 0}
@@ -942,7 +1030,9 @@
                 {disabled}
                 aria-label={accessibleName}
                 aria-labelledby={accessibleLabelledby}
-                aria-invalid={field.ariaInvalid}
+                aria-required={required ? 'true' : null}
+                aria-invalid={field.ariaInvalid ??
+                  (validationAttempted && required && value.length === 0 ? 'true' : null)}
                 aria-describedby={field.describedBy}
                 autocomplete="off"
                 tabindex={disabled ? -1 : 0}
@@ -972,7 +1062,9 @@
                 {disabled}
                 aria-label={accessibleName}
                 aria-labelledby={accessibleLabelledby}
-                aria-invalid={field.ariaInvalid}
+                aria-required={required ? 'true' : null}
+                aria-invalid={field.ariaInvalid ??
+                  (validationAttempted && required && value.length === 0 ? 'true' : null)}
                 aria-describedby={field.describedBy}
                 autocomplete="off"
                 tabindex={disabled ? -1 : 0}
@@ -995,7 +1087,9 @@
             {disabled}
             aria-label={accessibleName}
             aria-labelledby={accessibleLabelledby}
-            aria-invalid={field.ariaInvalid}
+            aria-required={required ? 'true' : null}
+            aria-invalid={field.ariaInvalid ??
+              (validationAttempted && required && value.length === 0 ? 'true' : null)}
             aria-describedby={field.describedBy}
             autocomplete="off"
             tabindex={disabled ? -1 : 0}
@@ -1193,7 +1287,7 @@
           bind:this={dropdownEl}
           bind:clientWidth={dropdownWidth}
           bind:clientHeight={dropdownHeight}
-          style={portalStyle}
+          style={usePortal ? portalStyle : inlineStyle}
           use:menuKeys
           use:portalToRoot
           use:dismissalAction
@@ -1257,7 +1351,7 @@
           aria-label={accessibleName}
           aria-labelledby={accessibleLabelledby}
           aria-multiselectable={multiple}
-          style={portalStyle}
+          style={usePortal ? portalStyle : inlineStyle}
           use:portalToRoot
           use:dismissalAction
         >
@@ -1501,14 +1595,22 @@
     visibility: hidden;
   }
 
+  .select-form-control {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
   .select-dropdown {
     position: absolute;
     top: 100%;
-    left: var(--select-dropdown-left, 0);
-    right: var(--select-dropdown-right, 0);
-    min-width: var(--select-dropdown-min-width, auto);
-    max-width: var(--select-dropdown-max-width, none);
-    width: var(--select-dropdown-width, auto);
+    left: var(--select-dropdown-left, var(--_select-dropdown-shift, 0));
+    right: var(--select-dropdown-right, var(--_select-right, unset));
+    min-width: var(--select-dropdown-min-width, var(--_select-trigger-min-width, 100%));
+    max-width: var(--select-dropdown-max-width, var(--_select-available-width, calc(100vw - 16px)));
+    width: var(--select-dropdown-width, max-content);
     margin-top: var(--select-dropdown-gap, 4px);
     background: var(--select-dropdown-background, #ffffff);
     border: var(--select-dropdown-border, 1px solid #cccccc);
@@ -1561,10 +1663,7 @@
 
   .select-dropdown-right {
     left: auto;
-    right: var(--select-dropdown-right, 0);
-    min-width: var(--select-dropdown-min-width, 100%);
-    max-width: var(--select-dropdown-max-width, none);
-    width: var(--select-dropdown-width, max-content);
+    --_select-right: var(--_select-dropdown-shift, 0);
   }
 
   .select-dropdown.select-dropdown-portal {
@@ -1581,6 +1680,7 @@
   }
 
   .select-option {
+    overflow-wrap: anywhere;
     padding: var(--select-option-padding, 8px 12px);
     color: var(--select-option-color, #333333);
     font-size: var(--select-option-font-size, inherit);

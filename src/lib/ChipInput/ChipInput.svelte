@@ -188,10 +188,10 @@
         classes="chip-input-pill"
         dismissible={!disabled}
         {disabled}
+        dismissLabel={`Remove ${chip}`}
+        title={editable && !disabled ? `Edit "${chip}"` : chip}
         ondismiss={() => removeChip(chip)}
-        {...editable && !disabled
-          ? { title: `Edit "${chip}"`, onclick: () => startEdit(chip) }
-          : {}}
+        {...editable && !disabled ? { onclick: () => startEdit(chip) } : {}}
         {...typeof testId === 'string' ? { testId: `${testId}-item-${index}` } : {}}
       />
     {/if}
@@ -299,7 +299,11 @@
       var(--chip-input-pill-border-radius-default)
     );
     --pill-border: var(--chip-input-pill-border, var(--chip-input-pill-border-default));
-    --pill-max-width: var(--chip-input-pill-max-width, var(--chip-input-pill-max-width-default));
+    box-sizing: border-box;
+    --pill-max-width: min(
+      100%,
+      var(--chip-input-pill-max-width, var(--chip-input-pill-max-width-default, 100%))
+    );
     --pill-dismiss-size: var(
       --chip-input-pill-dismiss-size,
       var(--chip-input-pill-dismiss-size-default)

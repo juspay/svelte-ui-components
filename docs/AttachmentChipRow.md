@@ -10,6 +10,8 @@ Remove buttons identify their attachment by filename. Images and videos without 
 use their kind and position, such as “Remove image 2 of 3”. Open and remove callbacks retain
 their original attachment and ID payloads.
 
+File tiles keep the end of the filename visible when they truncate it. Hover, focus, or touch and hold the tile to read the complete name. A regular tap still opens the file when an open callback is provided.
+
 ## Usage
 
 ```svelte

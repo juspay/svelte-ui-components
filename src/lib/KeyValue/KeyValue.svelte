@@ -109,7 +109,9 @@
      short figure on the right) needs grow/shrink too, and a consumer's own
      .key-value-label rule could only lose to this scoped one. */
   .key-value--horizontal .key-value-label {
-    flex: var(--keyvalue-label-flex, 0 0 var(--keyvalue-label-width, 140px));
+    flex: var(--keyvalue-label-flex, 0 0 min(var(--keyvalue-label-width, 140px), 65%));
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   .key-value-value {
@@ -135,8 +137,20 @@
     min-width: 0;
   }
 
+  .key-value--horizontal {
+    --_keyvalue-column-width: calc(
+      (100% - (var(--keyvalue-columns, 2) - 1) * var(--keyvalue-column-gap, 32px)) /
+        max(1, var(--keyvalue-columns, 2))
+    );
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(min(100%, max(120px, var(--_keyvalue-column-width))), 1fr)
+    );
+  }
+
   @media (max-width: 600px) {
-    .key-value {
+    .key-value,
+    .key-value--horizontal {
       grid-template-columns: 1fr;
     }
   }

@@ -28,7 +28,7 @@ export type MandatoryKeyValueProperties = {
 export type OptionalKeyValueProperties = {
   /**
    * Number of columns the pairs flow across (row-major). Defaults to `2`. The grid
-   * collapses to a single column below the `--keyvalue-collapse-width` breakpoint.
+   * collapses to a single column on small screens. Horizontal layouts also fit the available container width.
    */
   columns?: number;
   /**

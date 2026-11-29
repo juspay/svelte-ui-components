@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
+  import { watchSettledFormReset } from '../_field/form-reset';
   import type { RatingGroupProperties, RatingGroupStarState } from './properties';
   import starSvg from '#lib/assets/star.svg?raw';
 
@@ -153,6 +155,25 @@
   // so 0 is submitted as empty -- required then blocks submission until a real rating
   // is made, the same reading Checkbox gives an unchecked required box.
   const submittedValue = $derived(sanitizedValue > 0 ? sanitizedValue : null);
+  const initialValue = untrack(() => submittedValue);
+  let carrier: HTMLInputElement | null = $state(null);
+
+  // eslint-disable-next-line no-restricted-syntax
+  $effect(() => {
+    const node = carrier;
+    if (node === null) {
+      return;
+    }
+    return watchSettledFormReset(
+      node,
+      () => value,
+      (previous) => {
+        if (Object.is(value, previous)) {
+          value = Number(node.value);
+        }
+      }
+    );
+  });
 </script>
 
 <div
@@ -206,13 +227,15 @@
 <!-- Native form participation remains outside the interactive accessibility owner. -->
 <input
   type="number"
+  bind:this={carrier}
   class="native-input"
   tabindex={-1}
   aria-hidden="true"
   min={0}
   max={hasValidMax ? max : null}
   step={allowHalf ? 0.5 : 1}
-  value={submittedValue === null ? '' : submittedValue}
+  defaultValue={initialValue === null ? '' : String(initialValue)}
+  value={submittedValue ?? ''}
   {disabled}
   {required}
   name={typeof name === 'string' && submittedValue !== null ? name : null}

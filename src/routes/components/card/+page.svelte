@@ -369,8 +369,12 @@
     --card-width: 160px;
   }
 
-  .card-clickable-disabled {
+  .card-clickable-disabled .platform-icon {
     opacity: 0.45;
+  }
+
+  .card-clickable-disabled .platform-name {
+    color: var(--doc-text-secondary, #475569);
   }
 
   .platform-tile {

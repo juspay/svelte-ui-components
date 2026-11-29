@@ -1,6 +1,8 @@
+type FormControl = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+
 /** Observe native reset in the control's own tree, including shadow-root forms. */
 export function watchFormReset(
-  control: HTMLInputElement | HTMLTextAreaElement,
+  control: FormControl,
   callback: (event: Event) => void,
   getForm: () => HTMLFormElement | null = () => control.form
 ): () => void {
@@ -34,5 +36,31 @@ export function watchFormReset(
     alive = false;
     roots.forEach((root) => root.removeEventListener('reset', reset, true));
     roots.clear();
+  };
+}
+
+/** Reconcile controlled state after the native reset and any consumer veto. */
+export function watchSettledFormReset<T>(
+  control: FormControl,
+  read: () => T,
+  restore: (previous: T) => void
+): () => void {
+  const pending = new Set<ReturnType<typeof setTimeout>>();
+  const stop = watchFormReset(control, (event) => {
+    const previous = read();
+    // A microtask can run between capture and a later listener that cancels reset.
+    // Keep each reset until its own event settles, including when a later one is canceled.
+    const timer = setTimeout(() => {
+      pending.delete(timer);
+      if (!event.defaultPrevented && control.isConnected) {
+        restore(previous);
+      }
+    }, 0);
+    pending.add(timer);
+  });
+  return () => {
+    stop();
+    pending.forEach((timer) => clearTimeout(timer));
+    pending.clear();
   };
 }

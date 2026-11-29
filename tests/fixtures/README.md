@@ -9,6 +9,11 @@ a native form. Its `fa-*` test ids belong to the tests, independently of the doc
 demos. The change counter observes native events on the form, and submission
 serializes the form's real `FormData`.
 
+`component-dogfood/` mounts Select in narrow inline and portalled layouts,
+Select, RatingGroup and Toggle in native forms, and long values in ChipInput,
+KeyValue and AttachmentChipRow. The tests use native validation and reset,
+real FormData, keyboard navigation and rendered bounds.
+
 `carousel-layout/` mounts Carousel as a consumer without a width token. Its
 geometry tests resize the host, change direction and replace the slide list
 without touching the documentation demo.

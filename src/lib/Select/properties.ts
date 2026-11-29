@@ -51,6 +51,7 @@ export type OptionalSelectProperties = {
   native?: boolean;
   /** Native option/optgroup content for Svelte consumers. */
   children?: Snippet;
+  /** Requires at least one selected item for native form submission. */
   required?: boolean;
   id?: string;
   element?: HTMLSelectElement | null;
@@ -197,14 +198,8 @@ export type OptionalSelectProperties = {
    */
   usePortal?: boolean;
   /**
-   * Native `name` for form submission. Select has no underlying `<select>` —
-   * it is a custom combobox/listbox — so setting this renders one
-   * `<input type="hidden">` per entry in `value`, each carrying the
-   * selected item's `id` as its value. Omitted by default: no hidden inputs
-   * are rendered and nothing changes for an existing consumer. Mirrors a
-   * native `<select multiple>`, which likewise submits one entry per
-   * selected `<option>` under the same name; an empty `value` array
-   * submits nothing, matching a native select with no selection.
+   * Native form field name. Submits one entry for each selected ID, in
+   * selection order. Omit it or pass an empty string to skip serialization.
    */
   name?: string;
 };

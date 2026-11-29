@@ -29,6 +29,85 @@
     classes,
     ariaLabel = 'Pending attachments'
   }: AttachmentChipRowProperties = $props();
+
+  function filenameHint(node: HTMLElement, filename: string) {
+    const hint = tooltip(node, { text: filename, position: 'top' });
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    let origin: PointerEvent | null = null;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let held = false;
+
+    function cancelHold() {
+      if (timer !== null) {
+        clearTimeout(timer);
+        timer = null;
+      }
+      origin = null;
+    }
+
+    // A short tap still opens the file. Holding to inspect the filename must
+    // not also invoke the open action, and starting a scroll cancels the hold.
+    node.addEventListener(
+      'pointerdown',
+      (event) => {
+        cancelHold();
+        held = false;
+        if (event.pointerType !== 'touch' || !event.isPrimary) {
+          return;
+        }
+        origin = event;
+        timer = setTimeout(() => {
+          held = true;
+          node.focus({ preventScroll: true });
+        }, 500);
+      },
+      { signal }
+    );
+    node.addEventListener(
+      'pointermove',
+      (event) => {
+        if (
+          origin !== null &&
+          Math.hypot(event.clientX - origin.clientX, event.clientY - origin.clientY) > 8
+        ) {
+          cancelHold();
+        }
+      },
+      { signal }
+    );
+    node.addEventListener('pointerup', cancelHold, { signal });
+    node.addEventListener('pointercancel', cancelHold, { signal });
+    node.addEventListener(
+      'contextmenu',
+      (event) => {
+        if (origin !== null || held) {
+          event.preventDefault();
+        }
+      },
+      { signal }
+    );
+    node.addEventListener(
+      'click',
+      (event) => {
+        if (held && event.detail > 0) {
+          held = false;
+          event.preventDefault();
+          event.stopImmediatePropagation();
+        }
+      },
+      { capture: true, signal }
+    );
+
+    return {
+      update: (text: string) => hint.update({ text, position: 'top' }),
+      destroy: () => {
+        cancelHold();
+        listeners.abort();
+        hint.destroy();
+      }
+    };
+  }
 </script>
 
 {#if images.length > 0 || videos.length > 0 || files.length > 0}
@@ -159,9 +238,11 @@
         <svelte:element
           this={typeof onopenfile === 'function' ? 'button' : 'div'}
           type={typeof onopenfile === 'function' ? 'button' : null}
-          role={typeof onopenfile === 'function' ? 'button' : null}
+          role={typeof onopenfile === 'function' ? 'button' : 'group'}
+          tabindex={typeof onopenfile === 'function' ? null : -1}
           aria-label={typeof onopenfile === 'function' ? `Open ${file.filename}` : null}
           class="thumb file-tile"
+          use:filenameHint={file.filename}
           class:openable={typeof onopenfile === 'function'}
           onclick={typeof onopenfile === 'function' ? () => onopenfile(file) : null}
         >
@@ -182,9 +263,7 @@
             </svg>
           {/if}
           <div class="file-info">
-            <span class="file-name" use:tooltip={{ text: file.filename, position: 'top' }}>
-              {file.filename}
-            </span>
+            <span class="file-name"><bdi>{file.filename}</bdi></span>
           </div>
         </svelte:element>
         {#if typeof onremovefile === 'function'}
@@ -334,7 +413,10 @@
   }
 
   .file-name {
+    /* Clip the start of the filename so its suffix stays visible. The bdi
+       preserves the filename's own reading direction. */
     display: block;
+    direction: rtl;
     margin: 0;
     white-space: nowrap;
     overflow: hidden;

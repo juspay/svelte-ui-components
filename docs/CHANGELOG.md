@@ -2,7 +2,12 @@
 based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased](https://github.com/juspay/svelte-ui-components/compare/HEAD..4.60.1)
+## [Unreleased](https://github.com/juspay/svelte-ui-components/compare/HEAD..4.60.2)
+
+-
+fix: resolve post-merge component audit findings ([7d1d6cf](https://github.com/juspay/svelte-ui-components/commit/7d1d6cf19e2ae8d081dd62233e71045acb2bbf95))
+
+## [4.60.2](https://github.com/juspay/svelte-ui-components/compare/4.60.2..4.60.1) - 29 November 2026
 
 -
 fix: repair component usability and theme regressions ([0ed4997](https://github.com/juspay/svelte-ui-components/commit/0ed49970d6049f8aa1b3ab70e403ae6dbcde4bb1))

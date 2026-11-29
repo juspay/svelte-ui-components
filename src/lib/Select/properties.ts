@@ -173,6 +173,15 @@ export type OptionalSelectProperties = {
   placement?: SelectPlacement;
   /** Snippet for rendering a compact trigger summary in multiple mode instead of one Pill per selected value. Receives `{ value, items }` so the consumer can compute e.g. "All" / "3 selected". When not provided the default Pill-per-value behaviour is used. */
   triggerSummary?: import('svelte').Snippet<[{ value: string[]; items: SelectItem[] }]>;
+  /**
+   * Text shown before the selected label (or the placeholder) in the closed trigger of a
+   * single-choice Select, joined with a colon: `triggerPrefix="Status"` with "Active" selected
+   * reads "Status: Active". For a filter that must say what it filters by while showing its
+   * current value, without the consumer writing a `triggerSummary`. A single-choice, non-searchable
+   * Select only; `triggerSummary` still owns the trigger in `multiple` mode, and a searchable
+   * trigger is an input, so it ignores this. The accessible name is unchanged (use `ariaLabel`).
+   */
+  triggerPrefix?: string;
   /** Visual hierarchy of the trigger. `'ghost'` renders a transparent, borderless trigger — useful when the Select is embedded in a toolbar or header where a full bordered input would be visually heavy. Defaults to `'default'`. */
   hierarchy?: SelectHierarchy;
   /**

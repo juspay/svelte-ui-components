@@ -142,6 +142,21 @@ export type OptionalButtonProperties = {
   statusText?: string;
   /** Test id on the status region (see `statusText`). */
   statusTestId?: string;
+  /**
+   * Opt-in: track an async `onclick`. When `true` and the handler returns a Promise, the button
+   * shows the loader (`aria-busy`, disabled) and ignores clicks until the Promise settles, so a
+   * caller needs no in-flight flag of its own. A Promise that resolves `false`, or rejects,
+   * counts as a failure: with `errorMessage` set an error toast shows; without it a rejection is
+   * re-thrown and `false` is ignored. Off by default, so a handler that awaits a modal or a
+   * navigation leaves the button enabled exactly as it always did.
+   */
+  trackPending?: boolean;
+  /**
+   * Error toast text for a tracked async `onclick` that resolves `false` or rejects (see
+   * `trackPending`; it has no effect without it).
+   * Unset shows no toast.
+   */
+  errorMessage?: string;
   disabled?: boolean;
   classes?: string;
   /**
@@ -154,7 +169,13 @@ export type OptionalButtonProperties = {
 };
 
 export type ButtonEventProperties = {
-  onclick?: (event: MouseEvent) => void;
+  /**
+   * Click handler. With `trackPending` set, a handler that returns a Promise puts the button in
+   * its busy state until the Promise settles (see `trackPending`). Without it the return value is
+   * ignored, as before. The type is `unknown` so a handler such as `() => list.push(x)` keeps
+   * compiling.
+   */
+  onclick?: (event: MouseEvent) => unknown;
   /** Fires when a key is pressed down while the button has focus. */
   onkeydown?: (event: KeyboardEvent) => void;
   /** Fires when a key is released while the button has focus. */

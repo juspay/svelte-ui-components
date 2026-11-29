@@ -23,6 +23,8 @@
       testId: { type: 'String', attribute: 'test-id' },
       statusText: { type: 'String', attribute: 'status-text' },
       statusTestId: { type: 'String', attribute: 'status-test-id' },
+      errorMessage: { type: 'String', attribute: 'error-message' },
+      trackPending: { type: 'Boolean', attribute: 'track-pending' },
       buttonAriaLabel: { type: 'String', reflect: true, attribute: 'aria-label' },
       buttonAriaExpanded: { type: 'String', attribute: 'aria-expanded' },
       buttonAriaPressed: { type: 'String', attribute: 'aria-pressed' },

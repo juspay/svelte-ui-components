@@ -1,5 +1,6 @@
 <script lang="ts">
   import Loader from '../Loader/Loader.svelte';
+  import Toast from '../Toast/Toast.svelte';
   import type { ButtonProperties } from './properties';
 
   let {
@@ -38,6 +39,8 @@
     title,
     statusText,
     statusTestId,
+    errorMessage,
+    trackPending = false,
     onclick,
     onkeydown = () => {},
     onkeyup = () => {},
@@ -52,8 +55,15 @@
     style
   }: ButtonProperties = $props();
 
-  // `loading` and the legacy Circular loaderType both render the spinner and disable the button.
-  let showCircularLoader = $derived(loading || (showLoader && loaderType === 'Circular'));
+  // An async onclick is in flight: the same spinner and disabled state as `loading`.
+  let pending = $state(false);
+  let showErrorToast = $state(false);
+
+  // `loading`, an in-flight async onclick and the legacy Circular loaderType all render the
+  // spinner and disable the button.
+  let showCircularLoader = $derived(
+    loading || pending || (showLoader && loaderType === 'Circular')
+  );
   // The legacy ProgressBar loader stays clickable until the first click starts the bar, then
   // it disables (the documented flow). So it must NOT count toward "disabled" before it starts.
   let isProgressBarLoader = $derived(showLoader && loaderType === 'ProgressBar');
@@ -74,9 +84,29 @@
       }
       return;
     }
-    onclick?.(event);
+    const result = onclick?.(event);
     if (isProgressBarLoader) {
       showProgressBar = true;
+    }
+    if (trackPending && result instanceof Promise) {
+      void settle(result);
+    }
+  }
+
+  async function settle(result: Promise<unknown>): Promise<void> {
+    showErrorToast = false;
+    pending = true;
+    try {
+      if ((await result) === false && typeof errorMessage === 'string') {
+        showErrorToast = true;
+      }
+    } catch (error) {
+      if (typeof errorMessage !== 'string') {
+        throw error;
+      }
+      showErrorToast = true;
+    } finally {
+      pending = false;
     }
   }
 </script>
@@ -158,6 +188,17 @@
       </div>
     {/if}
   </div>
+{/if}
+
+{#if showErrorToast && typeof errorMessage === 'string'}
+  <Toast
+    type="error"
+    message={errorMessage}
+    testId={typeof testId === 'string' ? `${testId}-error` : null}
+    ontoasthide={() => {
+      showErrorToast = false;
+    }}
+  />
 {/if}
 
 <style>

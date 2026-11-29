@@ -103,7 +103,7 @@ A navigation trail component that renders a semantic `<nav>` containing an `<ol>
 | Variable                       | Default        | CSS Property | Description                                                                                                                           |
 | ------------------------------ | -------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
 | `--breadcrumb-list-gap`        | (unset)        | gap          | Gap between items and separators in the flex row. When unset the browser default (0) applies.                                         |
-| `--breadcrumb-flex-wrap`       | `nowrap`       | flex-wrap    | Whether the trail wraps onto multiple lines.                                                                                          |
+| `--breadcrumb-flex-wrap`       | `wrap`         | flex-wrap    | Wraps the trail onto multiple lines. Set `nowrap` to preserve a single-line trail.                                                                                          |
 | `--breadcrumb-separator-color` | `currentColor` | color        | Color of the separator `<li>`. Only applies when using the default `/` text separator; custom separator snippets own their own color. |
 
 ## Consumer recipe — `aria-current="page"`

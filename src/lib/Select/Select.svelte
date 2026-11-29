@@ -3,6 +3,7 @@
   import { viewportPortalTarget, watchViewport } from '../_interaction/viewport';
   import { eventHitsInside, registerDismissible } from '../_interaction/dismissal';
   import { getActiveElement } from '../_interaction/focus';
+  import { watchFieldsetDisabled } from '../_field/fieldset-disabled';
   import { describeField } from '../_field/description';
   import { watchSettledFormReset } from '../_field/form-reset';
   import { onMount, tick, untrack } from 'svelte';
@@ -28,7 +29,7 @@
     placeholder = '',
     ariaLabel,
     ariaLabelledby,
-    disabled = false,
+    disabled: explicitlyDisabled = false,
     error = false,
     errorMessage,
     clearable = false,
@@ -76,6 +77,41 @@
   const initialValue = untrack(() => [...value]);
   let formSelect: HTMLSelectElement | null = $state(null);
   let validationAttempted = $state(false);
+  let fieldsetDisabled = $state(false);
+  const disabled = $derived(explicitlyDisabled || (!native && fieldsetDisabled));
+  const missingSelection = $derived(
+    validationAttempted && required && !disabled && value.length === 0
+  );
+  const displayedError = $derived(
+    error && typeof errorMessage === 'string' && errorMessage.trim().length > 0
+      ? errorMessage
+      : missingSelection
+        ? 'Choose an option to continue.'
+        : null
+  );
+
+  // eslint-disable-next-line no-restricted-syntax
+  $effect(() => {
+    const node = containerEl;
+    if (node === null) {
+      fieldsetDisabled = false;
+      return;
+    }
+    return watchFieldsetDisabled(node, (locked) => {
+      fieldsetDisabled = locked;
+      if (locked && untrack(() => open)) {
+        close();
+      }
+    });
+  });
+
+  // A corrected choice starts a new validation attempt if it is later cleared.
+  // eslint-disable-next-line no-restricted-syntax
+  $effect(() => {
+    if (value.length > 0 || !required) {
+      validationAttempted = false;
+    }
+  });
 
   // Keep both option sets in the carrier so FormData observes the correct order
   // immediately after native reset, even when the current selection is reordered.
@@ -90,19 +126,41 @@
     for (const option of node.options) {
       option.selected = option.hasAttribute('data-current');
     }
-    return watchSettledFormReset(
-      node,
+  });
+
+  // Keep pending native reset reconciliation alive across selection updates.
+  // eslint-disable-next-line no-restricted-syntax
+  $effect(() => {
+    const node = formSelect;
+    if (node === null) {
+      return;
+    }
+    const root = node.getRootNode();
+    const host =
+      root instanceof ShadowRoot && root.host.localName === 'sui-select' ? root.host : null;
+    const invalid = () => {
+      validationAttempted = true;
+    };
+    host?.addEventListener('invalid', invalid);
+    const stop = watchSettledFormReset(
+      host ?? node,
       () => [...value],
       (previous) => {
+        validationAttempted = false;
+        // The form-associated custom element restores its own default.
         if (
+          host === null &&
           value.length === previous.length &&
           value.every((id, index) => id === previous.at(index))
         ) {
           value = [...initialValue];
-          validationAttempted = false;
         }
       }
     );
+    return () => {
+      host?.removeEventListener('invalid', invalid);
+      stop();
+    };
   });
 
   function focusAfterValidation(event: FocusEvent & { currentTarget: HTMLSelectElement }): void {
@@ -189,28 +247,8 @@
   const searchInTrigger = $derived(searchable && searchPosition !== 'menu');
   const searchInMenu = $derived(searchable && searchPosition === 'menu');
 
-  /* `error` is an independent gate, not merely "is errorMessage non-empty" --
-     `error=false` with `errorMessage` still set is a state this component's two-prop
-     API explicitly permits (see properties.ts) and must render nothing, matching
-     today's behaviour before this ported to describeField. Passing `error ?
-     errorMessage : null` preserves that gate; passing `error` through `invalid` too
-     means aria-invalid tracks `error` alone, exactly like the literal `error ?
-     'true' : null` this replaces, whether or not a message is set.
-     describeField's own hasText check does not trim (`value !== ''`), while this
-     gate did (`.trim().length > 0`) -- so a whitespace-only errorMessage rendered
-     nothing before and, ported as-is, would render an empty-looking alert div after.
-     The trim is kept here, in the glue, rather than tightened into hasText itself:
-     hasText is shared by five other consumers (Radio, Checkbox, Slider, Toggle,
-     FileInput) this change does not otherwise touch, and tightening it was out of
-     scope for a surgical port of Select alone. */
   const field = $derived(
-    describeField(listboxId, {
-      error:
-        error && typeof errorMessage === 'string' && errorMessage.trim().length > 0
-          ? errorMessage
-          : null,
-      invalid: error
-    })
+    describeField(listboxId, { error: displayedError, invalid: error || missingSelection })
   );
 
   /* The field's name, applied to every element a user can land on: the combobox
@@ -526,6 +564,8 @@
   }
 
   function close(): void {
+    typeahead = '';
+    typedAt = 0;
     open = false;
     onclose?.();
     query = '';
@@ -601,15 +641,15 @@
     if (target < 0) {
       return;
     }
-    highlightedIndex = target;
+    await highlightOption(target);
+  }
+
+  async function highlightOption(index: number): Promise<void> {
+    highlightedIndex = index;
     await tick();
-    // Query the dropdown node itself, not containerEl, so highlight-scrolling
-    // keeps working once the panel is portaled out to <body>.
-    if (dropdownEl !== null) {
-      const el = dropdownEl.querySelector('.select-option.highlighted');
-      if (el instanceof HTMLElement) {
-        el.scrollIntoView({ block: 'nearest' });
-      }
+    const el = dropdownEl?.querySelector('.select-option.highlighted');
+    if (el instanceof HTMLElement) {
+      el.scrollIntoView({ block: 'nearest' });
     }
   }
 
@@ -644,12 +684,45 @@
     if (target < 0) {
       return;
     }
-    highlightedIndex = target;
-    await tick();
-    if (dropdownEl !== null) {
-      const el = dropdownEl.querySelector('.select-option.highlighted');
-      if (el instanceof HTMLElement) {
-        el.scrollIntoView({ block: 'nearest' });
+    await highlightOption(target);
+  }
+
+  let typeahead = '';
+  let typedAt = 0;
+
+  function handleTypeahead(event: KeyboardEvent): void {
+    if (
+      !open ||
+      searchable ||
+      event.isComposing ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      Array.from(event.key).length !== 1
+    ) {
+      return;
+    }
+
+    const now = Date.now();
+    const key = event.key.toLocaleLowerCase();
+    const previous = now - typedAt < 500 ? typeahead : '';
+    typeahead = previous + key;
+    typedAt = now;
+    const repeated = Array.from(typeahead).every((character) => character === key);
+    const prefix = repeated ? key : typeahead;
+    const from = repeated || previous === '' ? highlightedIndex + 1 : Math.max(0, highlightedIndex);
+
+    for (let offset = 0; offset < optionRows.length; offset++) {
+      const index = (from + offset) % optionRows.length;
+      const row = optionRows.at(index);
+      if (
+        row?.kind === 'item' &&
+        isRowSelectable(row) &&
+        row.item.label.toLocaleLowerCase().startsWith(prefix)
+      ) {
+        event.preventDefault();
+        void highlightOption(index);
+        return;
       }
     }
   }
@@ -802,6 +875,8 @@
         }
         break;
       }
+      default:
+        handleTypeahead(event);
     }
   }
 
@@ -957,7 +1032,7 @@
     class="select {classes ?? ''}"
     class:open
     class:disabled
-    class:error
+    class:error={error || missingSelection}
     class:ghost={hierarchy === 'ghost'}
     bind:this={containerEl}
     {...typeof testId === 'string' ? { 'data-pw': testId, testID: testId } : {}}
@@ -999,8 +1074,7 @@
         aria-labelledby={accessibleLabelledby}
         aria-disabled={disabled ? 'true' : null}
         aria-required={required ? 'true' : null}
-        aria-invalid={field.ariaInvalid ??
-          (validationAttempted && required && value.length === 0 ? 'true' : null)}
+        aria-invalid={field.ariaInvalid}
         aria-describedby={field.describedBy}
         {...highlightedOptionId !== null ? { 'aria-activedescendant': highlightedOptionId } : {}}
         tabindex={disabled ? -1 : searchInTrigger ? -1 : 0}
@@ -1031,8 +1105,7 @@
                 aria-label={accessibleName}
                 aria-labelledby={accessibleLabelledby}
                 aria-required={required ? 'true' : null}
-                aria-invalid={field.ariaInvalid ??
-                  (validationAttempted && required && value.length === 0 ? 'true' : null)}
+                aria-invalid={field.ariaInvalid}
                 aria-describedby={field.describedBy}
                 autocomplete="off"
                 tabindex={disabled ? -1 : 0}
@@ -1063,8 +1136,7 @@
                 aria-label={accessibleName}
                 aria-labelledby={accessibleLabelledby}
                 aria-required={required ? 'true' : null}
-                aria-invalid={field.ariaInvalid ??
-                  (validationAttempted && required && value.length === 0 ? 'true' : null)}
+                aria-invalid={field.ariaInvalid}
                 aria-describedby={field.describedBy}
                 autocomplete="off"
                 tabindex={disabled ? -1 : 0}
@@ -1088,8 +1160,7 @@
             aria-label={accessibleName}
             aria-labelledby={accessibleLabelledby}
             aria-required={required ? 'true' : null}
-            aria-invalid={field.ariaInvalid ??
-              (validationAttempted && required && value.length === 0 ? 'true' : null)}
+            aria-invalid={field.ariaInvalid}
             aria-describedby={field.describedBy}
             autocomplete="off"
             tabindex={disabled ? -1 : 0}
@@ -1133,7 +1204,7 @@
     {#if field.showsError}
       <FieldMessage
         id={field.errorId}
-        text={errorMessage}
+        text={displayedError}
         testId={typeof testId === 'string' ? `${testId}-error-message` : null}
         alert
         classes="select-error-message sui-select-field-message"

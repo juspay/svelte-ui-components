@@ -1056,9 +1056,18 @@ describe('DateRangePicker typed dates on a range with times', () => {
     });
 
     // Midnight on the start day is before 06:00, and nothing would put a time back on it.
-    await typeEndDate(getByLabelText('End date'), 'Jun 15, 2026');
-    await fireEvent.click(getByRole('button', { name: 'Apply date selection' }));
+    const endDate = getByLabelText('End date');
+    await typeEndDate(endDate, 'Jun 15, 2026');
 
+    expect((endDate as HTMLInputElement).value).toBe('Jun 15, 2026');
+    expect(endDate.getAttribute('aria-invalid')).toBe('true');
+    expect(
+      (getByRole('button', { name: 'Apply date selection' }) as HTMLButtonElement).disabled
+    ).toBe(true);
+    expect(onapply).not.toHaveBeenCalled();
+
+    await typeEndDate(endDate, 'Jun 16, 2026');
+    await fireEvent.click(getByRole('button', { name: 'Apply date selection' }));
     expect(onapply).toHaveBeenCalledTimes(1);
     expect(onapply.mock.calls[0][0].rangeEnd.getDate()).toBe(16);
   });
@@ -1073,11 +1082,15 @@ describe('DateRangePicker typed dates on a range with times', () => {
       onapply
     });
 
-    await typeEndDate(getByLabelText('End date'), 'Jun 14, 2026');
-    await fireEvent.click(getByRole('button', { name: 'Apply date selection' }));
+    const endDate = getByLabelText('End date');
+    await typeEndDate(endDate, 'Jun 14, 2026');
 
-    expect(onapply).toHaveBeenCalledTimes(1);
-    expect(onapply.mock.calls[0][0].rangeEnd.getDate()).toBe(16);
+    expect((endDate as HTMLInputElement).value).toBe('Jun 14, 2026');
+    expect(endDate.getAttribute('aria-invalid')).toBe('true');
+    expect(
+      (getByRole('button', { name: 'Apply date selection' }) as HTMLButtonElement).disabled
+    ).toBe(true);
+    expect(onapply).not.toHaveBeenCalled();
   });
 
   // From a 13:00 start, rounding the elapsed time put midnight of the same day a day away
@@ -1111,11 +1124,15 @@ describe('DateRangePicker typed dates on a range with times', () => {
       onapply
     });
 
-    await typeEndDate(getByLabelText('End date'), 'Jun 16, 2026');
-    await fireEvent.click(getByRole('button', { name: 'Apply date selection' }));
+    const endDate = getByLabelText('End date');
+    await typeEndDate(endDate, 'Jun 16, 2026');
 
-    expect(onapply).toHaveBeenCalledTimes(1);
-    expect(onapply.mock.calls[0][0].rangeEnd.getDate()).toBe(15);
+    expect((endDate as HTMLInputElement).value).toBe('Jun 16, 2026');
+    expect(endDate.getAttribute('aria-invalid')).toBe('true');
+    expect(
+      (getByRole('button', { name: 'Apply date selection' }) as HTMLButtonElement).disabled
+    ).toBe(true);
+    expect(onapply).not.toHaveBeenCalled();
   });
 
   it('counts maxRangeDays by calendar day on the grid from a start after noon', async () => {

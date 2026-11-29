@@ -200,11 +200,12 @@ Leave it unset and nothing changes, including any `justify-content` rule you alr
 
 ### Gradients
 
-| Variable                    | Default                       | Description                                                           |
-| --------------------------- | ----------------------------- | --------------------------------------------------------------------- |
-| `--scroller-gradient-size`  | `80px`                        | Width (horizontal) or height (vertical) of the gradient fade overlay. |
-| `--scroller-gradient-start` | White-to-transparent gradient | Custom gradient for the start (left/top) fade edge.                   |
-| `--scroller-gradient-end`   | White-to-transparent gradient | Custom gradient for the end (right/bottom) fade edge.                 |
+| Variable                    | Default                         | Description                                                                                    |
+| --------------------------- | ------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `--scroller-gradient-size`  | `80px`                          | Width (horizontal) or height (vertical) of the gradient fade overlay.                          |
+| `--scroller-fade-surface`   | `#fff`                          | Surface color used by both default fades. The default dark stylesheet supplies a dark surface. |
+| `--scroller-gradient-start` | Surface-to-transparent gradient | Custom gradient for the start (left/top) fade edge.                                            |
+| `--scroller-gradient-end`   | Surface-to-transparent gradient | Custom gradient for the end (right/bottom) fade edge.                                          |
 
 ### Focus
 

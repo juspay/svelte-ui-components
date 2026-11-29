@@ -629,7 +629,7 @@
     padding: var(--command-menu-group-heading-padding, 8px 12px 4px);
     font-size: var(--command-menu-group-heading-font-size, 12px);
     font-weight: var(--command-menu-group-heading-font-weight, 600);
-    color: var(--command-menu-group-heading-color, #94a3b8);
+    color: var(--command-menu-group-heading-color, #475569);
     text-transform: var(--command-menu-group-heading-text-transform, uppercase);
     letter-spacing: var(--command-menu-group-heading-letter-spacing, 0.05em);
   }
@@ -706,7 +706,7 @@
     border-radius: var(--command-menu-kbd-border-radius, var(--radius, 4px));
     background-color: var(--command-menu-kbd-background, #f1f5f9);
     border: var(--command-menu-kbd-border, 1px solid #e2e8f0);
-    color: var(--command-menu-kbd-color, #64748b);
+    color: var(--command-menu-kbd-color, #475569);
     font-size: var(--command-menu-kbd-font-size, 11px);
     font-family: var(--command-menu-kbd-font-family, inherit);
     font-weight: var(--command-menu-kbd-font-weight, 500);

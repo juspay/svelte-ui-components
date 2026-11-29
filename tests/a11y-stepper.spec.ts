@@ -12,7 +12,7 @@ test.describe('Stepper and Step keyboard interaction', () => {
 
     const container = page.getByTestId('stepper-horizontal');
     const cartStep = container.getByRole('button', { name: 'Cart' });
-    const shippingStep = container.getByRole('button', { name: 'Shipping' });
+    const shippingStep = container.getByRole('button', { name: '2 Shipping', exact: true });
 
     await cartStep.focus();
     await expect(cartStep).toBeFocused();
@@ -25,7 +25,7 @@ test.describe('Stepper and Step keyboard interaction', () => {
     await gotoHydrated(page, '/components/stepper');
 
     const container = page.getByTestId('stepper-horizontal');
-    const shippingStep = container.getByRole('button', { name: 'Shipping' });
+    const shippingStep = container.getByRole('button', { name: '2 Shipping', exact: true });
     const paymentStep = container.getByRole('button', { name: 'Payment' });
     const cartStep = container.getByRole('button', { name: 'Cart' });
 
@@ -43,11 +43,11 @@ test.describe('Stepper and Step keyboard interaction', () => {
     await expect(paymentStep).not.toHaveAttribute('aria-current', /.*/);
   });
 
-  test('the accessible name comes from the step label, via aria-labelledby', async ({ page }) => {
+  test('the accessible name includes the visible step number and label', async ({ page }) => {
     await gotoHydrated(page, '/components/stepper');
 
     const container = page.getByTestId('stepper-horizontal');
-    await expect(container.getByRole('button', { name: 'Confirm' })).toBeVisible();
+    await expect(container.getByRole('button', { name: '4 Confirm', exact: true })).toBeVisible();
   });
 
   test('suppressRoleAndTabindex removes a step from the tab order entirely', async ({ page }) => {

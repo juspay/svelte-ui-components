@@ -2,14 +2,16 @@
   import IframeViewer from '#lib/IframeViewer/IframeViewer.svelte';
 
   const demoDoc = `data:text/html;charset=utf-8,${encodeURIComponent(
-    '<div style="font-family: sans-serif; padding: 24px; color: #1a1a1a;">' +
+    '<meta name="color-scheme" content="light dark">' +
+      '<div style="font-family: sans-serif; padding: 24px; color: light-dark(#1a1a1a, #e5e7eb); background: light-dark(#fafafa, #1a1a26);">' +
       '<h2>Embedded content</h2>' +
       '<p>This document is rendered inside an IframeViewer.</p>' +
       '</div>'
   )}`;
 
   const messagingDoc = `data:text/html;charset=utf-8,${encodeURIComponent(
-    '<div style="font-family: sans-serif; padding: 24px; color: #1a1a1a;">' +
+    '<meta name="color-scheme" content="light dark">' +
+      '<div style="font-family: sans-serif; padding: 24px; color: light-dark(#1a1a1a, #e5e7eb); background: light-dark(#fafafa, #1a1a26);">' +
       '<h2>credentialless + postMessage</h2>' +
       '<p id="log">Waiting for a message…</p>' +
       '<script>' +

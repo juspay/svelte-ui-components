@@ -22,6 +22,7 @@ export default defineConfig({
         resolve(import.meta.dirname, 'tests/fixtures/overlay-scroll-ownership/index.html'),
         resolve(import.meta.dirname, 'tests/fixtures/form-association/index.html'),
         resolve(import.meta.dirname, 'tests/fixtures/component-dogfood/index.html'),
+        resolve(import.meta.dirname, 'tests/fixtures/usability-repairs/index.html'),
         resolve(import.meta.dirname, 'tests/fixtures/form-safe-controls/index.html'),
         resolve(import.meta.dirname, 'tests/fixtures/carousel-layout/index.html'),
         resolve(import.meta.dirname, 'tests/fixtures/composite-validity/index.html'),

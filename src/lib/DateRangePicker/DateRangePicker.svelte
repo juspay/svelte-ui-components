@@ -617,6 +617,13 @@
   }
 
   function handleApply(): void {
+    if (mode === 'range') {
+      commitTypedDate('start');
+      commitTypedDate('end');
+    }
+    if (!canApply) {
+      return;
+    }
     // Once the user explicitly applies, clear the initial-preset display label
     activePresetLabel = null;
     if (mode === 'range') {
@@ -806,24 +813,20 @@
     return true;
   }
 
-  // Live validity feedback for the typed date-input text, mirroring isStartTimeValid /
-  // isEndTimeValid — the field is flagged invalid as soon as the typed text can't parse
-  // into a date this picker would accept, matching the time input's parse-as-you-type
-  // styling. Empty text is not flagged invalid; nothing has been typed yet.
+  // Validate pending edits. The formatted display of a committed date can omit
+  // its time, so reparsing that display could invalidate an otherwise valid range.
   const isStartDateValid: boolean = $derived.by(() => {
-    const trimmedStartDateText = startDateInputText.trim();
-    if (trimmedStartDateText === '') {
+    if (startDateEditBuffer === null) {
       return true;
     }
-    const parsedStartDate = parseDateDisplay(startDateInputText);
+    const parsedStartDate = parseDateDisplay(startDateEditBuffer);
     return parsedStartDate !== null && isTypedDateAcceptable('start', parsedStartDate);
   });
   const isEndDateValid: boolean = $derived.by(() => {
-    const trimmedEndDateText = endDateInputText.trim();
-    if (trimmedEndDateText === '') {
+    if (endDateEditBuffer === null) {
       return true;
     }
-    const parsedEndDate = parseDateDisplay(endDateInputText);
+    const parsedEndDate = parseDateDisplay(endDateEditBuffer);
     return parsedEndDate !== null && isTypedDateAcceptable('end', parsedEndDate);
   });
 
@@ -883,9 +886,7 @@
     calendarKey++;
   }
 
-  // Discard one boundary's in-progress edit buffer, falling back to the derived display
-  // of its current draft value. Used both to normalize a successful commit and to revert
-  // a rejected/unparseable one.
+  // Normalize the display after a successful typed commit.
   function clearDateEditBuffer(boundary: TimeDisplayBoundary): void {
     if (boundary === 'start') {
       startDateEditBuffer = null;
@@ -908,8 +909,8 @@
 
   // Parse and commit the typed text for one date-input boundary (called on blur and on
   // Enter). Invalid text (unparseable, outside minDate/maxDate, disabled, exceeding
-  // maxRangeDays, or crossing the other boundary) is rejected — the field reverts to the
-  // last valid value instead of committing garbage into draftStart/draftEnd. A no-op
+  // maxRangeDays, or crossing the other boundary) stays visible for correction,
+  // while draftStart/draftEnd retain their last accepted dates. A no-op
   // when the field was never edited (buffer already null — nothing to commit).
   function commitTypedDate(boundary: TimeDisplayBoundary): void {
     const editBuffer = boundary === 'start' ? startDateEditBuffer : endDateEditBuffer;
@@ -919,7 +920,6 @@
     const parsedDate = parseDateDisplay(editBuffer);
 
     if (parsedDate === null || !isTypedDateAcceptable(boundary, parsedDate)) {
-      clearDateEditBuffer(boundary);
       return;
     }
 
@@ -1012,7 +1012,13 @@
 
   const canApply: boolean = $derived.by(() => {
     if (mode === 'range') {
-      return draftStart !== null && draftEnd !== null && isTimeRangeValid;
+      return (
+        draftStart !== null &&
+        draftEnd !== null &&
+        isTimeRangeValid &&
+        isStartDateValid &&
+        isEndDateValid
+      );
     }
     return draftValue !== null;
   });

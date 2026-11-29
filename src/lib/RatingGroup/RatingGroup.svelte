@@ -1,5 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
+  import { watchFieldsetDisabled } from '../_field/fieldset-disabled';
   import { watchSettledFormReset } from '../_field/form-reset';
   import type { RatingGroupProperties, RatingGroupStarState } from './properties';
   import starSvg from '#lib/assets/star.svg?raw';
@@ -7,7 +8,7 @@
   let {
     value = $bindable(0),
     max = 5,
-    disabled = false,
+    disabled: explicitlyDisabled = false,
     readonly = false,
     allowHalf = false,
     ariaLabel,
@@ -131,6 +132,16 @@
   }
 
   let root: HTMLDivElement | null = $state(null);
+  let fieldsetDisabled = $state(false);
+  const disabled = $derived(explicitlyDisabled || fieldsetDisabled);
+
+  // eslint-disable-next-line no-restricted-syntax
+  $effect(() => {
+    if (root === null) {
+      return;
+    }
+    return watchFieldsetDisabled(root, (locked) => (fieldsetDisabled = locked));
+  });
 
   // The browser decides whether validation is interactive and which invalid
   // field is first. Forward the carrier's actual focus to the visible slider;
@@ -157,6 +168,21 @@
   const submittedValue = $derived(sanitizedValue > 0 ? sanitizedValue : null);
   const initialValue = untrack(() => submittedValue);
   let carrier: HTMLInputElement | null = $state(null);
+  let defaultOption: HTMLOptionElement | null = $state(null);
+  let liveOption: HTMLOptionElement | null = $state(null);
+
+  // The selected attribute restores the authored default during native reset.
+  // An unrated multiple select has no selected option and contributes no entry.
+  // eslint-disable-next-line no-restricted-syntax
+  $effect(() => {
+    void submittedValue;
+    if (defaultOption !== null) {
+      defaultOption.selected = false;
+    }
+    if (liveOption !== null) {
+      liveOption.selected = true;
+    }
+  });
 
   // eslint-disable-next-line no-restricted-syntax
   $effect(() => {
@@ -238,12 +264,21 @@
   value={submittedValue ?? ''}
   {disabled}
   {required}
-  name={typeof name === 'string' && submittedValue !== null ? name : null}
   form={typeof form === 'string' ? form : null}
   onfocus={handleNativeFocus}
   data-pw={typeof testId === 'string' ? `${testId}-native-input` : null}
   testID={typeof testId === 'string' ? `${testId}-native-input` : null}
 />
+{#if typeof name === 'string' && name !== ''}
+  <select class="native-input" tabindex={-1} aria-hidden="true" {name} {form} {disabled} multiple>
+    {#if initialValue !== null}
+      <option bind:this={defaultOption} value={String(initialValue)} selected></option>
+    {/if}
+    {#if submittedValue !== null}
+      <option bind:this={liveOption} value={String(submittedValue)}></option>
+    {/if}
+  </select>
+{/if}
 
 <style>
   .rating-group {

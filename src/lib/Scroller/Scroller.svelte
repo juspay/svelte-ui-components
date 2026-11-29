@@ -633,9 +633,9 @@
       --scroller-gradient-start,
       linear-gradient(
         to right,
-        rgba(255, 255, 255, 1) 0%,
-        rgba(255, 255, 255, 0.5) 40%,
-        rgba(255, 255, 255, 0) 100%
+        var(--scroller-fade-surface, #fff) 0%,
+        color-mix(in srgb, var(--scroller-fade-surface, #fff) 50%, transparent) 40%,
+        transparent 100%
       )
     );
   }
@@ -646,9 +646,9 @@
       --scroller-gradient-end,
       linear-gradient(
         to left,
-        rgba(255, 255, 255, 1) 0%,
-        rgba(255, 255, 255, 0.5) 40%,
-        rgba(255, 255, 255, 0) 100%
+        var(--scroller-fade-surface, #fff) 0%,
+        color-mix(in srgb, var(--scroller-fade-surface, #fff) 50%, transparent) 40%,
+        transparent 100%
       )
     );
   }
@@ -665,9 +665,9 @@
       --scroller-gradient-start,
       linear-gradient(
         to bottom,
-        rgba(255, 255, 255, 1) 0%,
-        rgba(255, 255, 255, 0.5) 40%,
-        rgba(255, 255, 255, 0) 100%
+        var(--scroller-fade-surface, #fff) 0%,
+        color-mix(in srgb, var(--scroller-fade-surface, #fff) 50%, transparent) 40%,
+        transparent 100%
       )
     );
   }
@@ -678,9 +678,9 @@
       --scroller-gradient-end,
       linear-gradient(
         to top,
-        rgba(255, 255, 255, 1) 0%,
-        rgba(255, 255, 255, 0.5) 40%,
-        rgba(255, 255, 255, 0) 100%
+        var(--scroller-fade-surface, #fff) 0%,
+        color-mix(in srgb, var(--scroller-fade-surface, #fff) 50%, transparent) 40%,
+        transparent 100%
       )
     );
   }

@@ -434,7 +434,7 @@
 
   .success {
     color: var(--toast-success-text, #fff);
-    background-color: var(--toast-success-background-color, var(--toast-background-color, #24aa5a));
+    background-color: var(--toast-success-background-color, var(--toast-background-color, #15803d));
     --toast-border: var(--toast-success-border);
   }
 

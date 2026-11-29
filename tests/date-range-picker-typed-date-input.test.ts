@@ -68,31 +68,29 @@ test.describe('DateRangePicker — typeable date inputs (showDateInputs)', () =>
     expect(committedValue).toContain(String(target.getFullYear()));
   });
 
-  test('unparseable text is rejected and reverts to the last committed value on blur', async ({
-    page
-  }) => {
+  test('unparseable text stays visible with an error after blur', async ({ page }) => {
     await gotoHydrated(page, '/components/date-range-picker');
 
     const picker = page.getByTestId('drp-typeable-dates-demo');
     await picker.getByRole('button', { name: 'Open date picker' }).click();
 
     const startDateInput = page.getByTestId('drp-typeable-dates-demo-start-date');
-    const originalValue = await startDateInput.inputValue();
 
     await startDateInput.fill('not a date');
     await startDateInput.blur();
 
-    await expect(startDateInput).toHaveValue(originalValue);
+    await expect(startDateInput).toHaveValue('not a date');
+    await expect(startDateInput).toHaveAttribute('aria-invalid', 'true');
+    await expect(picker.getByRole('button', { name: 'Apply date selection' })).toBeDisabled();
   });
 
-  test('a date past maxDate is rejected and reverts, leaving Apply enabled', async ({ page }) => {
+  test('a date past maxDate stays invalid and blocks Apply', async ({ page }) => {
     await gotoHydrated(page, '/components/date-range-picker');
 
     const picker = page.getByTestId('drp-typeable-dates-demo');
     await picker.getByRole('button', { name: 'Open date picker' }).click();
 
     const endDateInput = page.getByTestId('drp-typeable-dates-demo-end-date');
-    const originalValue = await endDateInput.inputValue();
 
     // This fixture's maxDate is today, so tomorrow is always out of range.
     const beyondMax = new Date();
@@ -102,18 +100,17 @@ test.describe('DateRangePicker — typeable date inputs (showDateInputs)', () =>
     );
     await endDateInput.press('Enter');
 
-    await expect(endDateInput).toHaveValue(originalValue);
-    await expect(picker.getByRole('button', { name: 'Apply date selection' })).toBeEnabled();
+    await expect(endDateInput).toHaveAttribute('aria-invalid', 'true');
+    await expect(picker.getByRole('button', { name: 'Apply date selection' })).toBeDisabled();
   });
 
-  test('a date before minDate is rejected and reverts', async ({ page }) => {
+  test('a date before minDate stays visible and invalid', async ({ page }) => {
     await gotoHydrated(page, '/components/date-range-picker');
 
     const picker = page.getByTestId('drp-typeable-dates-demo');
     await picker.getByRole('button', { name: 'Open date picker' }).click();
 
     const startDateInput = page.getByTestId('drp-typeable-dates-demo-start-date');
-    const originalValue = await startDateInput.inputValue();
 
     // This fixture's minDate is 30 days back; 40 days back is always out of range.
     const beforeMin = new Date();
@@ -123,7 +120,7 @@ test.describe('DateRangePicker — typeable date inputs (showDateInputs)', () =>
     );
     await startDateInput.press('Enter');
 
-    await expect(startDateInput).toHaveValue(originalValue);
+    await expect(startDateInput).toHaveAttribute('aria-invalid', 'true');
   });
 
   test('typing a start date after the committed end date is rejected (boundary crossing)', async ({
@@ -152,8 +149,6 @@ test.describe('DateRangePicker — typeable date inputs (showDateInputs)', () =>
     await endDateInput.fill(`${newEnd.getMonth() + 1}/${newEnd.getDate()}/${newEnd.getFullYear()}`);
     await endDateInput.press('Enter');
 
-    const startValueBeforeCrossing = await startDateInput.inputValue();
-
     // Now try to push start past the committed end — still within minDate/maxDate,
     // so only the boundary-crossing check can reject it.
     const afterEnd = new Date();
@@ -163,7 +158,7 @@ test.describe('DateRangePicker — typeable date inputs (showDateInputs)', () =>
     );
     await startDateInput.press('Enter');
 
-    await expect(startDateInput).toHaveValue(startValueBeforeCrossing);
+    await expect(startDateInput).toHaveAttribute('aria-invalid', 'true');
   });
 
   // The live invalid border and the commit rule must agree. While they were separate
@@ -225,7 +220,6 @@ test.describe('DateRangePicker — typeable date inputs (showDateInputs)', () =>
 
     // Seeded from "Today", so both boundaries are already set — the range is complete
     // and the grid's own span guard is therefore inactive.
-    const committedStart = await startDateInput.inputValue();
 
     // 20 days back against a today-ish end is a ~21-day span, well past the demo's
     // maxRangeDays of 7, while still inside the demo's 30-day minDate.
@@ -238,9 +232,9 @@ test.describe('DateRangePicker — typeable date inputs (showDateInputs)', () =>
     // Flagged live...
     await expect(startDateInput).toHaveAttribute('aria-invalid', 'true');
 
-    // ...and refused on commit, reverting to the previously committed value.
+    // The rejected text stays invalid after Enter.
     await startDateInput.press('Enter');
-    await expect(startDateInput).toHaveValue(committedStart);
+    await expect(startDateInput).toHaveAttribute('aria-invalid', 'true');
 
     // A span inside the limit still commits, so the guard is not simply rejecting everything.
     const withinLimit = new Date();

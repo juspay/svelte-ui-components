@@ -280,6 +280,19 @@ Pass Input props via `inputProperties` to enable validation, text formatting, an
 | infoMessage          | `string \| null`                                 | No       | `undefined`                   | Persistent helper text describing the control. Referenced the same way, so it is read before the user trips an error rather than only after.                                                                                                                                                                                                    |
 | invalid              | `boolean`                                        | No       | `false`                       | Marks the control invalid without supplying a message, for a consumer driving validity from a server or its own rules.                                                                                                                                                                                                                          |
 
+### Form selection
+
+When a user changes a committed single choice, the old item ID is cleared. By default the Svelte field submits its named input text. The custom element submits committed IDs and omits an uncommitted draft.
+
+Set `requireSelection` (`require-selection` on `<sui-combobox>`) to require a committed selection and submit its ID instead of query text in either distribution. Multi-select submits one entry per selected ID in this mode. Native form reset restores the initial selection. An immediate `FormData` read already reflects the reset.
+
+```svelte
+<form method="post" action="/shipping">
+  <Combobox name="country" ariaLabel="Destination country" items={countries} requireSelection />
+  <button type="submit">Save destination</button>
+</form>
+```
+
 ## Accessible name
 
 The text input is where a screen reader lands, so it must have a name. It is the first of these that

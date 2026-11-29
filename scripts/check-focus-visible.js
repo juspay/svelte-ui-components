@@ -102,7 +102,7 @@ const isStyled = (f) => /\.(svelte|css)$/.test(f) && !/\.test\./.test(f);
  */
 const ANCESTOR_FOCUS_WITHIN_ALLOWLIST = new Map([
   [
-    'src/lib/Select/Select.svelte:1546',
+    'src/lib/Select/Select.svelte:1617',
     {
       ancestorToken: '.select-trigger',
       note: '.select-search suppresses its own outline; the ancestor .select-trigger:focus-within paints the enclosing field outline. The source reference follows the current suppression location.'
@@ -116,14 +116,14 @@ const ANCESTOR_FOCUS_WITHIN_ALLOWLIST = new Map([
     }
   ],
   [
-    'src/lib/DateRangePicker/DateRangePicker.svelte:1940',
+    'src/lib/DateRangePicker/DateRangePicker.svelte:1946',
     {
       ancestorToken: '.drp-date-input',
       note: '.drp-date-input-value has no focus rule of its own; compensated by the ancestor .drp-date-input:focus-within (same file).'
     }
   ],
   [
-    'src/lib/DateRangePicker/DateRangePicker.svelte:2042',
+    'src/lib/DateRangePicker/DateRangePicker.svelte:2048',
     {
       ancestorToken: '.drp-time-input',
       note: '.drp-time-field has no focus rule of its own; compensated by the ancestor .drp-time-input:focus-within (same file).'

@@ -16,7 +16,12 @@
     // the search box: it holds what the user typed, not what they chose. Without
     // it the mixin preferred that empty query over the props and the form
     // collected nothing.
-    extend: formAssociated({ values: 'selected', innerControlIsNotTheValue: true }),
+    extend: formAssociated({
+      values: 'selected',
+      multiple: 'multiple',
+      innerControlIsNotTheValue: true,
+      required: 'requireSelection'
+    }),
     props: {
       items: { type: 'Array' },
       value: { type: 'String', reflect: true },
@@ -26,6 +31,7 @@
       placeholder: { type: 'String', reflect: true },
       disabled: { type: 'Boolean', reflect: true },
       name: { type: 'String', reflect: true },
+      requireSelection: { type: 'Boolean', reflect: true, attribute: 'require-selection' },
       testId: { type: 'String', attribute: 'test-id' },
       classes: { type: 'String' },
       noResultsText: { type: 'String', attribute: 'no-results-text' },

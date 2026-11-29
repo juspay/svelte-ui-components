@@ -1,19 +1,20 @@
 <script module>
   const W = ['wait', 700];
+  const successContrast = 'The darker success surface keeps the white message above 4.5:1.';
   export const cases = [
     { name: 'default', actions: [W] },
-    { name: 'type-success', actions: [W] },
+    { name: 'type-success', actions: [W], knownVisualDifference: successContrast },
     { name: 'type-error', actions: [W] },
     { name: 'type-info', actions: [W] },
     { name: 'type-warn', actions: [W] },
-    { name: 'icons-both-success', actions: [W] },
+    { name: 'icons-both-success', actions: [W], knownVisualDifference: successContrast },
     { name: 'icons-both-error', actions: [W] },
     { name: 'icons-both-info', actions: [W] },
     { name: 'icons-both-warn', actions: [W] },
     { name: 'left-icon', actions: [W] },
     { name: 'right-icon', actions: [W] },
     { name: 'subtext', actions: [W] },
-    { name: 'subtext-with-icons', actions: [W] },
+    { name: 'subtext-with-icons', actions: [W], knownVisualDifference: successContrast },
     { name: 'bottom-content', actions: [W] },
     { name: 'long-message', actions: [W] },
     { name: 'long-message-subtext', actions: [W] },
@@ -23,7 +24,7 @@
     { name: 'direction-right-to-left', actions: [W] },
     { name: 'direction-top-to-bottom', actions: [W] },
     { name: 'direction-bottom-to-top', actions: [W] },
-    { name: 'no-overlap-page', actions: [W] },
+    { name: 'no-overlap-page', actions: [W], knownVisualDifference: successContrast },
     { name: 'custom-offset-duration', actions: [W] },
     { name: 'classes', actions: [W] },
     { name: 'test-ids', actions: [W] },

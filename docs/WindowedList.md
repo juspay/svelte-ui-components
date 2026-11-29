@@ -45,7 +45,7 @@ The window is anchored by item key, not by position. Items appended to the list 
 
 - The default control is a real `Button` whose text states how many rows it reveals and how many are hidden.
 - Revealing keeps the reader's place: the first previously rendered row is measured before and after, and the nearest scrolling ancestor moves by the difference. This also covers WebKit, which has no CSS scroll anchoring.
-- When the last hidden rows are revealed the control is removed. A custom `earlier` snippet that must keep focus somewhere should manage it.
+- When the last hidden rows are revealed, focus moves from the removed control to the first revealed row or its first tabbable descendant. If that row cannot take focus, the list uses the first available control. This handoff also applies when an element in a custom `earlier` snippet held focus.
 - Browser find-in-page only searches rendered rows. Give the page its own search if readers need to find text in hidden rows.
 
 ## CSS Variables

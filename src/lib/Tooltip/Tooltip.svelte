@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { viewportPortalPosition, viewportPortalTarget } from '../_interaction/viewport';
   import { mount, unmount, onDestroy } from 'svelte';
   import type { TooltipProperties, TooltipPosition } from './properties';
   import PortalContentRenderer from './PortalContentRenderer.svelte';
@@ -94,24 +95,6 @@
   let containerEl: HTMLDivElement | null = $state(null);
 
   /**
-   * Where the portalled bubble is allowed to land, asked of the TRIGGER rather
-   * than the bubble: a freshly created, still-detached element is its own root,
-   * so it can answer nothing useful about where the component lives.
-   *
-   * The bubble's own box survives `document.body` -- every rule of it is inline
-   * (see `createPortalBubble`) -- but two things it carries do not. The
-   * `--tooltip-*` custom properties those inline rules read inherit from the
-   * shadow host, not from `<body>`, so a themed `<sui-tooltip>` reverts to the
-   * literal fallbacks; and a `content` snippet is mounted into the bubble with
-   * the consumer's own `svelte-*` scoping classes, whose stylesheet is in the
-   * shadow root the bubble just left. Its own root keeps both.
-   */
-  const portalTarget = (node: Node): Node => {
-    const root = node.getRootNode();
-    return root instanceof ShadowRoot ? root : document.body;
-  };
-
-  /**
    * Imperatively managed portal bubble element.
    * Created in `showTooltip` and removed in `hideTooltip` when `usePortal=true`.
    * All styles are applied inline so the element is not subject to Svelte's CSS scoping.
@@ -176,6 +159,21 @@
     return `${base}top:50%;right:100%;transform:translateY(-50%);border-width:${arrowSize}px ${arrowSize}px ${arrowSize}px 0;border-color:${t} ${bg} ${t} ${t};`;
   };
 
+  function placePortalBubble(
+    bubble: HTMLDivElement,
+    coords: ReturnType<typeof computePortalCoords>
+  ): void {
+    const parent = bubble.parentNode;
+    if (parent === null) {
+      return;
+    }
+    const fixed = viewportPortalPosition(parent, coords.left, coords.top);
+    bubble.style.top = `${fixed.top}px`;
+    bubble.style.left = `${fixed.left}px`;
+    bubble.style.transformOrigin = '0 0';
+    bubble.style.transform = [fixed.transform, coords.transform].filter(Boolean).join(' ');
+  }
+
   /**
    * Flips an appended portal bubble to the opposite side of the trigger when
    * its own side overflows the viewport, repositioning the bubble and its
@@ -195,9 +193,7 @@
     }
     const flippedPos = OPPOSITE_POSITION[pos];
     const coords = computePortalCoords(rect, flippedPos);
-    bubble.style.top = `${coords.top}px`;
-    bubble.style.left = `${coords.left}px`;
-    bubble.style.transform = coords.transform;
+    placePortalBubble(bubble, coords);
     const arrowEl = bubble.firstElementChild;
     if (arrowEl instanceof HTMLElement) {
       arrowEl.style.cssText = computeArrowStyle(flippedPos);
@@ -208,9 +204,9 @@
   /**
    * Shifts an appended portal bubble back inside the viewport (cross-axis only)
    * and moves its arrow the opposite way so it still points at the trigger.
-   * Margins are used so the shift composes with the centring transform.
+   * The corrected anchor is converted from viewport coordinates after the shift.
    */
-  const clampPortalBubble = (bubble: HTMLDivElement, pos: TooltipPosition): void => {
+  const clampPortalBubble = (bubble: HTMLDivElement, rect: DOMRect, pos: TooltipPosition): void => {
     if (typeof window === 'undefined') {
       return;
     }
@@ -233,8 +229,12 @@
     if (shiftX === 0 && shiftY === 0) {
       return;
     }
-    bubble.style.marginLeft = `${shiftX}px`;
-    bubble.style.marginTop = `${shiftY}px`;
+    const coords = computePortalCoords(rect, pos);
+    placePortalBubble(bubble, {
+      ...coords,
+      left: coords.left + shiftX,
+      top: coords.top + shiftY
+    });
     const arrowEl = bubble.firstElementChild;
     if (arrowEl instanceof HTMLElement) {
       if (shiftX !== 0) {
@@ -321,9 +321,10 @@
         }
         portalBubbleEl = createPortalBubble(rect, pos);
         if (portalBubbleEl !== null) {
-          portalTarget(containerEl).appendChild(portalBubbleEl);
+          viewportPortalTarget(containerEl, true).appendChild(portalBubbleEl);
+          placePortalBubble(portalBubbleEl, computePortalCoords(rect, pos));
           const effectivePos = flipPortalBubbleIfNeeded(portalBubbleEl, rect, pos);
-          clampPortalBubble(portalBubbleEl, effectivePos);
+          clampPortalBubble(portalBubbleEl, rect, effectivePos);
         }
       }
     };

@@ -2,7 +2,9 @@
   import FieldMessage from '../_field/FieldMessage.svelte';
   import { registerDismissible } from '../_interaction/dismissal';
   import { describeField } from '../_field/description';
-  import { tick } from 'svelte';
+  import { tick, untrack } from 'svelte';
+  import { watchSettledFormReset } from '../_field/form-reset';
+  import { getActiveElement } from '../_interaction/focus';
   import Input from '../Input/Input.svelte';
   import Pill from '../Pill/Pill.svelte';
   import type { ComboboxItem, ComboboxProperties } from './properties';
@@ -20,6 +22,7 @@
     placeholder = '',
     disabled = false,
     name,
+    requireSelection = false,
     testId,
     classes,
     noResultsText = 'No results',
@@ -101,6 +104,63 @@
 
   let containerEl: HTMLDivElement | null = $state(null);
   let inputRef: ReturnType<typeof Input> | null = $state(null);
+  const initialValue = untrack(() => value);
+  const initialSelected = untrack(() => [...selected]);
+  const committedIds = $derived(multiple ? selected : value === '' ? [] : [value]);
+  const initialIds = $derived(
+    multiple ? initialSelected : initialValue === '' ? [] : [initialValue]
+  );
+  let formSelect: HTMLSelectElement | null = $state(null);
+  let inputRevision = 0;
+
+  // Default option selectedness drives native reset before FormData can be read.
+  // eslint-disable-next-line no-restricted-syntax
+  $effect(() => {
+    void [...committedIds];
+    const carrier = formSelect;
+    if (carrier === null) {
+      return;
+    }
+    for (const option of carrier.options) {
+      option.selected = option.hasAttribute('data-current');
+    }
+  });
+
+  // eslint-disable-next-line no-restricted-syntax
+  $effect(() => {
+    const carrier = formSelect;
+    if (carrier === null) {
+      return;
+    }
+    return watchSettledFormReset(
+      carrier,
+      () => ({ value, selected: [...selected], multiple, revision: inputRevision }),
+      (previous) => {
+        if (previous.revision !== inputRevision || previous.multiple !== multiple) {
+          return;
+        }
+        if (multiple) {
+          if (
+            selected.length === previous.selected.length &&
+            selected.every((id, index) => id === previous.selected.at(index))
+          ) {
+            selected = [...initialSelected];
+          }
+        } else if (previous.value === value) {
+          value = initialValue;
+        }
+      }
+    );
+  });
+
+  function focusAfterValidation(event: FocusEvent & { currentTarget: HTMLSelectElement }): void {
+    const carrier = event.currentTarget;
+    queueMicrotask(() => {
+      if (carrier === getActiveElement(carrier)) {
+        focusInput();
+      }
+    });
+  }
 
   export function getInputRef(): HTMLInputElement | HTMLTextAreaElement | null {
     return inputRef?.getInputRef() ?? null;
@@ -292,6 +352,11 @@
   }
 
   function handleInput(val: string, event: Event) {
+    inputRevision += 1;
+    if (!multiple && value !== '' && val !== labelOf(value)) {
+      // An edited query is no longer the previously committed item.
+      value = '';
+    }
     inputValue = val;
     oninput?.(val);
     inputEventProperties?.oninput?.(val, event);
@@ -415,6 +480,26 @@
         {/if}
       {/each}
     {/if}
+    {#if requireSelection}
+      <select
+        bind:this={formSelect}
+        class="combobox-selection-control"
+        {name}
+        {disabled}
+        required
+        multiple
+        tabindex={-1}
+        aria-hidden="true"
+        onfocus={focusAfterValidation}
+      >
+        {#each initialIds as id (id)}
+          <option value={id} selected></option>
+        {/each}
+        {#each committedIds as id (id)}
+          <option value={id} data-current></option>
+        {/each}
+      </select>
+    {/if}
     <div class="combobox-input">
       <Input
         {...inputProperties}
@@ -422,7 +507,7 @@
         bind:this={inputRef}
         placeholder={multiple && selected.length > 0 ? '' : placeholder}
         ariaLabel={inputName}
-        {name}
+        name={requireSelection ? '' : name}
         disable={disabled}
         autoComplete="off"
         actionInput={true}
@@ -575,6 +660,14 @@
 {/if}
 
 <style>
+  .combobox-selection-control {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
   .combobox {
     position: relative;
     width: var(--combobox-width, 100%);

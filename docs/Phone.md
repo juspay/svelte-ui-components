@@ -40,7 +40,7 @@ Override these custom properties to theme the component.
 | ---------------------------------- | -------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------- |
 | `--phone-scale`                    | `1`                                                      | transform     | Uniform scale factor for the entire phone wrapper.                              |
 | `--phone-rotation`                 | `0deg`                                                   | rotate        | Rotation angle applied to the phone wrapper.                                    |
-| `--phone-frame-width`              | `375px`                                                  | width         | Base width of the phone frame in portrait mode.                                 |
+| `--phone-frame-width`              | `375px`                                                  | width         | Preferred frame width in portrait mode, limited by the available container width.                                 |
 | `--phone-frame-border-radius`      | `50px`                                                   | border-radius | Corner rounding of the outer phone frame.                                       |
 | `--phone-frame-padding`            | `12px`                                                   | padding       | Thickness of the bezel (space between frame edge and screen).                   |
 | `--phone-frame-shadow`             | `0 20px 60px rgba(0,0,0,0.3), 0 0 0 1px rgba(0,0,0,0.1)` | box-shadow    | Drop shadow around the device frame.                                            |

@@ -2,7 +2,12 @@
 based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased](https://github.com/juspay/svelte-ui-components/compare/HEAD..4.59.0)
+## [Unreleased](https://github.com/juspay/svelte-ui-components/compare/HEAD..4.60.0)
+
+-
+fix: repair component layout and native form behavior ([4c2e06d](https://github.com/juspay/svelte-ui-components/commit/4c2e06da90e26eabf2480a1749e81a20f2d8ab70))
+
+## [4.60.0](https://github.com/juspay/svelte-ui-components/compare/4.60.0..4.59.0) - 28 November 2026
 
 Consumers written against 1.x (one `properties` object per component, the
 `default*Properties` exports, `on:event` listeners reading `event.detail`, named

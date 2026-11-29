@@ -2,6 +2,8 @@
 
 A labeled on/off switch with sliding ball animation. The `checked` prop controls the toggle state and the `onclick` event returns the new boolean state after toggling. The text label can be positioned relative to the switch using CSS order. The checkbox itself is visually hidden, so the label association is what makes the text clickable and gives the control a name: `text` renders as a `<label for>` bound to the input's `id`, and a consumer can bind its own label the same way through `id`, or name a text-less switch with `ariaLabel`. Strictly two-state — for tri-state selection (checked/unchecked/indeterminate, e.g. a "select all" row with mixed children), use `Checkbox` instead.
 
+Native form reset restores the checked state supplied at mount and synchronizes the binding without firing `onclick`.
+
 ## Usage
 
 ```svelte

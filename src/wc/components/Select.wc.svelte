@@ -2,19 +2,9 @@
   customElement={{
     tag: 'sui-select',
     shadow: 'open',
-    // Select renders one `<input type="hidden" name value>` per selected id, which is
-    // how the Svelte build submits (docs/Select.md). Inside `<sui-select>` those inputs
-    // sit in a shadow root, and a form cannot see across one -- so the element declared
-    // `name` and `value`, looked form-associated, and contributed nothing to FormData.
-    //
-    // `values: 'value'` because Select's `value` is a `string[]` for both single and
-    // multiple: ElementInternals takes a FormData, so one control contributes one entry
-    // per selection under its own name -- the same shape a native `<select multiple>`
-    // submits, and the same shape the hidden inputs produce for the Svelte build.
-    //
-    // `innerControlIsNotTheValue` because a searchable Select owns a text input; without
-    // it the mixin would submit whatever had been typed into the search box instead of
-    // the selection. Combobox needed this for the same reason.
+    // The Svelte form carrier stays in this shadow root. ElementInternals
+    // submits the host's selection to the outer form, one entry per selected
+    // ID, independently of any text in the in-trigger search field.
     extend: formAssociated({ values: 'value', innerControlIsNotTheValue: true }),
     props: {
       required: { type: 'Boolean' },

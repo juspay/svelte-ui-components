@@ -293,7 +293,7 @@ test.describe('a portalled node never leaves the root that holds its stylesheet'
     // trigger's root.
     const idrefResolves = await page.evaluate(() => {
       const root = document.querySelector('sui-attachment-chip-row')?.shadowRoot ?? null;
-      const describedby = root?.querySelector('.file-name')?.getAttribute('aria-describedby') ?? '';
+      const describedby = root?.querySelector('.file-tile')?.getAttribute('aria-describedby') ?? '';
       return describedby.length > 0 && root?.getElementById(describedby) !== null;
     });
 

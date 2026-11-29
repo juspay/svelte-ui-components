@@ -2,6 +2,8 @@
 
 A free-text tag/chip input composed from `Input` and `Pill`. The user types into a draft field and commits the current text into a chip by pressing Enter or by blurring the field; each committed chip renders as a dismissible `Pill` with a click-to-remove control. The bindable `values` prop is the `string[]` of committed chips -- duplicate and empty entries are silently dropped on commit. Use it for tag lists, keyword entry, blocklists, or any freeform multi-value field where the set of values is unbounded and user-authored (as opposed to `SplitInput`, which is for a fixed number of structured, fixed-position fields).
 
+Long chips fit within the field. Each remove button names its value, such as “Remove Payroll.” Shortened labels keep the full value in their title.
+
 ## Usage
 
 ```svelte
@@ -121,7 +123,7 @@ Override these custom properties to theme the component.
 | `--chip-input-pill-padding`       | `6px 10px`                          | padding         | Padding inside each chip.                                               |
 | `--chip-input-pill-border-radius` | `999px`                             | border-radius   | Corner rounding of each chip.                                           |
 | `--chip-input-pill-border`        | `none`                              | border          | Border of each chip.                                                    |
-| `--chip-input-pill-max-width`     | (none)                              | max-width       | Maximum width of a chip before its label truncates with an ellipsis.    |
+| `--chip-input-pill-max-width`     | `100%`                              | max-width       | Maximum width of a chip before its label truncates with an ellipsis.    |
 | `--chip-input-pill-dismiss-size`  | `14px`                              | width/height    | Size of the dismiss icon on each chip.                                  |
 | `--chip-input-pill-dismiss-color` | `currentColor`                      | color           | Color of the dismiss icon on each chip.                                 |
 | `--chip-input-edit-width`         | `110px`                             | width           | Width of the in-place edit field (`editable`).                          |

@@ -1,5 +1,7 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import FieldMessage from '../_field/FieldMessage.svelte';
+  import { watchSettledFormReset } from '../_field/form-reset';
   import { describeField } from '../_field/description';
   import type { ToggleProperties } from './properties';
 
@@ -35,6 +37,27 @@
   const field = $derived(
     describeField(generatedId, { error: errorMessage, info: infoMessage, invalid })
   );
+  const initialChecked = untrack(() => checked);
+  let input: HTMLInputElement | null = $state(null);
+
+  // Synchronize model updates on native form reset without changing the native
+  // checkbox's implicit submission value or firing the click callback.
+  // eslint-disable-next-line no-restricted-syntax
+  $effect(() => {
+    const node = input;
+    if (node === null) {
+      return;
+    }
+    return watchSettledFormReset(
+      node,
+      () => checked,
+      (previous) => {
+        if (checked === previous) {
+          checked = node.checked;
+        }
+      }
+    );
+  });
   const inputId = $derived(id?.trim() || `toggle-${generatedId}`);
 
   const handleCheckboxClick = (e: MouseEvent): void => {
@@ -61,7 +84,9 @@
       type="checkbox"
       aria-describedby={field.describedBy}
       aria-invalid={field.ariaInvalid}
+      bind:this={input}
       {checked}
+      defaultChecked={initialChecked}
       {disabled}
       value={value ?? null}
       {required}

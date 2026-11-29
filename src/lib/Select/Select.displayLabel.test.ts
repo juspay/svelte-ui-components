@@ -49,21 +49,27 @@ describe('Select compact single-selection labels', () => {
 
   it('searches full names and submits country ids instead of display labels', async () => {
     const onchange = vi.fn();
+    const form = document.createElement('form');
+    document.body.append(form);
     const { getByRole, container } = render(Select, {
-      items: countries,
-      value: ['IN'],
-      name: 'country',
-      searchable: true,
-      searchPosition: 'menu',
-      ariaLabel: 'Country',
-      onchange
+      target: form,
+      props: {
+        items: countries,
+        value: ['IN'],
+        name: 'country',
+        searchable: true,
+        searchPosition: 'menu',
+        ariaLabel: 'Country',
+        onchange
+      }
     });
     await fireEvent.click(getByRole('combobox', { name: 'Country' }));
     await fireEvent.input(getByRole('searchbox'), { target: { value: 'United' } });
     await fireEvent.click(getByRole('option', { name: 'United Kingdom (+44)' }));
     expect(onchange).toHaveBeenLastCalledWith(['GB']);
-    expect(container.querySelector('input[type="hidden"]')?.getAttribute('value')).toBe('GB');
+    expect(new FormData(form).get('country')).toBe('GB');
     expect(container.querySelector('.select-value [aria-hidden="true"]')?.textContent).toBe('+44');
+    form.remove();
   });
 
   it('preserves the original single label when no compact value is supplied', () => {

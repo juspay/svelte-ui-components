@@ -50,7 +50,11 @@
       actions: [...openIt, ['click', opt('d'), { force: true }]]
     },
     { name: 'items-with-icons', actions: openIt },
-    { name: 'items-long-labels', actions: openIt },
+    {
+      name: 'items-long-labels',
+      actions: openIt,
+      knownVisualDifference: 'The dropdown widens for long options and stays inside the viewport.'
+    },
     { name: 'items-many-scroll', actions: openIt },
     // Park the reused browser's pointer outside the trigger for the idle snapshot.
     { name: 'multiple-closed', actions: [['hover', '#stage', { position: { x: 1, y: 1 } }]] },

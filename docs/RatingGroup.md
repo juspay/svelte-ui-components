@@ -2,6 +2,8 @@
 
 A star rating input. `value` (bindable, 0 by default) is clamped to `[0, max]` and, unless `allowHalf` is set, rounded to the nearest whole star before it is ever painted or read back through ARIA -- a non-finite or out-of-range value never reaches the DOM as `NaN` or an overflowed star count. The whole group is a single `role="slider"` element and a single tab stop: arrow keys, `Home`/`End`, and clicking a star all set the value, and `readonly` (read but not settable) and `disabled` (removed from the tab order) are distinct states. `name`/`required` participate in a native form through a hidden `<input type="number">`, the same pattern `Checkbox` uses for its own hidden control.
 
+Native form reset restores the rating supplied at mount and synchronizes the binding without firing `onchange`.
+
 ## Usage
 
 ```svelte

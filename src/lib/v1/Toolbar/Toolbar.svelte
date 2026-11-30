@@ -1,7 +1,13 @@
 <svelte:options runes={false} />
 
 <script lang="ts">
-  import { createLegacyEventDispatcher, legacySrc, legacyText, replayBoundProps } from '../compat';
+  import {
+    createLegacyEventDispatcher,
+    initialSrc,
+    legacySrc,
+    legacyText,
+    replayBoundProps
+  } from '../compat';
   import { defaultToolbarProperties } from './properties';
   import type { ToolbarProperties } from './properties';
 
@@ -26,7 +32,11 @@
       <slot name="leftContent" />
     {:else if properties.showBackButton && properties.backIcon !== null}
       <div class="back" on:click={handleBackClick} on:keydown role="button" tabindex="0">
-        <img use:legacySrc={properties.backIcon} alt="Back" />
+        <img
+          src={initialSrc(() => properties.backIcon)}
+          use:legacySrc={properties.backIcon}
+          alt="Back"
+        />
       </div>
     {/if}
     {#if $$slots.centerContent}

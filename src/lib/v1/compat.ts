@@ -1,4 +1,4 @@
-import { beforeUpdate, createEventDispatcher, onMount } from 'svelte';
+import { beforeUpdate, createEventDispatcher, onMount, untrack } from 'svelte';
 
 type Dispatch = (type: string, detail?: unknown) => boolean;
 
@@ -182,8 +182,12 @@ function sameUrl(current: string, next: string): boolean {
   return current === urlResolver.href;
 }
 
+function isEmptySrc(value: unknown): boolean {
+  return value === '' || value === null || typeof value === 'undefined';
+}
+
 function writeSrc(node: HTMLImageElement, value: unknown): void {
-  if (value === '' || value === null || typeof value === 'undefined') {
+  if (isEmptySrc(value)) {
     if (node.hasAttribute('src')) {
       node.removeAttribute('src');
     }
@@ -212,4 +216,20 @@ export function legacySrc(node: HTMLImageElement, value: unknown) {
       writeSrc(node, next);
     }
   };
+}
+
+/**
+ * The first `src` of an image that `legacySrc` writes, for the markup itself: pass it as
+ * `src={initialSrc(() => value)}` beside `use:legacySrc={value}`.
+ *
+ * Actions never run on the server, so without this a server-rendered or prerendered image had no
+ * `src` until the page hydrated. Svelte 4 rendered it into the HTML. The value is read untracked,
+ * so the attribute is written once: on the server, or on a client-only mount before the action
+ * runs (which then finds the same URL and leaves it). Svelte keeps the server's `src` while
+ * hydrating, and `legacySrc` remains the only writer after that. Empty values give no attribute,
+ * as `legacySrc` does.
+ */
+export function initialSrc(read: () => unknown): string | null {
+  const value = untrack(read);
+  return isEmptySrc(value) ? null : String(value);
 }

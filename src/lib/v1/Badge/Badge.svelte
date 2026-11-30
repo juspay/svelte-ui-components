@@ -1,7 +1,7 @@
 <svelte:options runes={false} />
 
 <script lang="ts">
-  import { legacySrc, legacyText, replayBoundProps } from '../compat';
+  import { initialSrc, legacySrc, legacyText, replayBoundProps } from '../compat';
   import type { BadgeProperties } from './properties';
 
   export let properties: BadgeProperties | null = null;
@@ -16,7 +16,12 @@
 {#if properties !== null}
   <div class="badge-icon">
     <div class="badge-wrap">
-      <img class="icon-img" use:legacySrc={properties.image} alt="" />
+      <img
+        class="icon-img"
+        src={initialSrc(() => properties?.image)}
+        use:legacySrc={properties.image}
+        alt=""
+      />
       <div class="badge">{legacyText(properties.value)}</div>
     </div>
   </div>

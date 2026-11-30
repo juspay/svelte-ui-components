@@ -1,7 +1,7 @@
 <svelte:options runes={false} />
 
 <script lang="ts">
-  import { legacySrc, replayBoundProps } from '../compat';
+  import { initialSrc, legacySrc, replayBoundProps } from '../compat';
   export let src: string;
   export let alt: string;
   export let fallback: string | null = null;
@@ -26,7 +26,7 @@
 </script>
 
 {#if typeof src === 'string' && typeof alt === 'string'}
-  <img use:legacySrc={src} {alt} on:error|once={handleFallback} />
+  <img src={initialSrc(() => src)} use:legacySrc={src} {alt} on:error|once={handleFallback} />
 {/if}
 
 <style>

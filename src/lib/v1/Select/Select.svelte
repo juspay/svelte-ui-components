@@ -2,7 +2,13 @@
 
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
-  import { createLegacyEventDispatcher, legacySrc, legacyText, replayBoundProps } from '../compat';
+  import {
+    createLegacyEventDispatcher,
+    initialSrc,
+    legacySrc,
+    legacyText,
+    replayBoundProps
+  } from '../compat';
   import type { SelectProperties } from './properties';
   import type { ButtonProperties } from '../Button/properties';
   import Img from '../Img/Img.svelte';
@@ -201,6 +207,7 @@
       {/if}
       {#if !properties.hideDropDownIcon}
         <img
+          src={initialSrc(() => dropDownIcon)}
           use:legacySrc={dropDownIcon}
           alt={dropDownIconAlt}
           class="arrow {isSelectOpen ? 'active' : ''}"

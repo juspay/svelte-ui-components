@@ -2,7 +2,13 @@
 
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
-  import { createLegacyEventDispatcher, legacySrc, legacyText, replayBoundProps } from '../compat';
+  import {
+    createLegacyEventDispatcher,
+    initialSrc,
+    legacySrc,
+    legacyText,
+    replayBoundProps
+  } from '../compat';
   import { fly } from 'svelte/transition';
   import { defaultToastProperties, type ToastProperties, type ToastDirection } from './properties';
   import type { FlyAnimationConfig } from '../types';
@@ -109,7 +115,12 @@
   >
     {#if properties.leftIcon}
       <div class="toast-icon-wrapper">
-        <img class="toast-icon" use:legacySrc={properties.leftIcon} alt="toast-icon" />
+        <img
+          class="toast-icon"
+          src={initialSrc(() => properties.leftIcon)}
+          use:legacySrc={properties.leftIcon}
+          alt="toast-icon"
+        />
       </div>
     {/if}
 
@@ -135,7 +146,12 @@
         on:keypress
         data-pw={properties.closeIconTestId}
       >
-        <img class="toast-icon" use:legacySrc={properties.rightIcon} alt="close-icon" />
+        <img
+          class="toast-icon"
+          src={initialSrc(() => properties.rightIcon)}
+          use:legacySrc={properties.rightIcon}
+          alt="close-icon"
+        />
       </div>
     {/if}
   </div>

@@ -1,7 +1,13 @@
 <svelte:options runes={false} />
 
 <script lang="ts">
-  import { createLegacyEventDispatcher, legacySrc, legacyText, replayBoundProps } from '../compat';
+  import {
+    createLegacyEventDispatcher,
+    initialSrc,
+    legacySrc,
+    legacyText,
+    replayBoundProps
+  } from '../compat';
 
   export let stepIndex: number;
   export let label: string;
@@ -29,7 +35,7 @@
 <div class="step" on:click={handleStepClick} role="button" tabindex="0" on:keydown>
   {#if icon !== null}
     <div class="step-icon-container">
-      <img class="step-icon" use:legacySrc={icon} alt="" />
+      <img class="step-icon" src={initialSrc(() => icon)} use:legacySrc={icon} alt="" />
     </div>
   {:else}
     <div class="step-index-container">

@@ -3,7 +3,13 @@
 <script lang="ts">
   import type { ModalProperties } from './properties';
   import { onDestroy, onMount } from 'svelte';
-  import { createLegacyEventDispatcher, legacySrc, legacyText, replayBoundProps } from '../compat';
+  import {
+    createLegacyEventDispatcher,
+    initialSrc,
+    legacySrc,
+    legacyText,
+    replayBoundProps
+  } from '../compat';
   import ModalAnimation from '../Animations/ModalAnimation.svelte';
   import OverlayAnimation from '../Animations/OverlayAnimation.svelte';
   import { defaultModalProperties } from './properties';
@@ -112,7 +118,12 @@
                   tabindex="0"
                   data-pw={properties.leftImageTestId}
                 >
-                  <img class="header-left-img" use:legacySrc={properties.header.leftImage} alt="" />
+                  <img
+                    class="header-left-img"
+                    src={initialSrc(() => properties.header.leftImage)}
+                    use:legacySrc={properties.header.leftImage}
+                    alt=""
+                  />
                 </div>
               {/if}
               {#if properties.header.text}
@@ -130,6 +141,7 @@
                 >
                   <img
                     class="header-right-img"
+                    src={initialSrc(() => properties.header.rightImage)}
                     use:legacySrc={properties.header.rightImage}
                     alt=""
                   />

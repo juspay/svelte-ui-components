@@ -41,6 +41,9 @@ a comparator or a page that measured nothing.
 - **Other browsers.** The pixel check runs in Chromium. The components are the same code on every
   engine, but only Chromium's output was compared.
 - **States no case renders.** Coverage is listed per component in `tests/v1-parity/cases`.
+- **Server-rendered markup, beyond image sources.** The pixel check mounts each case in the
+  browser. `src/lib/v1/initial-src.server.test.ts` checks that server-rendered images carry their
+  `src`; nothing else in the server output is compared with 1.34.1.
 - **Instantiating with `new`.** Svelte 5 components are functions. Code that calls
   `new Button({ target })` must use `mount(Button, { target })` instead.
 
@@ -98,6 +101,7 @@ restores the Svelte 4 behaviour; each item below was found by the parity check.
 | A bound object reassigned by a child's `$:` block notifies the parent twice                                | Once                                                                                   | `createRoundTripGate`                 |
 | `{null}` and `{undefined}` print as words                                                                  | Print nothing                                                                          | `legacyText`, `legacyHtml`            |
 | An empty `src` leaves the attribute off; an unchanged URL is not rewritten                                 | Writes `src=""`                                                                        | `legacySrc`                           |
+| Server-rendered and prerendered images carry their `src`                                                   | The action that writes `src` never runs on the server, so the HTML has none            | `initialSrc`                          |
 | `Accordion` measures its content from a `$:` block and `afterUpdate`                                       | The same code never settles and hangs the page                                         | `Accordion.svelte`                    |
 | A parent update that removes a branch never reaches the child inside it                                    | The child sees the new props first, so `undefined.length` throws and aborts the update | null guards in 8 templates            |
 

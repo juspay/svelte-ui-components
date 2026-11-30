@@ -7,6 +7,7 @@
   import { defaultListItemProperties, type ListItemProperties } from './properties';
   import {
     createLegacyEventDispatcher,
+    initialSrc,
     legacyHtml,
     legacySrc,
     legacyText,
@@ -136,7 +137,12 @@
               tabindex="0"
               data-pw={properties.rightImageTestId}
             >
-              <img class="right-img" use:legacySrc={properties.rightImageUrl} alt="" />
+              <img
+                class="right-img"
+                src={initialSrc(() => properties.rightImageUrl)}
+                use:legacySrc={properties.rightImageUrl}
+                alt=""
+              />
             </div>
           {/if}
           {#if showRightContentLoader}

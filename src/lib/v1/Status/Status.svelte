@@ -11,6 +11,7 @@
   import Button from '../Button/Button.svelte';
   import {
     createLegacyEventDispatcher,
+    initialSrc,
     legacyHtml,
     legacySrc,
     legacyText,
@@ -36,7 +37,11 @@
 <div class="background">
   <div class="order-status">
     <div class="status-image">
-      <img use:legacySrc={properties.statusIcon} alt="status" />
+      <img
+        src={initialSrc(() => properties.statusIcon)}
+        use:legacySrc={properties.statusIcon}
+        alt="status"
+      />
     </div>
     <div class="status-text">{legacyText(properties.statusText)}</div>
     <div class="status-description">

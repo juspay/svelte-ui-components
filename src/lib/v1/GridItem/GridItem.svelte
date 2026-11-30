@@ -1,7 +1,13 @@
 <svelte:options runes={false} />
 
 <script lang="ts">
-  import { createLegacyEventDispatcher, legacySrc, legacyText, replayBoundProps } from '../compat';
+  import {
+    createLegacyEventDispatcher,
+    initialSrc,
+    legacySrc,
+    legacyText,
+    replayBoundProps
+  } from '../compat';
 
   export let icon: string = '';
   export let text: string = '';
@@ -33,11 +39,16 @@
 
 <div class="container" on:click={onClick} on:keydown role="button" tabindex="0">
   <div class="grid-header">
-    <img use:legacySrc={headerIcon} alt="" class="grid-item-header-icon" />
+    <img
+      src={initialSrc(() => headerIcon)}
+      use:legacySrc={headerIcon}
+      alt=""
+      class="grid-item-header-icon"
+    />
   </div>
   <div class:grid-body-loader={showLoader}>
     <div class="grid-item-body">
-      <img use:legacySrc={icon} alt="" class="grid-item-icon" />
+      <img src={initialSrc(() => icon)} use:legacySrc={icon} alt="" class="grid-item-icon" />
     </div>
   </div>
   <div class="grid-item-footer">{legacyText(text)}</div>

@@ -1,7 +1,7 @@
 <svelte:options runes={false} />
 
 <script lang="ts">
-  import { legacySrc, legacyText, replayBoundProps } from '../compat';
+  import { initialSrc, legacySrc, legacyText, replayBoundProps } from '../compat';
   import { defaultIconProperties } from './properties';
   import type { IconProperties } from './properties';
 
@@ -15,7 +15,7 @@
 </script>
 
 <div class="icon-container" on:click on:keydown role="button" tabindex="0">
-  <img use:legacySrc={properties.icon} alt="" />
+  <img src={initialSrc(() => properties.icon)} use:legacySrc={properties.icon} alt="" />
   {#if properties.text !== ''}
     <div class="icon-text">{legacyText(properties.text)}</div>
   {/if}

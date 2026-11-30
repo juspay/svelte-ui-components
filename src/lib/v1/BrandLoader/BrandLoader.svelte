@@ -6,7 +6,7 @@
 </script>
 
 <script lang="ts">
-  import { legacySrc, legacyText, replayBoundProps } from '../compat';
+  import { initialSrc, legacySrc, legacyText, replayBoundProps } from '../compat';
   import { defaultBrandLoaderProperties } from './properties';
   import type { BrandLoaderProperties } from './properties';
 
@@ -22,7 +22,11 @@
 
 <div class="background">
   <div class="loader">
-    <img use:legacySrc={properties.brandLogoURL} alt="" />
+    <img
+      src={initialSrc(() => properties.brandLogoURL)}
+      use:legacySrc={properties.brandLogoURL}
+      alt=""
+    />
     <div class="text">{legacyText(properties.brandText)}</div>
     {#if properties.subText}
       <div class="sub-text">{legacyText(properties.subText)}</div>

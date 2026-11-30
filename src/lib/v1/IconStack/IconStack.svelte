@@ -1,7 +1,7 @@
 <svelte:options runes={false} />
 
 <script lang="ts">
-  import { legacySrc, legacyText, replayBoundProps } from '../compat';
+  import { initialSrc, legacySrc, legacyText, replayBoundProps } from '../compat';
   import { type IconStackProperties } from './properties';
   export let icons: IconStackProperties[];
 
@@ -16,7 +16,7 @@
   {#each icons as icon, i}
     <div class="stack-icon" style="z-index: {icons.length - i}">
       {#if icon.type === 'image'}
-        <img use:legacySrc={icon.content} alt="icon" />
+        <img src={initialSrc(() => icon.content)} use:legacySrc={icon.content} alt="icon" />
       {:else}
         <div class="text-container">
           <span>{legacyText(icon.content)}</span>

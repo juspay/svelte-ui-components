@@ -2,7 +2,32 @@
 based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased](https://github.com/juspay/svelte-ui-components/compare/HEAD..4.60.2)
+## [Unreleased](https://github.com/juspay/svelte-ui-components/compare/HEAD..4.60.3)
+
+The v1 components write every &lt;img&gt; src through the legacySrc action, which
+keeps Svelte 4's rules (no empty src, no rewrite of an unchanged URL). Actions
+never run on the server, so a server-rendered or prerendered image had no src
+until the page hydrated. Svelte 4 rendered it into the HTML. Nimble's
+prerendered brand loader showed no logo until its JavaScript started, and
+its brand-loader test failed.
+
+- compat.ts: initialSrc(() =&gt; value) gives the first src, read untracked, so
+the attribute is written once: on the server, or on a client-only mount
+before the action runs. Svelte keeps the server's src while hydrating and
+legacySrc stays the only writer after that. Empty values give no
+attribute, as legacySrc does.
+- All 17 images that use legacySrc, in 14 components, also pass
+src={initialSrc(() =&gt; value)}.
+- Tests: server render of BrandLoader carries src (fails without the fix),
+an empty value leaves it off, every legacySrc image has initialSrc, and a
+client mount keeps following later URL changes.
+- docs/V1_COMPAT.md: the new row, and server markup beyond image sources is
+not compared with 1.34.1.
+
+-
+fix(v1): render image src in server and prerendered markup ([4d48d06](https://github.com/juspay/svelte-ui-components/commit/4d48d06dcea68f10ef88470f6a82f731e22427e6))
+
+## [4.60.3](https://github.com/juspay/svelte-ui-components/compare/4.60.3..4.60.2) - 29 November 2026
 
 -
 fix: resolve post-merge component audit findings ([7d1d6cf](https://github.com/juspay/svelte-ui-components/commit/7d1d6cf19e2ae8d081dd62233e71045acb2bbf95))

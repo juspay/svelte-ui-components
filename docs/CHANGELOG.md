@@ -2,7 +2,24 @@
 based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased](https://github.com/juspay/svelte-ui-components/compare/HEAD..4.60.4)
+## [Unreleased](https://github.com/juspay/svelte-ui-components/compare/HEAD..4.60.5)
+
+Select: `triggerPrefix` shows "prefix: label" in a single-choice trigger (for example
+"Status: Active"), so a labelled filter no longer needs `multiple` plus a `triggerSummary`.
+
+Button: with the new `trackPending` prop, an `onclick` that returns a Promise shows the loader
+and ignores clicks until it settles. A Promise that resolves false, or rejects, shows an error
+toast when `errorMessage` is set. `trackPending` is off by default, so an async handler that
+awaits a modal or a navigation leaves the button enabled exactly as before. `onclick` is typed
+`unknown` so existing handlers that return a value keep compiling.
+
+Both are registered in the web-component wrappers and the docs, with tests that fail without
+the change.
+
+-
+feat(Select,Button): add Select triggerPrefix and an opt-in async Button onclick (trackPending) ([7e4cb35](https://github.com/juspay/svelte-ui-components/commit/7e4cb35d4346332c1d3a2129f7dac3d9b0a7273c))
+
+## [4.60.5](https://github.com/juspay/svelte-ui-components/compare/4.60.5..4.60.4) - 30 November 2026
 
 -
 docs: add SUI documentation homepage ([5c49516](https://github.com/juspay/svelte-ui-components/commit/5c49516493a36d23dd5343f4f43bcf8376211e83))

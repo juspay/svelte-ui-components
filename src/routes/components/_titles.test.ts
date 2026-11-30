@@ -16,14 +16,14 @@ const routeSlugsOnDisk = readdirSync(componentsDir, { withFileTypes: true })
 const navItems = componentNav.flatMap((group) => group.items);
 
 describe('routeTitle', () => {
-  it('formats a demo route as "<Name> — Svelte UI"', () => {
-    expect(routeTitle('/components/select')).toBe('Select — Svelte UI');
+  it('formats a demo route as "<Name> — SUI"', () => {
+    expect(routeTitle('/components/select')).toBe('Select — SUI');
   });
 
   it('uses the nav display name, not the slug', () => {
-    expect(routeTitle('/components/color-picker')).toBe('Color Picker — Svelte UI');
-    expect(routeTitle('/components/chat-compositions')).toBe('Chat compositions — Svelte UI');
-    expect(routeTitle('/components/hitl')).toBe('HITL — Svelte UI');
+    expect(routeTitle('/components/color-picker')).toBe('Color Picker — SUI');
+    expect(routeTitle('/components/chat-compositions')).toBe('Chat compositions — SUI');
+    expect(routeTitle('/components/hitl')).toBe('HITL — SUI');
   });
 
   it('falls back to the site title outside the component routes', () => {
@@ -34,7 +34,7 @@ describe('routeTitle', () => {
   });
 
   it('humanizes a route that is missing from the nav rather than leaving the title empty', () => {
-    expect(routeTitle('/components/not-in-the-nav')).toBe('Not In The Nav — Svelte UI');
+    expect(routeTitle('/components/not-in-the-nav')).toBe('Not In The Nav — SUI');
   });
 
   it('gives every nav entry a distinct, non-empty title', () => {

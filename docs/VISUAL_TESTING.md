@@ -58,9 +58,14 @@ Routes are discovered from `src/routes/components/` at run time rather than
 hand-listed, so **a new component demo without a baseline fails the suite**.
 That is intentional: an opt-in list is how visual coverage silently rots.
 
+The SUI homepage has its own captures at 390 × 844 and 1440 × 900 in light and
+dark mode. Each layout captures the full page at rest and the viewport with the
+release environment menu open. Run the focused comparison with
+`pnpm run test:visual --grep 'SUI homepage'`.
+
 ### What is NOT compared
 
-Each route is captured **in its at-rest state**. Anything that only appears
+The general component-route sweep captures each route **in its at-rest state**. Anything that only appears
 after interaction — an open Modal, a fired Toast, an expanded Menu, a hovered
 Tooltip — is not covered, because nothing clicks the demo's buttons first. The
 components' _triggers_ are compared; their overlay states are not.

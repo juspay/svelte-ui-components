@@ -13,7 +13,7 @@ for (const theme of ['light', 'dark'] as const) {
       ).toBeVisible();
       await expect(documentation).toContainText('ariaLabel');
       await expect(documentation.locator('table')).not.toHaveCount(0);
-      await expect(page).toHaveTitle('Color Picker — Svelte UI');
+      await expect(page).toHaveTitle('Color Picker — SUI');
     });
 
     test('exact-name documentation still renders after client navigation', async ({ page }) => {

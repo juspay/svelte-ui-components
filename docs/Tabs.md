@@ -103,6 +103,8 @@ The richer item shape — pass `TabItem[]` instead of `string[]` for icons, stat
 type TabItem = {
   key: string;
   label: string;
+  id?: string;
+  panelId?: string;
   testId?: string;
   subtitle?: string;
   /** Image src rendered before the label. Sized via --tabs-item-icon-size (default 16px). */
@@ -115,6 +117,11 @@ type TabItem = {
   href?: string;
 };
 ```
+
+In tab mode, set `id` on a tab and `panelId` to the associated panel's ID to
+emit `aria-controls`. Give the panel `role="tabpanel"` and set its
+`aria-labelledby` to the tab's ID. Panels can stay in the DOM with `hidden`
+while inactive.
 
 ### Link mode
 

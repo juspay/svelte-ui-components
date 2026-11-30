@@ -1,6 +1,6 @@
 import { componentNav } from './_nav';
 
-export const SITE_TITLE = 'Svelte UI';
+export const SITE_TITLE = 'SUI';
 
 const COMPONENT_ROUTE = /^\/components\/([^/]+)$/;
 

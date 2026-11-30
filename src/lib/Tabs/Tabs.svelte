@@ -648,6 +648,8 @@
         class="tabs-item"
         class:active={isActiveItem(index)}
         role={isLinkMode ? null : 'tab'}
+        id={tabItem?.id}
+        aria-controls={isLinkMode ? null : tabItem?.panelId}
         aria-selected={isLinkMode ? null : isActiveItem(index)}
         aria-current={isLinkMode && isActiveItem(index) ? 'page' : null}
         aria-disabled={isItemDisabled(index) ? 'true' : null}

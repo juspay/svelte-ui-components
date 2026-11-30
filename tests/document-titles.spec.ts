@@ -7,18 +7,45 @@ import { gotoHydrated } from './support/hydrated';
 // derived from the nav inventory, so these loops walk that same inventory: a demo
 // added to `_nav.ts` is covered here without anyone remembering to add a case.
 const routes = componentNav.flatMap((group) => group.items);
-const expectedTitle = (name: string): string => `${name} — Svelte UI`;
+const expectedTitle = (name: string): string => `${name} — SUI`;
 // A loop over the whole inventory grows with it: routes other groups add are walked
 // too, so the budget follows the route count instead of a figure that fits today's 101.
 const MS_PER_ROUTE = 5_000;
 const loopBudget = routes.length * MS_PER_ROUTE;
 
 test.describe('document titles', () => {
+  test('the SUI mark links home from both documentation layouts', async ({ page }) => {
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 844 });
+      await gotoHydrated(page, '/components/select');
+      const navigation = page.getByTestId(width < 1024 ? 'app-topbar' : 'app-sidebar');
+      const brand = navigation.getByRole('link', { name: 'SUI', exact: true });
+      await expect(brand.locator('img')).toBeVisible();
+      await expect
+        .poll(() =>
+          brand
+            .locator('img')
+            .evaluate((image) => (image instanceof HTMLImageElement ? image.naturalWidth : 0))
+        )
+        .toBeGreaterThan(0);
+      await brand.click();
+      await expect(page).toHaveTitle('SUI');
+      await expect(page.getByRole('heading', { name: 'Build with SUI.' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Save settings' })).toBeInViewport({
+        ratio: 1
+      });
+      await expect(page.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveAttribute(
+        'href',
+        /\/sui-mark\.svg$/
+      );
+    }
+  });
+
   test('literal spot checks match the documented format', async ({ page }) => {
     await gotoHydrated(page, '/components/select');
-    await expect(page).toHaveTitle('Select — Svelte UI');
+    await expect(page).toHaveTitle('Select — SUI');
     await gotoHydrated(page, '/components/chat-compositions');
-    await expect(page).toHaveTitle('Chat compositions — Svelte UI');
+    await expect(page).toHaveTitle('Chat compositions — SUI');
   });
 
   test('the server-rendered HTML of every example carries its title', async ({ request }) => {

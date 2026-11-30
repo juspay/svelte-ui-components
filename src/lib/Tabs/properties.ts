@@ -3,6 +3,10 @@ import type { Snippet } from 'svelte';
 export type TabItem = {
   key: string;
   label: string;
+  /** The tab ID that its panel can reference with aria-labelledby. */
+  id?: string;
+  /** The ID of the tabpanel this item controls. Ignored in link mode. */
+  panelId?: string;
   testId?: string;
   subtitle?: string;
   /**

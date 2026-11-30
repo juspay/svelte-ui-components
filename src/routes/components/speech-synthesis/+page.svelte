@@ -16,7 +16,7 @@
       nativeStatus = 'Speech failed';
     }
   });
-  let text = $state('Hello. This is the Svelte UI speech example.');
+  let text = $state('Hello. This is the SUI speech example.');
   let voiceIndex = $state('');
   let nativeStatus = $state('Ready');
   let simulationActive = false;

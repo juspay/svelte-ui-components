@@ -185,7 +185,7 @@ for (const theme of ['light', 'dark'] as const) {
         .getByRole('link', { name: 'Button', exact: true })
         .click();
       await page.waitForURL('**/components/button');
-      await expect(page).toHaveTitle('Button — Svelte UI');
+      await expect(page).toHaveTitle('Button — SUI');
       await expect(menu).toHaveAttribute('aria-expanded', 'false');
       await expect(page.getByTestId('app-sidebar')).toBeHidden();
       await expect(page.locator('main')).not.toHaveAttribute('inert', /.*/);

@@ -1,12 +1,13 @@
 <script lang="ts">
   import { page } from '$app/state';
   import { afterNavigate } from '$app/navigation';
-  import { asset } from '$app/paths';
+  import { asset, resolve } from '$app/paths';
   import { componentHref } from './components/_href';
   import { componentNav } from './components/_nav';
-  import { routeName, routeTitle } from './components/_titles';
+  import { SITE_TITLE, routeName, routeTitle } from './components/_titles';
   import { scrollRegions } from './components/_scroll-regions';
   import ThemeSwitcher from '#lib/ThemeSwitcher/ThemeSwitcher.svelte';
+  import Button from '#lib/Button/Button.svelte';
   import { onMount, tick, type Snippet } from 'svelte';
   // The library's own dark theme. These used to live in demo.css, which made
   // the docs app the only place that knew how to render this library on a dark
@@ -21,6 +22,7 @@
   // The route id, not the URL: it carries no `paths.base`, which the URL does on
   // Pages, so the current link is marked there too.
   let routeId = $derived(page.route.id);
+  const isHome = $derived(routeId === '/');
   // One title per route, derived from the same inventory as the sidebar. It is a
   // reactive derivation of the route, so it is in the prerendered HTML on a direct
   // load and updates on client-side navigation without any per-page code.
@@ -56,7 +58,7 @@
   // Wide blocks scroll in labelled, keyboard-reachable regions instead of
   // widening the document; see _scroll-regions.ts for which and why.
   let scrollOptions = $derived({
-    context: routeName(routeId) ?? 'Svelte UI',
+    context: routeName(routeId) ?? SITE_TITLE,
     demoRows: true
   });
 
@@ -134,7 +136,10 @@
     };
   });
 
-  function handleThemeChange(_value: string, resolved: string): void {
+  let themePreference = $state<string | null>(null);
+
+  function handleThemeChange(value: string, resolved: string): void {
+    themePreference = value;
     document.documentElement.dataset.theme = resolved;
   }
 </script>
@@ -146,43 +151,45 @@
 
 <svelte:window onkeydown={handleKeydown} />
 
-<a class="skip-link" href="#component-content" inert={drawerOpen}>Skip to component</a>
-<div class="app-layout">
-  <header class="topbar" data-pw="app-topbar" inert={drawerOpen}>
-    <button
-      bind:this={menuButton}
-      type="button"
-      class="icon-button"
-      aria-label="Navigation menu"
-      aria-expanded={drawerOpen}
-      aria-controls="app-sidebar"
-      onclick={openNav}
-    >
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
-        <path
-          d="M4 6h16M4 12h16M4 18h16"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
+<a class="skip-link" href="#component-content" inert={drawerOpen}
+  >{isHome ? 'Skip to content' : 'Skip to component'}</a
+>
+{#snippet brand()}
+  <a class="site-brand" href={resolve('/')} aria-label={SITE_TITLE}>
+    <img src={asset('sui-mark.svg')} alt="" width="36" height="36" />
+  </a>
+{/snippet}
+
+<div class="app-layout" class:homepage-layout={isHome}>
+  {#if isHome}
+    <header class="home-header">
+      <div class="home-wrap home-header-inner">
+        {@render brand()}
+        <nav class="home-header-links" aria-label="Site">
+          <Button href="#components" variant="ghost" size="sm" text="Components" />
+          <Button href="#getting-started" variant="ghost" size="sm" text="Get started" />
+        </nav>
+        <ThemeSwitcher
+          mode="segment"
+          {...themePreference === null ? {} : { value: themePreference }}
+          onchange={handleThemeChange}
         />
-      </svg>
-    </button>
-    <span class="topbar-title">Svelte UI</span>
-  </header>
-  <aside id="app-sidebar" class="sidebar" class:open={drawerOpen} data-pw="app-sidebar">
-    <div class="sidebar-header">
-      <h1 class="site-title">Svelte UI</h1>
+      </div>
+    </header>
+  {:else}
+    <header class="topbar" data-pw="app-topbar" inert={drawerOpen}>
       <button
-        bind:this={closeButton}
+        bind:this={menuButton}
         type="button"
-        class="icon-button close-button"
-        aria-label="Close navigation menu"
-        onclick={() => closeNav(true)}
+        class="icon-button"
+        aria-label="Navigation menu"
+        aria-expanded={drawerOpen}
+        aria-controls="app-sidebar"
+        onclick={openNav}
       >
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
           <path
-            d="M6 6l12 12M18 6L6 18"
+            d="M4 6h16M4 12h16M4 18h16"
             fill="none"
             stroke="currentColor"
             stroke-width="2"
@@ -190,53 +197,81 @@
           />
         </svg>
       </button>
-      <div class="theme-switcher-slot">
-        <ThemeSwitcher mode="segment" onchange={handleThemeChange} />
-      </div>
-    </div>
-    <div class="sidebar-search">
-      <input
-        type="text"
-        placeholder="Search components..."
-        aria-label="Search components"
-        bind:value={search}
-        class="search-input"
-      />
-    </div>
-    <nav class="sidebar-nav" aria-label="Components">
-      {#each filteredNav as group (group.category)}
-        <div class="nav-group">
-          <span class="nav-group-label">{group.category}</span>
-          {#each group.items as item (item.slug)}
-            <a
-              href={componentHref(item.slug)}
-              class="nav-link"
-              class:active={routeId === `/components/${item.slug}`}
-              aria-current={routeId === `/components/${item.slug}` ? 'page' : null}
-            >
-              {item.name}
-            </a>
-          {/each}
+      {@render brand()}
+    </header>
+    <aside id="app-sidebar" class="sidebar" class:open={drawerOpen} data-pw="app-sidebar">
+      <div class="sidebar-header">
+        {@render brand()}
+        <button
+          bind:this={closeButton}
+          type="button"
+          class="icon-button close-button"
+          aria-label="Close navigation menu"
+          onclick={() => closeNav(true)}
+        >
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+            <path
+              d="M6 6l12 12M18 6L6 18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
+        <div class="theme-switcher-slot">
+          <ThemeSwitcher
+            mode="segment"
+            {...themePreference === null ? {} : { value: themePreference }}
+            onchange={handleThemeChange}
+          />
         </div>
-      {/each}
-    </nav>
-  </aside>
-  {#if drawerOpen}
-    <!-- The pointer's target only. The close button and Escape are the keyboard
+      </div>
+      <div class="sidebar-search">
+        <input
+          type="text"
+          placeholder="Search components..."
+          aria-label="Search components"
+          bind:value={search}
+          class="search-input"
+        />
+      </div>
+      <nav class="sidebar-nav" aria-label="Components">
+        {#each filteredNav as group (group.category)}
+          <div class="nav-group">
+            <span class="nav-group-label">{group.category}</span>
+            {#each group.items as item (item.slug)}
+              <a
+                href={componentHref(item.slug)}
+                class="nav-link"
+                class:active={routeId === `/components/${item.slug}`}
+                aria-current={routeId === `/components/${item.slug}` ? 'page' : null}
+              >
+                {item.name}
+              </a>
+            {/each}
+          </div>
+        {/each}
+      </nav>
+    </aside>
+    {#if drawerOpen}
+      <!-- The pointer's target only. The close button and Escape are the keyboard
          and screen-reader routes, so this is hidden from both rather than being a
          second control with the same name. -->
-    <button
-      type="button"
-      class="scrim"
-      tabindex="-1"
-      aria-hidden="true"
-      onclick={() => closeNav(true)}
-    ></button>
+      <button
+        type="button"
+        class="scrim"
+        tabindex="-1"
+        aria-hidden="true"
+        onclick={() => closeNav(true)}
+      ></button>
+    {/if}
   {/if}
   <main
     id="component-content"
     tabindex="-1"
     class="content"
+    class:home-content={isHome}
     data-pw="app-main"
     inert={drawerOpen}
     use:scrollRegions={scrollOptions}
@@ -246,6 +281,34 @@
 </div>
 
 <style>
+  .app-layout.homepage-layout {
+    display: block;
+  }
+
+  .content.home-content {
+    padding: 0;
+    max-width: none;
+    min-width: 0;
+  }
+
+  .site-brand {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+  }
+
+  .site-brand:focus-visible {
+    outline: 2px solid var(--home-focus, var(--doc-accent));
+    outline-offset: 2px;
+  }
+
+  .site-brand img {
+    display: block;
+  }
+
   .skip-link {
     position: fixed;
     inset-block-start: 8px;
@@ -301,14 +364,6 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-  }
-
-  .site-title {
-    font-size: 1.15rem;
-    font-weight: 800;
-    margin: 0;
-    color: var(--doc-text-heading);
-    white-space: nowrap;
   }
 
   .theme-switcher-slot {
@@ -457,13 +512,6 @@
       padding: 8px 12px;
       border-bottom: 1px solid var(--doc-border);
       background: var(--doc-bg);
-    }
-
-    .topbar-title {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: var(--doc-text-heading);
-      white-space: nowrap;
     }
 
     .sidebar {

@@ -13,7 +13,7 @@ for (const theme of ['light', 'dark'] as const) {
     ]) {
       test(`${name} is linked, documented, titled and usable at 320px`, async ({ page }) => {
         await gotoHydrated(page, `/components/${slug}`);
-        await expect(page).toHaveTitle(`${name} — Svelte UI`);
+        await expect(page).toHaveTitle(`${name} — SUI`);
         const exampleLink = page.getByRole('link', { name: 'interactive example', exact: true });
         expect(
           await exampleLink.evaluate((element) =>

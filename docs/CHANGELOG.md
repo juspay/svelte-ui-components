@@ -2,7 +2,12 @@
 based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased](https://github.com/juspay/svelte-ui-components/compare/HEAD..4.60.3)
+## [Unreleased](https://github.com/juspay/svelte-ui-components/compare/HEAD..4.60.4)
+
+-
+docs: add SUI documentation homepage ([5c49516](https://github.com/juspay/svelte-ui-components/commit/5c49516493a36d23dd5343f4f43bcf8376211e83))
+
+## [4.60.4](https://github.com/juspay/svelte-ui-components/compare/4.60.4..4.60.3) - 30 November 2026
 
 The v1 components write every &lt;img&gt; src through the legacySrc action, which
 keeps Svelte 4's rules (no empty src, no rewrite of an unchanged URL). Actions

@@ -24,7 +24,7 @@ When a step displays a number, its default accessible name includes that number 
 
 | Prop                    | Type                         | Required | Default        | Description                                                                                                                                                                                                                                                                                            |
 | ----------------------- | ---------------------------- | -------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| steps                   | `Array<Step>`                | Yes      | `-`            | Array of Step objects defining each step. Each Step has a `label`, optional `icon` URL, optional `status`, optional `badge` snippet, and optional `testId`.                                                                                                                                            |
+| steps                   | `Array<Step>`                | Yes      | `-`            | Array of Step objects defining each step. Each Step has a `label`, optional `icon` URL, optional `status`, optional `badge` snippet, optional `marker` snippet (drawn inside the circle in place of the number, spinner or icon) and optional `testId`.                                                |
 | currentStepIndex        | `number`                     | Yes      | `-`            | The 0-based index of the currently active step. Steps before this index are styled as completed, the step at this index is active, unless overridden by `step.status`.                                                                                                                                 |
 | orientation             | `'horizontal' \| 'vertical'` | No       | `'horizontal'` | Layout direction. `'vertical'` renders steps in a column with vertical separators.                                                                                                                                                                                                                     |
 | classes                 | `string`                     | No       | `-`            | CSS class string applied to the component's top-level element. Useful for theming — define classes with CSS variable overrides and pass them to create variant styles.                                                                                                                                 |
@@ -46,8 +46,8 @@ When a step displays a number, its default accessible name includes that number 
 
 ## Events
 
-| Event             | Type                                         | Description                                                                                                                     |
-| ----------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Event             | Type                                         | Description                                                                                           |
+| ----------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | onhandlestepclick | `(event: { selectedIndex: number }) => void` | Fires when any step is clicked. Receives `{ selectedIndex: number }` with the **1-based** step index. |
 
 ## CSS Variables

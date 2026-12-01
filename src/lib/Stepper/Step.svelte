@@ -7,6 +7,7 @@
     icon,
     status,
     badge,
+    marker,
     orientation = 'horizontal',
     classes,
     ariaLabel,
@@ -79,7 +80,11 @@
   aria-labelledby={suppressRoleAndTabindex || ariaLabel ? null : defaultLabelledBy}
   aria-current={status === 'active' ? 'step' : null}
 >
-  {#if typeof icon === 'string' && icon.length > 0}
+  {#if typeof marker === 'function'}
+    <div class="step-index-container">
+      {@render marker()}
+    </div>
+  {:else if typeof icon === 'string' && icon.length > 0}
     <div class="step-icon-container">
       <img class="step-icon" src={icon} alt="" />
     </div>

@@ -1,9 +1,13 @@
 import { fireEvent, render } from '@testing-library/svelte';
+import { createRawSnippet } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Step from './Step.svelte';
 import Stepper from './Stepper.svelte';
 
 const steps = [{ label: 'Cart' }, { label: 'Address' }, { label: 'Pay' }];
+
+const tick = createRawSnippet(() => ({ render: () => '<span class="tick">✓</span>' }));
+const nothing = createRawSnippet(() => ({ render: () => '<span hidden></span>' }));
 
 describe('Stepper', () => {
   beforeEach(() => {
@@ -50,5 +54,42 @@ describe('Step', () => {
 
     expect(onclick).toHaveBeenCalledWith({ selectedIndex: 1 });
     expect(console.warn).not.toHaveBeenCalled();
+  });
+
+  it('renders a marker inside the circle in place of the number, spinner and icon', () => {
+    const { container } = render(Step, {
+      stepIndex: 2,
+      label: 'Address',
+      status: 'in-progress',
+      icon: 'https://example.com/icon.png',
+      marker: tick
+    });
+
+    const circle = container.querySelector('.step-index-container');
+    expect(circle?.querySelector('.tick')?.textContent).toBe('✓');
+    expect(circle?.textContent).not.toContain('2');
+    expect(container.querySelector('.step-spinner')).toBeNull();
+    expect(container.querySelector('.step-icon')).toBeNull();
+    expect(container.querySelector('.step')?.classList.contains('status-in-progress')).toBe(true);
+  });
+
+  it('keeps an empty circle when the marker renders nothing', () => {
+    const { container } = render(Step, { stepIndex: 3, label: 'Pay', marker: nothing });
+
+    const circle = container.querySelector('.step-index-container');
+    expect(circle).not.toBeNull();
+    expect(circle?.textContent?.trim()).toBe('');
+    expect(container.querySelector('.step-index-text')).toBeNull();
+  });
+
+  it('passes each step marker through Stepper', () => {
+    const { container } = render(Stepper, {
+      steps: [{ label: 'Cart', marker: tick }, { label: 'Address' }],
+      currentStepIndex: 1
+    });
+
+    const circles = container.querySelectorAll('.step-index-container');
+    expect(circles[0]?.querySelector('.tick')).not.toBeNull();
+    expect(circles[1]?.textContent?.trim()).toBe('2');
   });
 });

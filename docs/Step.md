@@ -14,12 +14,13 @@ An individual step within a Stepper. Displays either a numbered circle or an ico
 
 ## Props
 
-| Prop      | Type     | Required | Default | Description                                                                                                                                                            |
-| --------- | -------- | -------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| stepIndex | `number` | Yes      | `-`     | The 1-based step number displayed inside the circle (when no icon is provided).                                                                                        |
-| label     | `string` | Yes      | `-`     | Text label displayed next to the step circle.                                                                                                                          |
-| icon      | `string` | No       | `-`     | Optional URL of an icon image that replaces the step number circle.                                                                                                    |
-| classes   | `string` | No       | `-`     | CSS class string applied to the component's top-level element. Useful for theming — define classes with CSS variable overrides and pass them to create variant styles. |
+| Prop      | Type      | Required | Default | Description                                                                                                                                                                              |
+| --------- | --------- | -------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| stepIndex | `number`  | Yes      | `-`     | The 1-based step number displayed inside the circle (when no icon is provided).                                                                                                          |
+| label     | `string`  | Yes      | `-`     | Text label displayed next to the step circle.                                                                                                                                            |
+| icon      | `string`  | No       | `-`     | Optional URL of an icon image that replaces the step number circle.                                                                                                                      |
+| marker    | `Snippet` | No       | `-`     | Snippet rendered inside the step circle in place of the number, the in-progress spinner and the icon. Status colours still apply; a snippet that renders nothing leaves an empty circle. |
+| classes   | `string`  | No       | `-`     | CSS class string applied to the component's top-level element. Useful for theming — define classes with CSS variable overrides and pass them to create variant styles.                   |
 
 ## Events
 

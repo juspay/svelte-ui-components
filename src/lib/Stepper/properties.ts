@@ -25,6 +25,14 @@ export type Step = {
    */
   badge?: Snippet;
   /**
+   * Optional Svelte snippet rendered inside the step circle in place of the
+   * step number, the `in-progress` spinner and `icon`. The circle and its
+   * per-status colours stay, so a consumer can draw its own glyph (a tick, a
+   * dot, an exclamation mark) and keep the status theming. A snippet that
+   * renders nothing leaves an empty circle.
+   */
+  marker?: Snippet;
+  /**
    * Test selector for this step's root element, rendered as `data-pw`. When
    * omitted and the Stepper itself has a `testId`, falls back to
    * `${stepperTestId}-step-${n}` (1-based). When neither is set, no attribute
@@ -68,6 +76,14 @@ export type OptionalStepProperties = {
   icon?: string;
   status?: StepStatus;
   badge?: Snippet;
+  /**
+   * Optional Svelte snippet rendered inside the step circle in place of the
+   * step number, the `in-progress` spinner and `icon`. The circle and its
+   * per-status colours stay, so a consumer can draw its own glyph (a tick, a
+   * dot, an exclamation mark) and keep the status theming. A snippet that
+   * renders nothing leaves an empty circle.
+   */
+  marker?: Snippet;
   classes?: string;
   /** Test selector for the step's root element, rendered as `data-pw`. */
   testId?: string | null;

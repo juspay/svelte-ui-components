@@ -57,6 +57,7 @@
         stepIndex={stepIndex + 1}
         status={effectiveStatus}
         badge={currentStep.badge}
+        marker={currentStep.marker}
         testId={stepTestId}
         {orientation}
         {suppressRoleAndTabindex}

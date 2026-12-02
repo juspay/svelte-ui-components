@@ -2,7 +2,18 @@
 based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased](https://github.com/juspay/svelte-ui-components/compare/HEAD..4.62.0)
+## [Unreleased](https://github.com/juspay/svelte-ui-components/compare/HEAD..4.62.1)
+
+4.62.1 fixed the lazy loaders, but markdown.ts still imported './render'
+statically, so loading markdown.js directly in Node still failed with
+ERR_MODULE_NOT_FOUND. markdown.ts now imports './render.js', and the
+guard test also covers the renderers' static runtime imports. All three
+built modules (markdown.js, render.js, load.js) now load in plain Node.
+
+-
+fix(MarkdownText): import render.js by full file name in markdown.ts too ([73b27b7](https://github.com/juspay/svelte-ui-components/commit/73b27b7e71fc5ae57a6ca3584caa111105394670))
+
+## [4.62.1](https://github.com/juspay/svelte-ui-components/compare/4.62.1..4.62.0) - 2 December 2026
 
 The lazy loaders imported './markdown' and './render' without an extension.
 Packaging keeps a dynamic import's specifier as written, and Node's ESM

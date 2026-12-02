@@ -2,7 +2,21 @@
 based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased](https://github.com/juspay/svelte-ui-components/compare/HEAD..4.60.5)
+## [Unreleased](https://github.com/juspay/svelte-ui-components/compare/HEAD..4.61.0)
+
+A consumer that marks steps with its own glyphs (a tick for done, a dot for
+the current step, an exclamation mark for a failure, nothing for pending)
+could not use Step: the circle shows the step number or the in-progress
+spinner, and icon only takes an image URL. Step and each Stepper step now
+accept an optional `marker` snippet. When it is set it renders inside the
+circle in place of the number, spinner and icon, and the per-status circle
+colours still apply. A snippet that renders nothing leaves an empty circle.
+Without `marker` nothing changes.
+
+-
+feat(Step): add a marker snippet drawn inside the step circle ([c6e0523](https://github.com/juspay/svelte-ui-components/commit/c6e0523fb4194fd8487a701ce7f0834f9d0cb6d0))
+
+## [4.61.0](https://github.com/juspay/svelte-ui-components/compare/4.61.0..4.60.5) - 30 November 2026
 
 Select: `triggerPrefix` shows "prefix: label" in a single-choice trigger (for example
 "Status: Active"), so a labelled filter no longer needs `multiple` plus a `triggerSummary`.

@@ -10,5 +10,7 @@ export function cacheSuccessfulLoad<T>(load: () => Promise<T>): () => Promise<T>
   };
 }
 
-export const loadMarkdownRenderer = cacheSuccessfulLoad(() => import('./markdown'));
-export const loadEscapedMarkdownRenderer = cacheSuccessfulLoad(() => import('./render'));
+// The `.js` extension is required: a lazy import survives packaging verbatim, and Node's ESM
+// resolver (unlike Vite) does not guess extensions, so `./render` fails to load outside a bundler.
+export const loadMarkdownRenderer = cacheSuccessfulLoad(() => import('./markdown.js'));
+export const loadEscapedMarkdownRenderer = cacheSuccessfulLoad(() => import('./render.js'));

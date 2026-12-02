@@ -2,7 +2,22 @@
 based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased](https://github.com/juspay/svelte-ui-components/compare/HEAD..4.61.0)
+## [Unreleased](https://github.com/juspay/svelte-ui-components/compare/HEAD..4.62.0)
+
+The lazy loaders imported './markdown' and './render' without an extension.
+Packaging keeps a dynamic import's specifier as written, and Node's ESM
+resolver does not guess extensions the way Vite does, so any consumer
+that loads the package outside a bundler failed with ERR_MODULE_NOT_FOUND
+the moment ChatMessage or TypewriterText asked for a renderer. Lighthouse
+hit it in three Node-run harnesses after moving to 4.62.0.
+
+The loaders now import './markdown.js' and './render.js'. A test fails if
+any shipped file adds a relative dynamic import without an extension.
+
+-
+fix(MarkdownText): load the markdown renderers by full file name so Node can resolve them ([1b6ab0c](https://github.com/juspay/svelte-ui-components/commit/1b6ab0c109f455fc246768318435107578ef682c))
+
+## [4.62.0](https://github.com/juspay/svelte-ui-components/compare/4.62.0..4.61.0) - 2 December 2026
 
 A consumer that marks steps with its own glyphs (a tick for done, a dot for
 the current step, an exclamation mark for a failure, nothing for pending)

@@ -29,4 +29,18 @@ describe('relative dynamic imports', () => {
     );
     expect(offenders).toEqual([]);
   });
+
+  // The markdown renderers are loaded directly by Node in consumers' server code and scripts,
+  // so their own runtime imports must resolve without a bundler as well.
+  it('give the markdown renderers Node-resolvable runtime imports', () => {
+    const STATIC_RELATIVE =
+      /^(?:import|export)\s+(?!type\b)[^'"]*from\s+['"](\.{1,2}\/[^'"]+)['"]/gm;
+    const offenders = ['markdown.ts', 'render.ts', 'load.ts'].flatMap((name) =>
+      [...readFileSync(join(LIB, 'MarkdownText', name), 'utf8').matchAll(STATIC_RELATIVE)]
+        .map((match) => match[1])
+        .filter((specifier) => !/\.(js|json)$/.test(specifier))
+        .map((specifier) => `MarkdownText/${name}: '${specifier}'`)
+    );
+    expect(offenders).toEqual([]);
+  });
 });

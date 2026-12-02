@@ -1,9 +1,9 @@
 import { parseFragment } from 'parse5';
 import type { DefaultTreeAdapterTypes } from 'parse5';
-import { escapeHtml, renderMarkdownWithStripper } from './render';
+import { escapeHtml, renderMarkdownWithStripper } from './render.js';
 import type { RenderMarkdownOptions } from './properties';
 
-export { unwrapMarkdownFence } from './render';
+export { unwrapMarkdownFence } from './render.js';
 
 // An inert, server-compatible HTML parser handles quoted delimiters, entities
 // and raw-text elements. Escaping its text nodes prevents decoded entities from

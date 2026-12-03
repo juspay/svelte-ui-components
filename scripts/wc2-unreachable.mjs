@@ -109,6 +109,12 @@ export const WC2_UNREACHABLE = [
     why: 'a field of Step, an entry in the steps array, not a prop of Stepper'
   },
   {
+    component: 'Stepper',
+    prop: 'marker',
+    shape: 'notAComponentProp',
+    why: 'a field of Step, an entry in the steps array, not a prop of Stepper'
+  },
+  {
     component: 'ThemeSwitcher',
     prop: 'icon',
     shape: 'notAComponentProp',

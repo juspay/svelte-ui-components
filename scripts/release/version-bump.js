@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Chooses the semver bump for a release from EVERY commit since the last
-// release, not just the newest one.
+// Chooses the next version for a release from EVERY commit since the last
+// release, not just the newest one, and prints it.
 //
 // The newest-commit-only rule shipped a breaking change as a patch. 3.5.1
 // carried `feat(events)!: remove the 3.x legacy spellings` four commits down,
@@ -9,11 +9,14 @@
 // because Svelte drops an unknown prop without erroring, their handlers simply
 // stopped running.
 //
-// The boundary is the most recent `chore(release):` commit rather than the
-// most recent tag. The release job pushes that commit before it pushes the
-// tag, and the workflow's own comments describe the window where a publish
-// succeeds and the tag push does not -- so a tag can be missing for a version
-// that is already on the registry, while the release commit cannot.
+// The boundary is the most recent release TAG reachable from HEAD, and the
+// base version is that tag's version. Releases no longer commit anything back
+// to the branch: the org's required-workflow ruleset blocks direct pushes to
+// `release`, and a `chore(release):` landmark needed one. A tag needs no branch
+// write, and it names the exact commit that was built, so the "commits landed
+// while this run was building" race the old landmark had cannot happen.
+// `package.json` on the branch is therefore NOT the source of truth for the
+// version; the workflow stamps the computed version in at build time.
 
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, realpathSync } from 'node:fs';
@@ -34,14 +37,14 @@ const FIX_BREAKING = /fix(\(.+\))?!:/;
 const OTHER = new RegExp(`(^|: )(${MAINTENANCE})(\\(.+\\))?!?:`, 'i');
 const OTHER_BREAKING = new RegExp(`(${MAINTENANCE})(\\(.+\\))?!:`);
 
-// Two packages release from this branch and each commits its own landmark:
-// the root job writes `chore(release): 4.0.0`, the MCP job writes
-// `chore(release): mcp 4.0.2`. Both are on this history. They have to be told
-// apart, because either one ending the other's range would hide unreleased
+// Two packages release from this branch and each has its own tags: the root
+// package `4.0.0`, the MCP package `mcp-4.0.2`. They have to be told apart,
+// because either one's tag ending the other's range would hide unreleased
 // commits -- the same failure as reading only the newest commit, one level up.
-const ROOT_RELEASE = /^chore\(release\): \d/;
-const MCP_RELEASE = /^chore\(release\): mcp\b/;
-// Neither package's own release commit should ever drive a bump.
+const ROOT_TAG = /^(\d+)\.(\d+)\.(\d+)$/;
+const MCP_TAG = /^mcp-(\d+)\.(\d+)\.(\d+)$/;
+// Release commits from before the move to tags are still in the history, and
+// must never drive a bump.
 const ANY_RELEASE = /^chore\(release\):/;
 const RANK = { patch: 0, minor: 1, major: 2 };
 
@@ -85,67 +88,88 @@ export function bumpForRange(commits) {
 }
 
 /**
- * Everything newer than the last release commit *for this package*. `log` is
- * newest-first, the order `git log` gives.
+ * The version a release tag names, or null when the tag belongs to the other
+ * package or is not a release tag at all.
  *
- * The window `log` came from is capped, because an unbounded `git log` on a long
- * history overruns the subprocess buffer. That makes "no boundary found" two
- * different situations, and conflating them is how an already-released `feat!`
- * gets counted a second time:
- *
- *   - the whole history was read and holds no release commit — a fresh
- *     repository, and everything genuinely is unreleased;
- *   - the window ran out first — the boundary exists but was not read, and the
- *     honest answer is that we cannot tell.
- *
- * The second case throws. A release that stops is recoverable; a release that
- * silently picks the wrong number is what this whole module exists to prevent.
- *
- * @param {readonly Commit[]} log
- * @param {Target} [target]
- * @param {{ truncated?: boolean }} [window]
- * @returns {readonly Commit[]}
+ * @param {string} tag
+ * @param {Target} target
+ * @returns {string | null}
  */
-export function unreleasedCommits(log, target = 'root', window = {}) {
-  const isBoundary = target === 'mcp' ? MCP_RELEASE : ROOT_RELEASE;
-  const boundary = log.findIndex((commit) => isBoundary.test(commit.subject));
-  if (boundary === -1) {
-    if (window.truncated === true) {
-      throw new Error(
-        `Read ${log.length} commits without reaching a ${target} release commit, and the ` +
-          `history window was truncated. The bump cannot be derived safely — raise the limit ` +
-          `in scripts/release/version-bump.js.`
-      );
-    }
-    return [...log];
-  }
-  return log.slice(0, boundary);
+export function versionOfTag(tag, target = 'root') {
+  const match = (target === 'mcp' ? MCP_TAG : ROOT_TAG).exec(tag);
+  return match === null ? null : `${match[1]}.${match[2]}.${match[3]}`;
 }
 
-// Deliberately far past this repository's whole history (677 commits, 360 KB
-// with bodies) so the cap is a backstop against an unbounded read, not a limit
-// anything normally meets. `unreleasedCommits` refuses to answer if the boundary
-// is still not inside it.
-const HISTORY_LIMIT = 5000;
+/**
+ * @param {string} version `X.Y.Z`
+ * @param {Bump} bump
+ * @returns {string}
+ */
+export function incrementVersion(version, bump) {
+  const [major, minor, patch] = version.split('.').map(Number);
+  if (bump === 'major') {
+    return `${major + 1}.0.0`;
+  }
+  if (bump === 'minor') {
+    return `${major}.${minor + 1}.0`;
+  }
+  return `${major}.${minor}.${patch + 1}`;
+}
 
 /**
- * @param {{ cwd?: string, path?: string }} [options]
- * @returns {{ commits: readonly Commit[], truncated: boolean }}
+ * @param {string[]} args
+ * @param {string | undefined} cwd
+ */
+function git(args, cwd) {
+  return execFileSync('git', args, {
+    cwd,
+    encoding: 'utf8',
+    // A range since the last tag is small, but a first release reads the whole
+    // history; the default 1 MB is only ~3x this repository's full log.
+    maxBuffer: 256 * 1024 * 1024
+  });
+}
+
+/**
+ * The newest release tag for this package that is reachable from HEAD, or null
+ * for a repository that has never released. Ordered by version, not by date: a
+ * re-run or a backported patch must not be mistaken for the latest release.
+ *
+ * @param {Target} target
+ * @param {{ cwd?: string }} [options]
+ * @returns {{ tag: string, version: string } | null}
+ */
+export function latestReleaseTag(target = 'root', options = {}) {
+  const tags = git(['tag', '--merged', 'HEAD', '--sort=-v:refname'], options.cwd)
+    .split('\n')
+    .map((tag) => tag.trim())
+    .filter((tag) => tag !== '');
+  for (const tag of tags) {
+    const version = versionOfTag(tag, target);
+    if (version !== null) {
+      return { tag, version };
+    }
+  }
+  return null;
+}
+
+/**
+ * Every commit after `since` (or the whole history when null), newest first.
+ *
+ * @param {{ cwd?: string, path?: string, since?: string | null }} [options]
+ * @returns {readonly Commit[]}
  */
 export function readLog(options = {}) {
   // NUL between subject and body, record separator between commits: a commit
   // body contains newlines and can contain almost anything else.
-  const args = ['log', '--pretty=format:%s%x00%b%x1e', '-n', String(HISTORY_LIMIT)];
+  const args = ['log', '--pretty=format:%s%x00%b%x1e'];
+  if (typeof options.since === 'string') {
+    args.push(`${options.since}..HEAD`);
+  }
   if (typeof options.path === 'string') {
     args.push('--', options.path);
   }
-  const raw = execFileSync('git', args, {
-    cwd: options.cwd,
-    encoding: 'utf8',
-    // The default 1 MB is already only ~3x this repository's full log.
-    maxBuffer: 256 * 1024 * 1024
-  });
-  const commits = raw
+  return git(args, options.cwd)
     .split('\x1e')
     .map((record) => record.replace(/^\n/, ''))
     .filter((record) => record.trim() !== '')
@@ -153,32 +177,53 @@ export function readLog(options = {}) {
       const [subject, body = ''] = record.split('\x00');
       return { subject, body };
     });
-  return { commits, truncated: commits.length >= HISTORY_LIMIT };
+}
+
+/**
+ * @param {Target} target
+ * @param {{ cwd?: string }} [options]
+ * @returns {{ commits: readonly Commit[], bump: Bump, baseVersion: string | null, newVersion: string, tag: string | null }}
+ */
+export function planRelease(target = 'root', options = {}) {
+  const last = latestReleaseTag(target, options);
+  // MCP versions only what happened inside `mcp/`, which is also what gates
+  // the job running at all. The root package versions the whole tree.
+  const commits = readLog({
+    cwd: options.cwd,
+    since: last?.tag ?? null,
+    ...(target === 'mcp' ? { path: 'mcp' } : {})
+  });
+  const bump = bumpForRange(commits);
+  const baseVersion = last?.version ?? null;
+  return {
+    commits,
+    bump,
+    baseVersion,
+    // No tag at all means a first release; there is nothing to increment.
+    newVersion: baseVersion === null ? '0.1.0' : incrementVersion(baseVersion, bump),
+    tag: last?.tag ?? null
+  };
 }
 
 function main() {
   /** @type {Target} */
   const target = process.argv.includes('--mcp') ? 'mcp' : 'root';
-  // MCP versions only what happened inside `mcp/`, which is also what gates
-  // the job running at all. The root package versions the whole tree.
-  const { commits, truncated } = readLog(target === 'mcp' ? { path: 'mcp' } : {});
-  const range = unreleasedCommits(commits, target, { truncated });
-  const bump = bumpForRange(range);
+  const { commits, bump, baseVersion, newVersion, tag } = planRelease(target);
 
   const label = target === 'mcp' ? 'MCP' : 'root';
-  if (range.length === 0) {
-    console.log(`No ${label} commits since its last release commit; defaulting to patch.`);
+  if (commits.length === 0) {
+    console.log(`No ${label} commits since ${tag ?? 'the start'}; defaulting to patch.`);
   } else {
-    console.log(`Considering ${range.length} ${label} commit(s) since its last release:`);
-    for (const commit of range) {
+    console.log(`Considering ${commits.length} ${label} commit(s) since ${tag ?? 'the start'}:`);
+    for (const commit of commits) {
       console.log(`  ${bumpForCommit(commit).padEnd(5)}  ${commit.subject}`);
     }
   }
-  console.log(`Version bump: ${bump.toUpperCase()}`);
+  console.log(`Version bump: ${bump.toUpperCase()} (${baseVersion ?? 'none'} -> ${newVersion})`);
 
   const out = process.env.GITHUB_OUTPUT;
   if (typeof out === 'string' && out !== '') {
-    appendFileSync(out, `version_type=${bump}\n`);
+    appendFileSync(out, `version_type=${bump}\nnew_version=${newVersion}\n`);
   }
 }
 

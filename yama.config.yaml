@@ -77,7 +77,7 @@ review:
     external apps via `import { Button, Input, ... } from '@juspay/svelte-ui-components'`
     (the public barrel is src/lib/index.ts), styled entirely through CSS custom
     properties, and also built as web components (src/wc). Releases are semver via
-    `chore(release)`, so a component's public surface is a contract with downstream
+    git tags, so a component's public surface is a contract with downstream
     consumers.
 
     Treat the <project-rules> block (this repo's CLAUDE.md / CONTRIBUTING.md, if

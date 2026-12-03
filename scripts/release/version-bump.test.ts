@@ -1,5 +1,16 @@
-import { describe, expect, it } from 'vitest';
-import { bumpForCommit, bumpForRange, unreleasedCommits } from './version-bump.js';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import {
+  bumpForCommit,
+  bumpForRange,
+  incrementVersion,
+  latestReleaseTag,
+  planRelease,
+  versionOfTag
+} from './version-bump.js';
 
 const commit = (subject: string, body = '') => ({ subject, body });
 
@@ -69,89 +80,117 @@ describe('a range of commits', () => {
     expect(bumpForRange([])).toBe('patch');
   });
 
-  it('ignores the release job’s own commits', () => {
-    // The workflow commits `chore(release): X` back to the branch. Counting it
-    // would be harmless today, but a range that contains *only* it means
-    // nothing new has landed.
+  it('ignores the old release commits still in the history', () => {
+    // Releases used to commit `chore(release): X` back to the branch. They are
+    // still in the log and must never drive a bump.
     expect(bumpForRange([commit('chore(release): 4.0.0'), commit('feat(a): b')])).toBe('minor');
   });
 });
 
-describe('the two packages have separate release commits', () => {
-  // The MCP job commits `chore(release): mcp 4.0.2`; the root job commits
-  // `chore(release): 4.0.0`. Both exist on this branch. A boundary that
-  // matched `^chore(release):` loosely would let an MCP release hide the
-  // root package's unreleased commits -- the same class of bug as reading
-  // only the newest commit.
-  it('does not let an MCP release commit end the root range', () => {
-    const log = [
-      commit('fix(a): a fix'),
-      commit('chore(release): mcp 4.0.2'),
-      commit('feat(events)!: a breaking change the root package has not released'),
-      commit('chore(release): 4.0.0')
-    ];
-    expect(bumpForRange(unreleasedCommits(log))).toBe('major');
+describe('release tags', () => {
+  it('reads each package’s own tags and ignores the other’s', () => {
+    expect(versionOfTag('4.62.2', 'root')).toBe('4.62.2');
+    expect(versionOfTag('mcp-4.0.8', 'root')).toBeNull();
+    expect(versionOfTag('mcp-4.0.8', 'mcp')).toBe('4.0.8');
+    expect(versionOfTag('4.62.2', 'mcp')).toBeNull();
+    expect(versionOfTag('v1.34.1', 'root')).toBeNull();
+    expect(versionOfTag('4.62.2-rc.1', 'root')).toBeNull();
   });
 
-  it('does not let the root release commit end the MCP range', () => {
-    const log = [
-      commit('fix(mcp): a fix'),
-      commit('chore(release): 4.0.0'),
-      commit('feat(mcp)!: a breaking change MCP has not released'),
-      commit('chore(release): mcp 4.0.2')
-    ];
-    expect(bumpForRange(unreleasedCommits(log, 'mcp'))).toBe('major');
-  });
-
-  it('excludes both kinds of release commit from driving a bump', () => {
-    expect(bumpForRange([commit('chore(release): mcp 4.0.2'), commit('fix(a): b')])).toBe('patch');
+  it('increments each kind of bump and resets what is below it', () => {
+    expect(incrementVersion('4.62.2', 'patch')).toBe('4.62.3');
+    expect(incrementVersion('4.62.2', 'minor')).toBe('4.63.0');
+    expect(incrementVersion('4.62.2', 'major')).toBe('5.0.0');
   });
 });
 
-describe('choosing the range', () => {
-  it('stops at the most recent release commit', () => {
-    const log = [
-      commit('fix(wc): a fix'),
-      commit('feat(events)!: a breaking feature'),
-      commit('chore(release): 3.5.0'),
-      commit('feat(old): already released, must not count')
-    ];
-    expect(unreleasedCommits(log).map((entry) => entry.subject)).toEqual([
-      'fix(wc): a fix',
-      'feat(events)!: a breaking feature'
-    ]);
+describe('planning a release from the git history', { timeout: 30_000 }, () => {
+  const dirs: string[] = [];
+  afterEach(() => {
+    for (const dir of dirs.splice(0)) {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
-  it('takes the whole log when no release commit is present', () => {
-    const log = [commit('fix(a): b'), commit('feat(c): d')];
-    expect(unreleasedCommits(log)).toHaveLength(2);
+  function repo() {
+    const dir = mkdtempSync(join(tmpdir(), 'version-bump-'));
+    dirs.push(dir);
+    const git = (...args: string[]) =>
+      execFileSync('git', args, {
+        cwd: dir,
+        encoding: 'utf8',
+        env: {
+          ...process.env,
+          GIT_AUTHOR_NAME: 't',
+          GIT_AUTHOR_EMAIL: 't@example.com',
+          GIT_COMMITTER_NAME: 't',
+          GIT_COMMITTER_EMAIL: 't@example.com'
+        }
+      });
+    git('init', '-q', '-b', 'release');
+    git('config', 'commit.gpgsign', 'false');
+    git('config', 'tag.gpgsign', 'false');
+    git('config', 'core.hooksPath', '/dev/null');
+    let n = 0;
+    const commit = (subject: string, file = 'root.txt') => {
+      mkdirSync(join(dir, file, '..'), { recursive: true });
+      writeFileSync(join(dir, file), String(n++));
+      git('add', '-A');
+      git('commit', '-q', '-m', subject);
+    };
+    return { dir, git, commit };
+  }
+
+  it('starts from the latest tag and counts only what came after it', () => {
+    const { dir, git, commit } = repo();
+    commit('feat(old)!: already released, must not count');
+    git('tag', '-a', '4.0.0', '-m', 'r');
+    commit('feat(a): new');
+    commit('fix(b): newer');
+    const plan = planRelease('root', { cwd: dir });
+    expect(plan.tag).toBe('4.0.0');
+    expect(plan.commits.map((entry) => entry.subject)).toEqual(['fix(b): newer', 'feat(a): new']);
+    expect(plan.bump).toBe('minor');
+    expect(plan.newVersion).toBe('4.1.0');
   });
 
-  it('returns nothing when the newest commit is the release itself', () => {
-    // Immediately after a release, before anything new merges.
-    expect(unreleasedCommits([commit('chore(release): 4.0.0'), commit('feat(a): b')])).toEqual([]);
-  });
-});
-
-describe('a history window that did not reach the boundary', () => {
-  // The window has to be capped, or a repository with a long history blows the
-  // subprocess buffer. But "no boundary in the window" has two very different
-  // causes, and silently treating them alike is how a released `feat!` gets
-  // counted a second time and inflates the next bump.
-  it('treats a complete history with no release commit as all-unreleased', () => {
-    const log = [commit('feat(a): b'), commit('fix(c): d')];
-    expect(unreleasedCommits(log, 'root', { truncated: false })).toHaveLength(2);
+  it('picks the highest version, not the most recently created tag', () => {
+    const { dir, git, commit } = repo();
+    commit('fix(a): x');
+    git('tag', '-a', '4.10.0', '-m', 'r');
+    git('tag', '-a', '4.9.0', '-m', 'r');
+    expect(latestReleaseTag('root', { cwd: dir })?.version).toBe('4.10.0');
   });
 
-  it('refuses to answer when the window was truncated before any boundary', () => {
-    const log = [commit('feat(a): b'), commit('fix(c): d')];
-    expect(() => unreleasedCommits(log, 'root', { truncated: true })).toThrowError(
-      /truncated|boundary/i
-    );
+  it('does not let an MCP tag end the root range, or the reverse', () => {
+    const { dir, git, commit } = repo();
+    commit('fix(a): root work');
+    git('tag', '-a', '4.0.0', '-m', 'r');
+    commit('feat(events)!: a breaking change the root package has not released');
+    commit('fix(mcp): mcp work', 'mcp/a.txt');
+    git('tag', '-a', 'mcp-4.0.2', '-m', 'r');
+    expect(planRelease('root', { cwd: dir }).bump).toBe('major');
+    expect(planRelease('root', { cwd: dir }).newVersion).toBe('5.0.0');
+    const mcp = planRelease('mcp', { cwd: dir });
+    expect(mcp.tag).toBe('mcp-4.0.2');
+    expect(mcp.commits).toEqual([]);
+    expect(mcp.newVersion).toBe('4.0.3');
   });
 
-  it('is unbothered by truncation when the boundary is inside the window', () => {
-    const log = [commit('feat(a): b'), commit('chore(release): 4.0.0'), commit('feat(old): x')];
-    expect(unreleasedCommits(log, 'root', { truncated: true })).toHaveLength(1);
+  it('counts only commits that touched mcp/ for the MCP package', () => {
+    const { dir, git, commit } = repo();
+    commit('fix(mcp): first', 'mcp/a.txt');
+    git('tag', '-a', 'mcp-4.0.0', '-m', 'r');
+    commit('feat(root): not an mcp change');
+    commit('fix(mcp): second', 'mcp/a.txt');
+    const plan = planRelease('mcp', { cwd: dir });
+    expect(plan.commits.map((entry) => entry.subject)).toEqual(['fix(mcp): second']);
+    expect(plan.newVersion).toBe('4.0.1');
+  });
+
+  it('plans a first release when nothing has been tagged', () => {
+    const { dir, commit } = repo();
+    commit('feat(a): b');
+    expect(planRelease('root', { cwd: dir }).newVersion).toBe('0.1.0');
   });
 });

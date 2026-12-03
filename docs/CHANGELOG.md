@@ -2,6 +2,9 @@
 based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+> Releases after 4.62.2 are not written back to this file, because release runs no longer push to
+> `release`. Their notes are on [GitHub Releases](https://github.com/juspay/svelte-ui-components/releases).
+
 ## [Unreleased](https://github.com/juspay/svelte-ui-components/compare/HEAD..4.62.1)
 
 4.62.1 fixed the lazy loaders, but markdown.ts still imported './render'

@@ -54,7 +54,8 @@ export const tooltip = (
   };
 
   /**
-   * Build the bubble and arrow elements and attach them to `document.body`.
+   * Build the bubble and arrow elements and attach them where `viewportPortalTarget`
+   * resolves: the owning open dialog, the trigger's shadow root, or `document.body`.
    * Inline styles are used to keep the action self-contained — no stylesheet injection.
    * Sets `aria-describedby` on the host node to satisfy the ARIA tooltip pattern,
    * which requires a programmatic association between the trigger and the bubble.

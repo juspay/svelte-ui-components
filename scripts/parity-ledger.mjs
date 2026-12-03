@@ -366,10 +366,31 @@ const ITEMS = [
         const text = read(f);
         return /portal/i.test(text) && /\.append(Child)?\(/.test(text);
       });
-      const aware = sites.filter((f) => /getRootNode\(\)/.test(read(f)));
-      const hardcoded = sites
-        .filter((f) => !/getRootNode\(\)/.test(read(f)))
-        .map((f) => basename(f));
+      //
+      // A site is aware either way it can honestly be: it asks its own node for
+      // `getRootNode()` itself, or it asks the shared `viewportPortalTarget`
+      // helper (which does) AND src/lib/portal-shadow-destination.test.ts mounts
+      // that exact component inside a shadow root and checks where the node
+      // landed. Routing through the helper alone is not enough -- it is the test
+      // that shows the node arrived in the shadow root -- so an uncovered site
+      // still reads as hardcoded. The first version of this probe only counted the
+      // literal `getRootNode()` in each file and so reported five sites that were
+      // already routed through the helper as hardcoded.
+      const helperResolvesRoot = /getRootNode\(\)/.test(
+        read(p('src/lib/_interaction/viewport.ts'))
+      );
+      const destinationTest = read(p('src/lib/portal-shadow-destination.test.ts'));
+      const proven = (f) => {
+        const rel = f.slice(f.indexOf('src/lib/') + 'src/lib/'.length).replace(/\.ts$/, '');
+        return (
+          helperResolvesRoot &&
+          /viewportPortalTarget\(/.test(read(f)) &&
+          destinationTest.includes(`./${rel}`)
+        );
+      };
+      const isAware = (f) => /getRootNode\(\)/.test(read(f)) || proven(f);
+      const aware = sites.filter(isAware);
+      const hardcoded = sites.filter((f) => !isAware(f)).map((f) => basename(f));
       return {
         status: grade(aware.length, sites.length),
         evidence: `${aware.length} of ${sites.length} portal sites resolve their destination from the node's own root${hardcoded.length > 0 ? `; hardcoded: ${hardcoded.join(', ')}` : ''}`

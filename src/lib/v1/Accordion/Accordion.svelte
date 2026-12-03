@@ -3,7 +3,6 @@
 <script lang="ts">
   import { replayBoundProps } from '../compat';
   import { onMount } from 'svelte';
-  import { prefersReducedMotion } from '../../utils';
 
   export let expand = false;
 
@@ -55,9 +54,10 @@
   // so the same steps run here in the same order: apply with the height still 0, measure once,
   // apply again. The content is measured once, as before, and is not re-measured when it grows.
   onMount(() => {
-    // Inline, so it outranks the stylesheet guard below; read once at mount, which is when
-    // this transition is set up.
-    accordionRef.style.transition = prefersReducedMotion() ? 'none' : 'max-height 0.2s ease-out';
+    // The transition is switched on by a class rather than an inline style, so the
+    // stylesheet's reduced-motion rule and the duration token both still reach it, and a
+    // preference that changes after mount applies to the next expand or collapse.
+    accordionRef.classList.add('animated');
     updateMaxHeight();
     maxHeight = measureSettledHeight();
     updateMaxHeight();
@@ -93,12 +93,16 @@
     transition: max-height var(--accordion-transition-duration, 0s) ease-in;
   }
 
-  /* The expand/collapse is a real size change. The open transition is applied inline
-     from onMount (so a stylesheet rule cannot beat it) and is skipped there when
-     the preference is set; this rule covers the stylesheet's own transition and a
-     consumer who sets the duration token. Finite, so the panel lands open or closed. */
+  /* Added from onMount, so the first measurement does not animate. The duration is the
+     consumer's token; 0.2s is the default the component has always used. */
+  .accordion:global(.animated) {
+    transition: max-height var(--accordion-transition-duration, 0.2s) ease-out;
+  }
+
+  /* The expand/collapse is a real size change. Finite, so the panel lands open or closed. */
   @media (prefers-reduced-motion: reduce) {
-    .accordion {
+    .accordion,
+    .accordion:global(.animated) {
       transition: none;
     }
   }

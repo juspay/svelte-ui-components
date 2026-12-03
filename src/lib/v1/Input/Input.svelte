@@ -46,7 +46,7 @@
     try {
       inputElement?.focus();
       inputElement?.scrollIntoView({
-        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        behavior: prefersReducedMotion() ? 'instant' : 'smooth',
         block: 'center'
       });
     } catch (error) {

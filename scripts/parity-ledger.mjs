@@ -45,6 +45,15 @@ const read = (f) => (existsSync(f) ? readFileSync(f, 'utf8') : '');
 const wrappers = walk(p('src/wc/components'), (f) => f.endsWith('.wc.svelte'));
 const libFiles = walk(p('src/lib'), (f) => /\.(svelte|ts)$/.test(f) && !/\.test\./.test(f));
 const libSvelte = libFiles.filter((f) => f.endsWith('.svelte'));
+// The motion probes score the CURRENT components. src/lib/v1 is the 1.34.1 library running
+// on Svelte 5, frozen by contract (docs/V1_COMPAT.md: changed only to keep it identical to
+// 1.34.1, or for security), so it carries 1.x motion by design: no motion tokens, no
+// reduced-motion guards. Counting it scored the frozen tree against rules that only apply to
+// current code, and every unguarded / hardcoded name MT-1 and MT-3 reported was a v1 copy of
+// a component whose current version already has the token or the guard. The exclusion is
+// stated in each evidence line, and tests/v1-parity is what keeps v1 identical to 1.34.1.
+const FROZEN_V1_DIR = `${p('src/lib', 'v1')}/`;
+const motionSvelte = libSvelte.filter((f) => !f.startsWith(FROZEN_V1_DIR));
 const docs = walk(p('docs'), (f) => f.endsWith('.md'));
 const wcIndex = read(p('src/wc/index.ts'));
 
@@ -856,7 +865,7 @@ const ITEMS = [
       // Counting files that read a motion token, against nothing, could only rise.
       // The question is whether the files that ANIMATE take their timing from the
       // token contract rather than hardcoding it, so the denominator is those.
-      const animating = libSvelte.filter((f) => ANIMATES.test(read(f)));
+      const animating = motionSvelte.filter((f) => ANIMATES.test(read(f)));
       // A CSS token OR a duration prop. Svelte's own transition directives take a
       // JS number, which no custom property can supply, so Banner's
       // `duration: transitionDuration ?? 300` IS inside the contract -- the
@@ -870,7 +879,7 @@ const ITEMS = [
       const missing = animating.filter((f) => !tokened.includes(f));
       return {
         status: grade(tokened.length, animating.length),
-        evidence: `${tokened.length} of ${animating.length} animating components read a motion token${missing.length > 0 ? `; hardcoded: ${missing.map(base).join(', ')}` : ''}`
+        evidence: `${tokened.length} of ${animating.length} animating components read a motion token${missing.length > 0 ? `; hardcoded: ${missing.map(base).join(', ')}` : ''} (src/lib/v1 excluded: frozen at 1.34.1)`
       };
     }
   },
@@ -906,7 +915,7 @@ const ITEMS = [
       // someone added the @media block that cannot reach a ScrollToOptions value.
       // Widening the population without this would have turned a silent gap into a
       // confident false CLOSED, which is strictly worse.
-      const moving = libSvelte
+      const moving = motionSvelte
         .map((f) => ({ file: f, motion: movementIn(read(f)) }))
         .filter((entry) => entry.motion !== null);
       const guarded = moving.filter((entry) => guardFor(read(entry.file), entry.motion.needs));
@@ -919,6 +928,7 @@ const ITEMS = [
           ` their own motion needs (${scriptOnly} can only be reached from script: a` +
           ` transition directive, a ScrollToOptions value, an inline style write or a canvas)` +
           `${missing.length > 0 ? `; unguarded: ${missing.map((e) => `${base(e.file)} (${e.motion.what}, needs ${e.motion.needs})`).join(', ')}` : ''}` +
+          ` (src/lib/v1 excluded: frozen at 1.34.1)` +
           // Measured: disabling the Sheet guard's condition left this CLOSED,
           // because presence is all a source read can see. Saying so beats
           // implying a stronger guarantee -- the mistake this ledger exists to

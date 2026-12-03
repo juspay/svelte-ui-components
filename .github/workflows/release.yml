@@ -338,6 +338,26 @@ jobs:
           echo "checks: $CHECKS, integration: $INTEGRATION"
           [ "$CHECKS" = success ] && [ "$INTEGRATION" = success ]
 
+  # Releases write no commit to `release`. The org's required-workflow ruleset
+  # blocks direct pushes to the default branch, and the old release commit
+  # (`chore(release): X`, carrying the bumped package.json and the changelog)
+  # was exactly that. The version now lives in a tag: scripts/release/version-bump.js
+  # reads the last tag and the commits after it, and this job stamps the result
+  # into package.json inside the run, builds, publishes, and tags the commit it
+  # built. package.json on the branch is therefore not the released version.
+  #
+  # Publish first, tag second. Nothing here can reject the tag push for being
+  # behind the branch any more, so the failure left to guard against is the
+  # publish itself, and with publish first both orders self-heal:
+  #
+  #   publish fails -> no tag was written, so the next run computes the SAME
+  #                    version from the same last tag and tries again.
+  #   tag push fails -> the version is on the registry without a tag, the
+  #                    `npm view` guard skips the publish on the next run, and
+  #                    the run only writes the tag it is missing.
+  #
+  # The tag points at the commit that was built, so a commit landing while the
+  # run builds can no longer sit under a landmark for a version made without it.
   release:
     needs: [detect-changes, verify]
     if: needs.detect-changes.outputs.root_changed == 'true'
@@ -346,12 +366,10 @@ jobs:
 
     permissions:
       contents: write
-      packages: write
-      pull-requests: write
       id-token: write
 
     steps:
-      # This job pushes the release commit and tag, so the checkout keeps its credentials.
+      # This job pushes the release tag, so the checkout keeps its credentials.
       - name: Checkout code # zizmor: ignore[artipacked]
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -375,15 +393,13 @@ jobs:
       # Linting moved to the `checks` job behind `verify`, so it gates the
       # publish rather than running beside it.
 
-      # Reads EVERY commit since the last `chore(release):`, not just the newest
-      # one. `git log -1` published 3.5.1 as a patch while the range held
+      # Reads EVERY commit since the last release tag, not just the newest one.
+      # `git log -1` published 3.5.1 as a patch while the range held
       # `feat(events)!: remove the 3.x legacy spellings` four commits down.
-      # The rules for classifying a single commit are unchanged; what changed
-      # is that a `fix:` on top can no longer hide a `feat!:` underneath.
       # `scripts/release/version-bump.test.ts` pins this, including a replay of
       # that exact range.
-      - name: Determine version bump type
-        id: version-type
+      - name: Determine version
+        id: version-bump
         run: node scripts/release/version-bump.js
 
       - name: Configure Git
@@ -391,73 +407,10 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
-      - name: Bump version and generate changelog
-        id: version-bump
-        run: |
-          # Get current version
-          CURRENT_VERSION=$(node -p "require('./package.json').version")
-          echo "Current version: $CURRENT_VERSION"
-
-          # Bump version based on type
-          if [ "${STEPS_VERSION_TYPE_OUTPUTS_VERSION_TYPE}" = "major" ]; then
-            NEW_VERSION=$(pnpm version major --no-git-tag-version)
-          elif [ "${STEPS_VERSION_TYPE_OUTPUTS_VERSION_TYPE}" = "minor" ]; then
-            NEW_VERSION=$(pnpm version minor --no-git-tag-version)
-          else
-            NEW_VERSION=$(pnpm version patch --no-git-tag-version)
-          fi
-
-          # Clean up version string (remove 'v' prefix if present)
-          NEW_VERSION=$(echo $NEW_VERSION | sed 's/^v//')
-          echo "New version: $NEW_VERSION"
-          echo "new_version=$NEW_VERSION" >> $GITHUB_OUTPUT
-        env:
-          STEPS_VERSION_TYPE_OUTPUTS_VERSION_TYPE: ${{ steps.version-type.outputs.version_type }}
-
-      - name: Generate changelog
-        run: |
-          # Ensure docs directory exists
-          mkdir -p docs
-
-          # Generate changelog.
-          #
-          # The `[skip ci]` half is carried over from .auto-changelog rather than
-          # dropped. A command-line pattern REPLACES the config one, so filtering
-          # only the release commits would have silently retired the existing
-          # filter. It currently matches nothing -- no commit subject or body on
-          # release carries `[skip ci]`, checked across 400 -- but a filter that
-          # matches nothing today is not the same as one that is safe to remove.
-          #
-          # --ignore-commit-pattern has to be a flag: auto-changelog reads it
-          # from argv only, and the same key in .auto-changelog is silently
-          # accepted and never applied. Dropping the release commits is what
-          # makes a section readable, and it does more than remove one bullet --
-          # releaseSummary takes its prose from the newest commit in the
-          # release, which is otherwise always the bodiless `chore(release)`
-          # commit, so every section rendered empty.
-          # Pinned and run through npx instead of an unpinned global install, so a
-          # release always generates its changelog with the same reviewed version.
-          npx --yes auto-changelog@2.7.0 --config .auto-changelog \
-            --ignore-commit-pattern '(\[skip ci\]|^chore\(release\):)'
-
-          # Deliberately NOT formatted. An earlier version of this change ran
-          # `prettier --write` here, because the generator's output stopped
-          # being prettier-clean once sections carried prose. Prettier does not
-          # merely reformat it -- it reads the underscores in prose like
-          # `DESIGN_PRINCIPLES ... corrects _to_` as emphasis spanning two lines
-          # and rewrites them to `DESIGN*PRINCIPLES ... corrects \_to*`, and it
-          # is not idempotent, so every release would corrupt a little more.
-          # docs/CHANGELOG.md is in .prettierignore instead.
-
-          # If changelog generation failed, create a basic one
-          if [ ! -f "docs/CHANGELOG.md" ]; then
-            echo "# Changelog" > docs/CHANGELOG.md
-            echo "" >> docs/CHANGELOG.md
-            echo "## [${STEPS_VERSION_BUMP_OUTPUTS_NEW_VERSION}] - $(date +%Y-%m-%d)" >> docs/CHANGELOG.md
-            echo "" >> docs/CHANGELOG.md
-            echo "### Changes" >> docs/CHANGELOG.md
-            echo "- $(git log -1 --pretty=format:"%s")" >> docs/CHANGELOG.md
-          fi
+      # Stamped into the working tree only, for the build and the tarball. It is
+      # never committed.
+      - name: Stamp version
+        run: npm pkg set version="${STEPS_VERSION_BUMP_OUTPUTS_NEW_VERSION}"
         env:
           STEPS_VERSION_BUMP_OUTPUTS_NEW_VERSION: ${{ steps.version-bump.outputs.new_version }}
 
@@ -467,21 +420,6 @@ jobs:
 
       - name: Build web components
         run: pnpm run build:wc
-
-      - name: Stage and commit changes
-        run: |
-          # Check if there are any changes to commit
-          if [ -n "$(git status --porcelain)" ]; then
-            git add package.json
-            if [ -f "docs/CHANGELOG.md" ]; then
-              git add docs/CHANGELOG.md
-            fi
-            git commit -m "chore(release): ${STEPS_VERSION_BUMP_OUTPUTS_NEW_VERSION}"
-          else
-            echo "No changes to commit"
-          fi
-        env:
-          STEPS_VERSION_BUMP_OUTPUTS_NEW_VERSION: ${{ steps.version-bump.outputs.new_version }}
 
       - name: Verify build artifacts
         run: |
@@ -497,117 +435,6 @@ jobs:
             ls -la
             exit 1
           fi
-
-      # BEFORE the publish, deliberately. npm publishes are effectively permanent
-      # -- a version cannot be re-published and unpublishing is restricted -- while
-      # a commit on `release` is revertible. With publish first, anything that stops
-      # this push leaves the registry permanently ahead of the repo, with no tag, no
-      # `chore(release)` commit and no GitHub Release naming what shipped.
-      #
-      # That is not hypothetical: run 33961677670 published 3.4.1 and then failed
-      # here with `GH006: Protected branch update failed ... 3 of 3 required status
-      # checks are expected`, because `release` requires checks/build/visual with
-      # enforce_admins on, and a freshly-created release commit has no check runs.
-      # 3.4.1 is on npm today with no trace of it in this repository.
-      #
-      # Ordering it first cannot make that push succeed -- only a settings change
-      # can -- but it makes the failure safe: the run stops before publishing and
-      # the registry stays clean. The reverse failure (pushed, then publish fails)
-      # leaves a version commit for an unpublished version, which the existing
-      # `npm view ... && exit 0` guard below makes safe to resolve by re-running.
-      # The artifacts were built from this run's checkout, which is pinned to the
-      # SHA that triggered it, but the push below rebases the release commit onto
-      # whatever has landed since. A commit arriving in that window ends up UNDER
-      # a landmark for a version built without it: the repository records it as
-      # released, the tarball does not contain it, and because the landmark has
-      # moved past it its `feat` or `fix` can never reach a later bump.
-      #
-      # 4.10.4 is that, already shipped. Five commits merged in under two minutes;
-      # the run triggered by the first built after four of them had landed, then
-      # rebased its release commit above all five and published. The tarball has
-      # `overlayAriaLabel` from the fourth commit and not `modalAriaLabel` from
-      # the fifth, while `chore(release): 4.10.4` sits on top of both -- so a
-      # `feat(modal)` is recorded as released, is absent from the registry, and
-      # will ship inside whatever patch comes next.
-      #
-      # The check lives inside the push step, between its fetch and its rebase,
-      # rather than in a step of its own. A separate step would have to do its
-      # own fetch, and this one would then fetch again -- so a commit landing in
-      # between would pass the guard and still be rebased over, which is the bug
-      # with extra ceremony. Adjacent to the fetch it depends on, the window is
-      # the two lines below.
-      #
-      # `mcp/` and `.github/` are excluded for the same reason detect-changes
-      # excludes them: neither is part of this package's build, so neither makes
-      # these artifacts stale, and a CI-only release must not block on its own
-      # commit.
-      - name: Push changes (without tags)
-        run: |
-          # Pull latest changes to avoid conflicts
-          git fetch origin release
-
-          STALE_AGAINST=". :(exclude)mcp/ :(exclude).github/"
-          LANDED="$(git rev-list HEAD..origin/release -- $STALE_AGAINST)"
-          if [ -n "$LANDED" ]; then
-            echo "::error::Commits landed on release while this run was building:"
-            git log --oneline HEAD..origin/release -- $STALE_AGAINST
-            echo "They are not in the artifacts this run built, and rebasing onto them"
-            echo "would put the release commit above code it does not contain."
-            echo "Aborting before anything is written, so the next run publishes a"
-            echo "version that contains them and derives its bump from them."
-            exit 1
-          fi
-
-          # Only refs this build is unaffected by can be below us here, so the
-          # rebase can no longer move the release commit over unbuilt code.
-          if [ $(git rev-list --count HEAD..origin/release) -gt 0 ]; then
-            echo "Local branch is behind remote on excluded paths only; rebasing..."
-            git rebase origin/release
-          fi
-
-          git push origin release
-
-          echo "Successfully pushed changes for version ${STEPS_VERSION_BUMP_OUTPUTS_NEW_VERSION}"
-        env:
-          STEPS_VERSION_BUMP_OUTPUTS_NEW_VERSION: ${{ steps.version-bump.outputs.new_version }}
-
-      # Tag before the publish, for the same reason the branch push moved above
-      # it: a tag is a git write and can be deleted, an npm publish cannot be
-      # undone. With both git writes ahead of it, anything that blocks either one
-      # stops the run with the registry untouched.
-      #
-      # This does NOT adopt the review's alternative of returning to publish-first
-      # with `git push --atomic origin release <tag>`. Atomicity is between the two
-      # git refs; it does nothing about the ordering against npm, and the failure
-      # that stranded 3.4.1 was the branch push being REJECTED, which an atomic
-      # push would simply extend to the tag as well -- published, with neither ref
-      # written.
-      #
-      # The GitHub Release stays after the publish: it announces a released
-      # version, so it should follow the thing it announces.
-      - name: Create and push git tag
-        run: |
-          TAG_NAME="${STEPS_VERSION_BUMP_OUTPUTS_NEW_VERSION}"
-
-          # Delete tag if it exists locally
-          if git tag -l | grep -q "^${TAG_NAME}$"; then
-            git tag -d "$TAG_NAME"
-          fi
-
-          # Delete tag if it exists remotely
-          if git ls-remote --tags origin | grep -q "refs/tags/${TAG_NAME}$"; then
-            git push origin ":refs/tags/$TAG_NAME"
-          fi
-
-          # Create new tag
-          git tag -a "$TAG_NAME" -m "Release $TAG_NAME"
-
-          # Push the tag
-          git push origin "$TAG_NAME"
-
-          echo "Successfully created and pushed tag $TAG_NAME"
-        env:
-          STEPS_VERSION_BUMP_OUTPUTS_NEW_VERSION: ${{ steps.version-bump.outputs.new_version }}
 
       - name: Upgrade npm for OIDC trusted publishing
         run: npx -y npm@${NPM_CLI_VERSION} install -g npm@${NPM_CLI_VERSION}
@@ -635,6 +462,30 @@ jobs:
         env:
           STEPS_VERSION_BUMP_OUTPUTS_NEW_VERSION: ${{ steps.version-bump.outputs.new_version }}
 
+      # Tags the commit this run built. An existing tag is accepted only when it
+      # already points here (a re-run of this same commit); one pointing
+      # elsewhere means the version was released from different code, and
+      # moving it would rewrite history that consumers have pinned to.
+      - name: Create and push git tag
+        run: |
+          TAG_NAME="${STEPS_VERSION_BUMP_OUTPUTS_NEW_VERSION}"
+
+          if git rev-parse -q --verify "refs/tags/${TAG_NAME}" >/dev/null; then
+            if [ "$(git rev-parse "${TAG_NAME}^{commit}")" = "$(git rev-parse HEAD)" ]; then
+              echo "Tag $TAG_NAME already points at this commit"
+              exit 0
+            fi
+            echo "::error::Tag $TAG_NAME already exists on a different commit"
+            exit 1
+          fi
+
+          git tag -a "$TAG_NAME" -m "Release $TAG_NAME"
+          git push origin "refs/tags/${TAG_NAME}"
+
+          echo "Successfully created and pushed tag $TAG_NAME"
+        env:
+          STEPS_VERSION_BUMP_OUTPUTS_NEW_VERSION: ${{ steps.version-bump.outputs.new_version }}
+
       # Kept rather than rewritten as `gh release create`, which would change how releases are made.
       - name: Create GitHub Release # zizmor: ignore[superfluous-actions]
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
@@ -642,11 +493,8 @@ jobs:
         with:
           tag_name: ${{ steps.version-bump.outputs.new_version }}
           name: Release ${{ steps.version-bump.outputs.new_version }}
+          generate_release_notes: true
           body: |
-            ## What's Changed
-
-            See [CHANGELOG.md](https://github.com/juspay/svelte-ui-components/blob/release/docs/CHANGELOG.md) for detailed changes.
-
             ### Web Components CDN
 
             ```html
@@ -656,14 +504,14 @@ jobs:
             <!-- Pinned to this version (jsDelivr) -->
             <script type="module" src="https://cdn.jsdelivr.net/gh/juspay/svelte-ui-components@${{ steps.version-bump.outputs.new_version }}/dist-wc/index.js"></script>
             ```
-
-            **Full Changelog**: https://github.com/juspay/svelte-ui-components/commits/release
           files: dist-wc/index.js
           draft: false
           prerelease: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  # Same model as `release`: no commit, a tag, publish first. The `mcp-` prefix
+  # keeps its tags apart from the root package's bare version tags.
   publish-mcp:
     needs: [detect-changes, verify, release]
     # Run when the MCP package changed, after the root job either published or
@@ -684,12 +532,10 @@ jobs:
 
     permissions:
       contents: write
-      packages: write
-      pull-requests: write
       id-token: write
 
     steps:
-      # This job pushes the release commit and tag, so the checkout keeps its credentials.
+      # This job pushes the release tag, so the checkout keeps its credentials.
       - name: Checkout code # zizmor: ignore[artipacked]
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -707,45 +553,23 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
-      - name: Pull latest changes
-        run: |
-          # The root release job may have pushed a release commit + tag.
-          # Rebase onto it so this job's push isn't rejected.
-          git pull origin release --rebase
-
       - name: Install MCP dependencies
         working-directory: mcp
         run: npm ci
 
       # `--mcp` changes two things from the root job: the range stops at
-      # `chore(release): mcp X`, MCP's own landmark rather than the root
-      # package's, and it counts only commits that touched `mcp/`, which is
-      # also what gates this job running at all.
-      - name: Determine MCP version bump type
-        id: version-type
+      # MCP's own last tag (`mcp-X.Y.Z`) rather than the root package's, and it
+      # counts only commits that touched `mcp/`, which is also what gates this
+      # job running at all.
+      - name: Determine MCP version
+        id: version-bump
         run: node scripts/release/version-bump.js --mcp
 
-      - name: Bump MCP version
-        id: version-bump
+      - name: Stamp MCP version
         working-directory: mcp
-        run: |
-          CURRENT_VERSION=$(node -p "require('./package.json').version")
-          echo "Current MCP version: $CURRENT_VERSION"
-
-          if [ "${STEPS_VERSION_TYPE_OUTPUTS_VERSION_TYPE}" = "major" ]; then
-            NEW_VERSION=$(npm version major --no-git-tag-version)
-          elif [ "${STEPS_VERSION_TYPE_OUTPUTS_VERSION_TYPE}" = "minor" ]; then
-            NEW_VERSION=$(npm version minor --no-git-tag-version)
-          else
-            NEW_VERSION=$(npm version patch --no-git-tag-version)
-          fi
-
-          # npm version prints e.g. "v4.0.1"; strip the leading 'v'
-          NEW_VERSION=$(echo $NEW_VERSION | sed 's/^v//')
-          echo "New MCP version: $NEW_VERSION"
-          echo "new_version=$NEW_VERSION" >> $GITHUB_OUTPUT
+        run: npm pkg set version="${STEPS_VERSION_BUMP_OUTPUTS_NEW_VERSION}"
         env:
-          STEPS_VERSION_TYPE_OUTPUTS_VERSION_TYPE: ${{ steps.version-type.outputs.version_type }}
+          STEPS_VERSION_BUMP_OUTPUTS_NEW_VERSION: ${{ steps.version-bump.outputs.new_version }}
 
       - name: Build MCP package
         working-directory: mcp
@@ -753,61 +577,6 @@ jobs:
 
       - name: Upgrade npm for OIDC trusted publishing
         run: npx -y npm@${NPM_CLI_VERSION} install -g npm@${NPM_CLI_VERSION}
-
-      # Publishing runs BEFORE the commit and tag here, which is the opposite of
-      # the root release job above. That job's ordering is right for it and this
-      # one is right for this job; the difference is which failure each is
-      # actually exposed to.
-      #
-      # The root job puts its git writes first because a publish cannot be
-      # undone: if the branch push is rejected, the run stops with the registry
-      # untouched. That is the failure it meets in practice — a rejected push
-      # during concurrent releases, which is exactly what happened to 4.9.0.
-      #
-      # This job's real failure is the publish itself, and git-writes-first
-      # turns that into the one state nothing recovers from. `chore(release):
-      # mcp 4.0.3` was committed and pushed, the publish then failed with
-      # ENEEDAUTH, and the version was stranded: the landmark had advanced, so
-      # the next run computes 4.0.4 and 4.0.3 can never exist. The security fix
-      # it carried sat unpublished on the branch looking released.
-      #
-      # Published first, both failures self-heal:
-      #
-      #   publish fails  -> nothing is written to git, the branch still points
-      #                     at the previous landmark, and the next run retries
-      #                     the SAME version rather than skipping past it.
-      #   push fails     -> the version is on the registry without a landmark,
-      #                     and the `npm view ... && exit 0` guard below makes
-      #                     the next run skip the publish and write the landmark
-      #                     it is missing.
-      #
-      # The risk this accepts is the root job's: a published version this repo
-      # has no record of, the way 3.4.1 was. That is recoverable — the guard
-      # below reconciles it on the next run — whereas a landmark for a version
-      # that was never published is not.
-      # The tarball's contents are fixed at build time, but the landmark's
-      # position is not decided until the push below, which rebases onto
-      # whatever has landed meanwhile. An MCP commit arriving in that window
-      # ends up UNDER a landmark for a version built without it, so the next
-      # run reads it as already released and its `feat` or `fix` never reaches
-      # the bump — the same semver understatement that shipped a breaking
-      # change as 3.5.1.
-      #
-      # Checked before the publish rather than reconciled after it, because
-      # this is the last moment the run can still stop for free: nothing is on
-      # the registry yet, so aborting costs a red X and the next run releases a
-      # version that genuinely contains the new commit.
-      - name: Abort if MCP commits landed during this run
-        run: |
-          git fetch origin release
-          LANDED="$(git rev-list HEAD..origin/release -- mcp/)"
-          if [ -n "$LANDED" ]; then
-            echo "::error::MCP commits landed on release while this run was building:"
-            git log --oneline HEAD..origin/release -- mcp/
-            echo "Aborting before publish so the next run releases a version that includes them."
-            exit 1
-          fi
-          echo "No MCP commits landed during this run; safe to publish."
 
       - name: Publish MCP to NPM
         id: npm-publish
@@ -833,55 +602,25 @@ jobs:
         env:
           STEPS_VERSION_BUMP_OUTPUTS_NEW_VERSION: ${{ steps.version-bump.outputs.new_version }}
 
-      # Only now, with the version actually on the registry, is the landmark
-      # written. A failure from here leaves a published version without a
-      # landmark, which the publish guard above reconciles on the next run.
-      - name: Commit and tag MCP release
+      # Only now, with the version actually on the registry, is the tag written.
+      # A failure from here leaves a published version without a tag, which the
+      # publish guard above reconciles on the next run.
+      - name: Tag MCP release
         run: |
           NEW_VERSION="${STEPS_VERSION_BUMP_OUTPUTS_NEW_VERSION}"
           TAG_NAME="mcp-${NEW_VERSION}"
 
-          # Only commit if the version bump produced a change
-          if [ -n "$(git status --porcelain mcp/package.json)" ]; then
-            git add mcp/package.json
-            git commit -m "chore(release): mcp ${NEW_VERSION}"
-          else
-            echo "No MCP version change to commit"
-          fi
-
-          # Recreate the mcp-prefixed tag (prefixed to avoid colliding with the
-          # root package's bare version tags).
-          if git tag -l | grep -q "^${TAG_NAME}$"; then
-            git tag -d "$TAG_NAME"
-          fi
-          if git ls-remote --tags origin | grep -q "refs/tags/${TAG_NAME}$"; then
-            git push origin ":refs/tags/$TAG_NAME"
-          fi
-          git tag -a "$TAG_NAME" -m "Release @juspay/svelte-ui-components-mcp $NEW_VERSION"
-
-          # Same check as the pre-publish one, repeated here because this fetch is
-          # a second look at the branch: an MCP commit landing between the two
-          # would otherwise be rebased under a landmark for a version published
-          # without it. Failing here is the recoverable outcome -- the version is
-          # on the registry with no landmark, and the `npm view ... && exit 0`
-          # guard above lets a re-run write the landmark instead of republishing.
-          git fetch origin release
-          LANDED="$(git rev-list HEAD..origin/release -- mcp/)"
-          if [ -n "$LANDED" ]; then
-            echo "::error::MCP commits landed after this version was published:"
-            git log --oneline HEAD..origin/release -- mcp/
-            echo "The MCP package at $NEW_VERSION is on the registry but does not"
-            echo "contain them. Not rebasing the landmark over them; re-run once they"
-            echo "are released so the landmark lands where the build actually was."
+          if git rev-parse -q --verify "refs/tags/${TAG_NAME}" >/dev/null; then
+            if [ "$(git rev-parse "${TAG_NAME}^{commit}")" = "$(git rev-parse HEAD)" ]; then
+              echo "Tag $TAG_NAME already points at this commit"
+              exit 0
+            fi
+            echo "::error::Tag $TAG_NAME already exists on a different commit"
             exit 1
           fi
 
-          # Rebase on any concurrent changes, then push commit + tag
-          if [ "$(git rev-list --count HEAD..origin/release)" -gt 0 ]; then
-            git rebase origin/release
-          fi
-          git push origin release
-          git push origin "$TAG_NAME"
+          git tag -a "$TAG_NAME" -m "Release @juspay/svelte-ui-components-mcp $NEW_VERSION"
+          git push origin "refs/tags/${TAG_NAME}"
 
           echo "Released @juspay/svelte-ui-components-mcp $NEW_VERSION"
         env:

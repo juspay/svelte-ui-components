@@ -143,4 +143,39 @@
       transform: translate(24px, 0);
     }
   }
+
+  /* An indefinite animation is the case this preference exists for: it never
+     ends, so a user who asked the OS to minimise motion gets a permanent loop.
+     The animation stops, but the element must still read as "busy" -- a guard
+     that leaves nothing on screen, or leaves a frame that means something else,
+     is worse than the motion it removed. This block lives in the component's own
+     <style> because that is the only stylesheet that reaches inside the shadow
+     root a custom-element consumer gets. */
+  @media (prefers-reduced-motion: reduce) {
+    .background {
+      -webkit-animation: none;
+      animation: none;
+    }
+
+    /* Each dot's animation is declared on a `:nth-child()` selector, which
+       outranks a bare `.lds-ellipsis div` rule and comes later, so the guard
+       has to name them at the same specificity or it is silently overridden. */
+    .lds-ellipsis div:nth-child(1),
+    .lds-ellipsis div:nth-child(2),
+    .lds-ellipsis div:nth-child(3),
+    .lds-ellipsis div:nth-child(4) {
+      /* Two of the four dots animate scale (one in, one out) and two translate.
+         With the animations stopped every transform resolves to its identity,
+         so all four sit at their `left` offsets at full size. */
+      animation: none;
+      transform: none;
+    }
+
+    .lds-ellipsis div:nth-child(1) {
+      /* The scale-in dot shares `left: 8px` with the second one, so at rest the
+         two occupy the same spot and the row reads as three dots with one drawn
+         twice. Dropping it leaves three, evenly spaced at 8/32/56. */
+      display: none;
+    }
+  }
 </style>

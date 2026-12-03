@@ -190,7 +190,9 @@
   .slidesDiv {
     display: flex;
     transform: translateX(0);
-    transition: transform 0.5s ease-in-out;
+    transition-property: transform;
+    transition-duration: var(--carousel-track-transition-duration, 0.5s);
+    transition-timing-function: var(--carousel-track-transition-easing, ease-in-out);
   }
   .dots-wrapper {
     gap: var(--dot-gap, 10px);
@@ -242,4 +244,14 @@
     }
 
   } */
+
+  /* The slide is the carousel's motion, and the dots resize as the active one moves.
+     Both are finite, so dropping them outright lands every state where it was going. */
+  @media (prefers-reduced-motion: reduce) {
+    .slidesDiv,
+    .dot,
+    .active-dot {
+      transition: none;
+    }
+  }
 </style>

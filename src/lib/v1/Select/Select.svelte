@@ -300,7 +300,7 @@
   .arrow {
     height: var(--dropdown-arrow-icon-height, 16px);
     width: var(--dropdown-arrow-icon-width, 16px);
-    transition: transform 0.1s;
+    transition: transform var(--select-arrow-transition-duration, 0.1s);
   }
 
   .active {
@@ -449,5 +449,13 @@
     background-color: var(--selected-item-count-bg-color, #3a4550);
     color: var(--selected-item-count-text-color, #ffffff);
     border-radius: var(--selected-item-count-border-radius, 4px);
+  }
+
+  /* The arrow's half-turn is a finite transition: dropping it lands the arrow in
+     the open or closed position it was already going to. */
+  @media (prefers-reduced-motion: reduce) {
+    .arrow {
+      transition: none;
+    }
   }
 </style>

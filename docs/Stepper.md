@@ -211,8 +211,8 @@ stepper.addEventListener('handlestepclick', (e) => {
 
 ### Slots
 
-`sui-stepper` exposes no named slot. `badge` is per-step data carried on entries of the `steps`
+`sui-stepper` exposes no named slot. `badge` and `marker` are per-step data carried on entries of the `steps`
 array rather than a prop of Stepper itself, and slot names are fixed at compile time — there is
 no spelling for "the badge of whichever step this is", and one shared name would reach only the
 first step, because the browser assigns light-DOM children to the first matching slot in the
-shadow tree. Per-step badges are Svelte-only; a step with no badge renders its label alone.
+shadow tree. Per-step badges and markers are Svelte-only; a step with no badge renders its label alone, and a step with no marker shows its number, spinner or icon.

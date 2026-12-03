@@ -314,4 +314,42 @@
   .prevent-focus:focus {
     outline: none;
   }
+
+  /* Same hazard as Button's progress-bar loader (see its comment for the full
+     reasoning): this bar's width is a real elapsed-time signal over
+     `--list-item-loader-duration`, not decoration, so a bare `animation: none`
+     would freeze it at the base rule's `width: 100%` and read as "finished"
+     for the entire duration instead of "still loading". Discrete steps keep
+     the width an honest (if coarser) lower bound on elapsed time -- it can
+     only under-report, never claim to be further along than it is -- while
+     dropping the continuous slide prefers-reduced-motion targets. Lives in
+     the component's own <style> because that is the only stylesheet that
+     reaches inside the shadow root a custom-element consumer gets. */
+  @media (prefers-reduced-motion: reduce) {
+    .item-loader {
+      /* A LITERAL step count, deliberately not a token. `steps()` is invalid
+         below 1, and an invalid value does not degrade to a safer stepped
+         default: the whole declaration is dropped and the property falls back to
+         the base rule's easing, restoring the continuous slide this block exists
+         to remove. A consumer passing 0 to "just freeze it" would silently
+         switch the guard off for every user who asked for reduced motion, and a
+         guard that fails OPEN without saying so is worse than no guard. */
+      animation-timing-function: steps(5, jump-end);
+    }
+  }
+
+  /* The loader is not the only motion in this file: `--list-item-transition` is
+     applied to `.item` and `.right-img`, and handed down to the left image as
+     `--image-transition`, a custom property being the only thing that crosses
+     that child boundary. This block sits last so it wins the source-order tie. */
+  @media (prefers-reduced-motion: reduce) {
+    .item,
+    .right-img {
+      transition: none;
+    }
+
+    .left-content {
+      --image-transition: none;
+    }
+  }
 </style>

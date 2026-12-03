@@ -54,11 +54,12 @@
   No named slot, deliberately. The two `badge?: Snippet` declarations in
   Stepper/properties.ts belong to `Step` (an entry in the `steps` array) and to
   `StepProperties` (the inner Step component's own props) -- `StepperProperties` has no
-  snippet prop at all. A badge is therefore per-step data, and a named slot cannot
+  snippet prop at all. `marker?: Snippet` is declared in the same two places and is
+  per-step data for the same reason. A badge or marker is therefore per-step data, and a named slot cannot
   express it: slot names are collected statically by the compiler, so there is no
   spelling for "the badge of whichever step this is", and a single shared name would
   reach only the first step because the DOM assigns light-DOM children to the first
-  matching slot only. Per-step badges stay Svelte-only.
+  matching slot only. Per-step badges and markers stay Svelte-only.
 -->
 <Stepper {...props} {...dispatchers} />
 

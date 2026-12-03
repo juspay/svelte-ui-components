@@ -2,6 +2,7 @@
 
 <script lang="ts">
   import { validateInput } from '../utils';
+  import { prefersReducedMotion } from '../../utils';
   import { onMount } from 'svelte';
   import { createLegacyEventDispatcher, legacyText, replayBoundProps } from '../compat';
   import { defaultInputProperties, type InputProperties } from './properties';
@@ -44,7 +45,10 @@
   export function focus() {
     try {
       inputElement?.focus();
-      inputElement?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      inputElement?.scrollIntoView({
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        block: 'center'
+      });
     } catch (error) {
       console.error('Error focusing or scrolling inputElement:', error);
     }

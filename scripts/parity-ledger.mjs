@@ -366,10 +366,13 @@ const ITEMS = [
         const text = read(f);
         return /portal/i.test(text) && /\.append(Child)?\(/.test(text);
       });
-      const aware = sites.filter((f) => /getRootNode\(\)/.test(read(f)));
-      const hardcoded = sites
-        .filter((f) => !/getRootNode\(\)/.test(read(f)))
-        .map((f) => basename(f));
+      // `viewportPortalTarget(node)` is the shared helper that does the
+      // `getRootNode()` call (src/lib/_interaction/viewport.ts): it returns the
+      // ShadowRoot when the node is in one, else document.body. A site that goes
+      // through it is aware without the literal appearing in its own file.
+      const isAware = (f) => /getRootNode\(\)|viewportPortalTarget\(/.test(read(f));
+      const aware = sites.filter(isAware);
+      const hardcoded = sites.filter((f) => !isAware(f)).map((f) => basename(f));
       return {
         status: grade(aware.length, sites.length),
         evidence: `${aware.length} of ${sites.length} portal sites resolve their destination from the node's own root${hardcoded.length > 0 ? `; hardcoded: ${hardcoded.join(', ')}` : ''}`

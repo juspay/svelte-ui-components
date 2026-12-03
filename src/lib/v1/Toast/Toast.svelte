@@ -9,7 +9,8 @@
     legacyText,
     replayBoundProps
   } from '../compat';
-  import { fly } from 'svelte/transition';
+  import { fly, type FlyParams } from 'svelte/transition';
+  import { prefersReducedMotion } from '../../utils';
   import { defaultToastProperties, type ToastProperties, type ToastDirection } from './properties';
   import type { FlyAnimationConfig } from '../types';
 
@@ -25,6 +26,11 @@
     properties.direction,
     properties.overlapPage ?? true
   );
+
+  // Reduced motion removes the slide and keeps the fade `fly` carries, so the toast still
+  // appears and goes. Read when each transition starts, so a mid-session change applies.
+  const stillIfReduced = (config: FlyParams): FlyParams =>
+    prefersReducedMotion() ? { ...config, x: 0, y: 0 } : config;
 
   let showToast = false;
   let timeoutId: ReturnType<typeof setTimeout> | null = null;
@@ -109,8 +115,8 @@
   <div
     class="toast {properties.type ?? ''}"
     class:no-page-overlap={!(properties?.overlapPage ?? true)}
-    in:fly={animationConfig.in}
-    out:fly={animationConfig.out}
+    in:fly={stillIfReduced(animationConfig.in)}
+    out:fly={stillIfReduced(animationConfig.out)}
     on:outroend={handleAnimationEnd}
   >
     {#if properties.leftIcon}

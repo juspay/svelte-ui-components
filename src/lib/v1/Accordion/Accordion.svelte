@@ -3,6 +3,7 @@
 <script lang="ts">
   import { replayBoundProps } from '../compat';
   import { onMount } from 'svelte';
+  import { prefersReducedMotion } from '../../utils';
 
   export let expand = false;
 
@@ -54,7 +55,9 @@
   // so the same steps run here in the same order: apply with the height still 0, measure once,
   // apply again. The content is measured once, as before, and is not re-measured when it grows.
   onMount(() => {
-    accordionRef.style.transition = 'max-height 0.2s ease-out';
+    // Inline, so it outranks the stylesheet guard below; read once at mount, which is when
+    // this transition is set up.
+    accordionRef.style.transition = prefersReducedMotion() ? 'none' : 'max-height 0.2s ease-out';
     updateMaxHeight();
     maxHeight = measureSettledHeight();
     updateMaxHeight();
@@ -87,6 +90,16 @@
   .accordion {
     max-height: 0;
     overflow: hidden;
-    transition: max-height 0s ease-in;
+    transition: max-height var(--accordion-transition-duration, 0s) ease-in;
+  }
+
+  /* The expand/collapse is a real size change. The open transition is applied inline
+     from onMount (so a stylesheet rule cannot beat it) and is skipped there when
+     the preference is set; this rule covers the stylesheet's own transition and a
+     consumer who sets the duration token. Finite, so the panel lands open or closed. */
+  @media (prefers-reduced-motion: reduce) {
+    .accordion {
+      transition: none;
+    }
   }
 </style>

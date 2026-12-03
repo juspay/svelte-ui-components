@@ -123,4 +123,35 @@
       width: 100%;
     }
   }
+
+  /* This bar is not indefinite like a spinner -- its width IS the meaning:
+     "how much of `--button-progress-loader-duration` has elapsed", and
+     `showProgressBar` keeps the button disabled for that whole span. A bare
+     `animation: none` would freeze it at the base rule above (`width: 100%`),
+     showing a FULL, "finished" bar for up to 8s while the button is actually
+     still counting down and still disabled -- a frame that means something
+     else is worse than the motion it removed. Freezing at 0% instead would
+     lie the other way once the real duration elapses and the bar should read
+     complete. Neither static width is honest for the whole span, so motion is
+     thinned rather than removed: `steps()` swaps the continuous ease for
+     discrete jumps that hold the PRIOR interval's value until each jump (the
+     `jump-end` default), so the displayed width can only ever under-report
+     elapsed time -- never claim to be further along than it really is -- while
+     still losing the smooth per-frame slide prefers-reduced-motion targets.
+     The step count is a LITERAL, deliberately not a token. `steps()` is invalid
+     for a count below 1, and an invalid value does not fall back to a safer
+     stepped default -- the whole declaration is dropped and the property takes
+     the base rule's `ease`, restoring exactly the continuous slide this block
+     exists to remove. A consumer passing `0` to "just freeze it" would silently
+     switch the guard off for every user who asked for reduced motion. A guard
+     that fails OPEN, quietly, is worse than no guard, and one tunable is not
+     worth that. 
+     This block lives in the component's own <style> because that is the only
+     stylesheet that reaches inside the shadow root a custom-element consumer
+     gets. */
+  @media (prefers-reduced-motion: reduce) {
+    .button-progress-bar {
+      animation-timing-function: steps(5, jump-end);
+    }
+  }
 </style>

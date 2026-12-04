@@ -1,0 +1,18 @@
+version: 2
+updates:
+  # tests/v1-parity/baseline is the frozen 1.34.1 library on Svelte 4, the thing
+  # the v1 parity job compares against. Moving svelte or vite there changes what
+  # is being compared (Svelte 5 stops the page loading), so security updates for
+  # these two are ignored by design. The directory is a test fixture that is
+  # never shipped. limit 0 keeps version-update PRs off; ignore also applies to
+  # security-update PRs.
+  - package-ecosystem: npm
+    directory: /tests/v1-parity/baseline
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 7
+    ignore:
+      - dependency-name: svelte
+      - dependency-name: vite

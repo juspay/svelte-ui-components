@@ -25,3 +25,10 @@ docs/CHANGELOG.md
 # compares the two byte for byte to catch drift -- prettier owning this file
 # would make that check fail permanently and for the wrong reason.
 scripts/codemod/assets/
+
+# Lockfiles of the parity baselines are written by pnpm, and Dependabot
+# regenerates them in a style prettier rewrites, so `prettier --check` failed
+# every bump PR on a file nobody hand-edits. Formatting would only make the
+# next regeneration differ.
+tests/parity/baseline/pnpm-lock.yaml
+tests/v1-parity/baseline/pnpm-lock.yaml

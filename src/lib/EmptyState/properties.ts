@@ -55,12 +55,14 @@ export type OptionalEmptyStateProperties = {
    * description capped to a readable width. Omit it for today's look, unchanged.
    * Exposed on the root element as `data-variant`. Every value it sets is a
    * `--empty-state-nodata-*` token, so it can be tuned per instance. It does not read the
-   * plain `--empty-state-padding`, `--empty-state-actions-*` or `--empty-state-description-max-width`,
-   * and `density` does not combine with it: the variant's own padding applies.
+   * plain `--empty-state-padding` or `--empty-state-description-max-width`, and it replaces the
+   * actions area's `display`, `flex-direction` and `align-items` tokens (the other
+   * `--empty-state-actions-*` tokens still apply). Its padding replaces `density`'s padding,
+   * but `density`'s gap still applies.
    */
   variant?: 'nodata';
   /**
-   * Source of a picture drawn above the title. When set it replaces the `icon` snippet; a
+   * Source of a picture drawn above the title. When set it replaces the `icon` snippet (styled mode only; ignored when `unstyled`); a
    * custom element always passes an icon slot, so the picture has to win for it to show
    * there. Omit it for no picture, as before.
    */

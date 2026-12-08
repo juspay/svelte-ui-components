@@ -48,7 +48,7 @@ stops copying the same markup or CSS onto every call site.
 | Component        | Opt-in                                                | What it does                                                                                                            |
 | ---------------- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | Shimmer          | `rows`, `label`, `--shimmer-rows-gap`                 | A busy stack of 2 to 50 placeholder rows with `role="status"`; one rectangle without `rows`.                            |
-| EmptyState       | `variant="nodata"`, `illustration` and its box sizes  | The "no data" layout and a decorative picture above the title; `illustration` replaces the `icon` snippet when set.     |
+| EmptyState       | `variant="nodata"`, `illustration` and its box sizes  | The "no data" layout and a decorative picture above the title; `illustration` replaces the `icon` snippet when set (styled mode only; ignored when `unstyled`).     |
 | Loader           | `size="sm"`                                           | A small ring for the `border` variant; the other variants ignore it.                                                    |
 | Img              | `decorative`, `currentColor`                          | Forces empty alternative text; paints a monochrome `.svg` in the text colour (implies `inlineSvg`).                     |
 | Button           | `iconSrc`, `--button-icon-size`                       | A decorative monochrome icon before the label; replaces the `icon` snippet when set.                                    |

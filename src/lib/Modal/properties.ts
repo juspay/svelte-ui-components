@@ -40,6 +40,13 @@ export type OptionalModalProperties = {
    * Changing ownership while open takes effect on the next open, and teardown
    * always releases the originally acquired container. */
   scrollContainer?: ScrollContainer;
+  /**
+   * When true, a click or Enter/Space on the header's right image also calls `ondismiss`,
+   * so one `ondismiss` handler covers the overlay, Escape, back-press and the header close
+   * image. `onheaderrightimageclick` still fires first. Omit it for today's behaviour,
+   * where the image calls only `onheaderrightimageclick`.
+   */
+  dismissOnHeaderRightImage?: boolean;
   size?: ModalSize;
   align?: ModalAlign;
   showOverlay?: boolean;

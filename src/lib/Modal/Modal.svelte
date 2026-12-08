@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { getModalDefaults, resolveModalScrollContainer } from './modalDefaults';
   import type { ModalProperties } from './properties';
   import { onMount, onDestroy, tick } from 'svelte';
   import ModalAnimation from '#lib/Animations/ModalAnimation.svelte';
@@ -50,6 +51,7 @@
     onoverlayclick,
     onkeydown,
     ondismiss,
+    dismissOnHeaderRightImage = false,
     classes,
     overlayBackdropFilter,
     overlayFadeIn = false,
@@ -132,6 +134,11 @@
 
   const handleRightImageClick = (event: MouseEvent): void => {
     onheaderrightimageclick?.(event);
+    if (dismissOnHeaderRightImage) {
+      // The same leading-edge debounce as the overlay, Escape and back-press, so a double
+      // click or a click racing the closing animation calls ondismiss once.
+      debounce(() => ondismiss?.());
+    }
   };
 
   const handleLeftImageClick = (event: MouseEvent): void => {
@@ -203,8 +210,13 @@
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       onheaderrightimageclick?.(new MouseEvent('click'));
+      if (dismissOnHeaderRightImage && !event.repeat) {
+        debounce(() => ondismiss?.());
+      }
     }
   };
+
+  const modalDefaults = getModalDefaults();
 
   // What THIS instance acquired, rather than what the prop says at teardown. The
   // lock is reference counted and shared with Sheet and CommandMenu, so reading
@@ -245,7 +257,12 @@
       onEscape: handleEscape
     });
     if (lockScroll) {
-      releaseScrollLock = acquireScrollLock(resolveScrollContainer(modalContent, scrollContainer));
+      releaseScrollLock = acquireScrollLock(
+        resolveScrollContainer(
+          modalContent,
+          resolveModalScrollContainer(modalDefaults, scrollContainer)
+        )
+      );
     }
     if (typeof autoDismissAfter === 'number') {
       dismissTimer = setTimeout(() => onclose?.(), autoDismissAfter);

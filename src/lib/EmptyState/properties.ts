@@ -50,6 +50,32 @@ export type OptionalEmptyStateProperties = {
    */
   titleSnippet?: Snippet;
   /**
+   * Applies the "no data" look for a page or panel that stands in for missing content:
+   * roomier vertical padding, a centred column of actions, a spaced title, and a
+   * description capped to a readable width. Omit it for today's look, unchanged.
+   * Exposed on the root element as `data-variant`. Every value it sets is a
+   * `--empty-state-nodata-*` token, so it can be tuned per instance. It does not read the
+   * plain `--empty-state-padding`, `--empty-state-actions-*` or `--empty-state-description-max-width`,
+   * and `density` does not combine with it: the variant's own padding applies.
+   */
+  variant?: 'nodata';
+  /**
+   * Source of a picture drawn above the title. When set it replaces the `icon` snippet; a
+   * custom element always passes an icon slot, so the picture has to win for it to show
+   * there. Omit it for no picture, as before.
+   */
+  illustration?: string;
+  /** Alternative text for `illustration`. Defaults to empty, which marks the picture as decoration. */
+  illustrationAlt?: string;
+  /**
+   * The picture's own width in pixels. With `illustrationHeight` it reserves the picture's
+   * box before the file arrives, so the page does not jump when it loads. Ignored unless
+   * both are positive whole numbers.
+   */
+  illustrationWidth?: number;
+  /** The picture's own height in pixels. See `illustrationWidth`. */
+  illustrationHeight?: number;
+  /**
    * Optional snippet that replaces the `description` string at render time.
    * When provided, `description` is silently discarded — only one is rendered.
    * Use this when the description needs rich markup (e.g. links, emphasis).

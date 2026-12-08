@@ -21,6 +21,7 @@
     headerRight,
     footer,
     stretch = false,
+    variant,
     scrollable = false,
     cssVars,
     attrs,
@@ -110,6 +111,7 @@
   class:card-stretch={stretch}
   class:card-has-scroll={scrollable}
   style={styleAttr}
+  data-variant={!unstyled && variant === 'raised' ? 'raised' : null}
   data-pw={typeof testId === 'string' ? testId : null}
   testID={typeof testId === 'string' ? testId : null}
   role={!isAnchor && isInteractive ? 'button' : null}
@@ -165,6 +167,17 @@
 </svelte:element>
 
 <style>
+  /* Opt-in raised surface. The attribute raises the specificity over .card, so this only
+     takes over when data-variant is set; an explicit --card-background or --card-box-shadow
+     is read first and still wins. */
+  .card[data-variant='raised'] {
+    background: var(--card-background, var(--card-raised-background, #fff));
+    box-shadow: var(
+      --card-box-shadow,
+      var(--card-raised-box-shadow, 0 1px 3px rgba(0, 0, 0, 0.12))
+    );
+  }
+
   .card {
     /* Explicit so the root's layout doesn't depend on the browser default for
        whichever tag svelte:element renders -- a <div> defaults to block and an

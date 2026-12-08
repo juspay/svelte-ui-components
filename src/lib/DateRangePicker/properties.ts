@@ -134,6 +134,11 @@ export type OptionalDateRangePickerProperties = {
   /** Custom icon snippet for the trigger button. */
   triggerIcon?: Snippet;
   /**
+   * `'calendar'` draws a calendar glyph in the trigger in place of the default chevron, in
+   * the text colour. A `triggerIcon` snippet still wins. Omit it for the chevron, unchanged.
+   */
+  triggerGlyph?: 'calendar';
+  /**
    * When true (and mode='single'), shows a Clear button in the footer whenever a
    * date is committed. Clicking Clear resets value to null and fires onclear.
    * Has no effect in range mode. Default: false.

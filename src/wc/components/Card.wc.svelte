@@ -11,6 +11,7 @@
       description: { type: 'String', reflect: true },
       classes: { type: 'String' },
       stretch: { type: 'Boolean', reflect: true },
+      variant: { type: 'String' },
       scrollable: { type: 'Boolean', reflect: true },
       cssVars: { type: 'Object' },
       titleSnippet: { type: 'Object' },

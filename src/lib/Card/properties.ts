@@ -128,6 +128,14 @@ export type OptionalCardProperties = {
    */
   stretch?: boolean;
   /**
+   * `'raised'` lifts the card onto a surface with a soft shadow, so a page does not copy
+   * `--card-background` and `--card-box-shadow` onto each card. Omit it for today's flat
+   * card, unchanged. Reflected on the root element as `data-variant`. Set the look once
+   * with `--card-raised-background` and `--card-raised-box-shadow`; an explicit
+   * `--card-background` or `--card-box-shadow` still wins.
+   */
+  variant?: 'raised';
+  /**
    * When true, the `.card-content` area becomes vertically scrollable with a
    * configurable `max-height` (default 400px via `--card-content-max-height`).
    * The content div receives `role="region"`, `aria-label="Scrollable card content"`,

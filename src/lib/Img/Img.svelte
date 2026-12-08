@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { ImgProperties } from './properties';
+  import { paintWithCurrentColor } from './currentColor';
 
   let {
     unstyled = false,
@@ -12,6 +13,8 @@
     classes,
     inlineSvg,
     transformSvg,
+    decorative,
+    currentColor,
     testId,
     nativeAttrs,
     element = $bindable()
@@ -32,7 +35,7 @@
   }
 
   let shouldInline = $derived(
-    (inlineSvg === true || typeof transformSvg === 'function') &&
+    (inlineSvg === true || currentColor === true || typeof transformSvg === 'function') &&
       isSvgSource(currentSrc) &&
       failedInlineSrc !== currentSrc
   );
@@ -49,6 +52,7 @@
   type InlineParams = {
     url: string;
     transform: ((svg: string) => string) | null;
+    recolor: boolean;
   };
 
   // Root attributes that may be copied from fetched SVG markup onto the live
@@ -108,7 +112,7 @@
    * takes its props from JavaScript, so an omitted `alt` arrives as undefined
    * and every `alt.length` below would throw where the compiler cannot see it.
    */
-  const label = $derived(alt ?? '');
+  const label = $derived(decorative === true ? '' : (alt ?? ''));
 
   function restoreHostOwnedAttribute(host: SVGSVGElement, name: string): boolean {
     const named = label.length > 0;
@@ -244,6 +248,7 @@
     host: SVGSVGElement,
     url: string,
     transform: ((svg: string) => string) | null,
+    recolor: boolean,
     signal: AbortSignal,
     previouslyCopied: readonly string[]
   ): Promise<readonly string[]> {
@@ -265,6 +270,11 @@
       if (sourceSvg === null) {
         failedInlineSrc = url;
         return previouslyCopied;
+      }
+      // After the consumer's own transform, on the parsed tree. It only rewrites paint values,
+      // so it adds no attribute names and the root allowlist below judges the same names.
+      if (recolor) {
+        paintWithCurrentColor(sourceSvg);
       }
       // The action may have been torn down (or re-run) while awaiting the
       // body — bail before mutating so a stale fetch never paints over the
@@ -319,7 +329,14 @@
       controller.abort();
       controller = new AbortController();
       const { signal } = controller;
-      void loadInlineSvg(host, current.url, current.transform, signal, copied).then((names) => {
+      void loadInlineSvg(
+        host,
+        current.url,
+        current.transform,
+        current.recolor,
+        signal,
+        copied
+      ).then((names) => {
         // A superseded load resolves after the one that replaced it may
         // already have recorded its own names; only the live load may write.
         if (!signal.aborted) {
@@ -344,7 +361,11 @@
 {#if shouldInline}
   <svg
     bind:this={element}
-    use:inlineSvgInto={{ url: currentSrc, transform: transformSvg ?? null }}
+    use:inlineSvgInto={{
+      url: currentSrc,
+      transform: transformSvg ?? null,
+      recolor: currentColor === true
+    }}
     class={classes ?? ''}
     class:image-unstyled={unstyled}
     role={label.length > 0 ? 'img' : null}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { formatTooltipValue } from './tooltipValue';
   import type {
     DualAxisBarChartProperties,
     DualAxisSeries,
@@ -56,6 +57,7 @@
     interactiveLegend = false,
     hideLegendBelow = 360,
     tooltipSnippet,
+    tooltipValueFormatter,
     onbarclick,
     ariaLabel,
     ariaDescription,
@@ -330,7 +332,7 @@
         const fmt = s.yAxisIndex === 0 ? leftFormat : rightFormat;
         return {
           label: s.name,
-          value: fmt(s.data[catIdx] ?? 0),
+          value: formatTooltipValue(s.name, s.data[catIdx] ?? 0, fmt, tooltipValueFormatter, si),
           color: resolvedColor(s, si)
         };
       });

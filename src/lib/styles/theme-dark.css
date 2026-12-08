@@ -413,6 +413,10 @@
   /* Slider */
   --slider-value-color: #d1d5db;
 
+  /* Card, raised variant */
+  --card-raised-background: #1e1e2e;
+  --card-raised-box-shadow: 0 1px 3px rgb(0 0 0 / 45%);
+
   /* StatCard */
   --statcard-background: #1e1e2e;
   --statcard-delta-positive-color: #4ade80;

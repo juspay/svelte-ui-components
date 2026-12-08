@@ -160,6 +160,36 @@ export type OptionalInputProperties = {
   leftIcon?: Snippet;
   /** Passive/clickable icon rendered inside the field on the trailing edge (e.g. a clear button). */
   rightIcon?: Snippet;
+  /**
+   * Draws a built-in search glyph on the leading edge, in the text colour. A `leftIcon`
+   * snippet wins when both are given. Omit it for no glyph, as before. Decoration only: it
+   * does not change the input type, so pass `nativeAttrs={{ type: 'search' }}` yourself
+   * if you want the native clear behaviour. Has no effect when `unstyled` is set.
+   */
+  searchable?: boolean;
+  /**
+   * Draws a clear button on the trailing edge while the field holds text and is neither
+   * disabled nor read-only. Clicking empties the field, returns focus to it and calls
+   * `oninput('')`, and dispatches a native `input` event on the field so listeners on the
+   * element see it. A `rightIcon` snippet wins when both are given. The field keeps one
+   * wrapper element and always reserves room on the trailing edge while `clearable` is on,
+   * so text does not shift as the button appears. Has no effect when `unstyled` is set. Omit
+   * it for no button, as before.
+   */
+  clearable?: boolean;
+  /** Accessible name of the `clearable` button. Defaults to "Clear". */
+  clearLabel?: string;
+  /**
+   * Waits this many milliseconds after the last keystroke before calling `oninput`. The
+   * field and its bound `value` still update on every keystroke; only the callback is
+   * delayed, so a search box can wait for a pause. Clearing through `clearable` calls
+   * `oninput` at once. A queued call is dropped if the field's value changes by other means
+   * (a parent resets it, a form reset) or if `debounceMs` changes. The `Event` passed to a
+   * delayed call has already finished dispatching, so its `currentTarget` is null. Native
+   * `input` events on the element are not delayed. Whole numbers above zero only; omit it for
+   * a call on every keystroke, as before.
+   */
+  debounceMs?: number;
   /** When set, the leftIcon becomes a focusable button invoking this handler. */
   onlefticonclick?: () => void;
   /** When set, the rightIcon becomes a focusable button invoking this handler. */

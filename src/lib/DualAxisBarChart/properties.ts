@@ -134,6 +134,14 @@ export type OptionalDualAxisBarChartProperties = {
    * default multi-series tooltip.
    */
   tooltipSnippet?: Snippet<[DualAxisTooltipContext]>;
+  /**
+   * Formats each series' value in the default hover tooltip, per series name (the series index is the third argument, for two series that share a name), so a chart
+   * mixing a currency series and a percentage series does not need a `tooltipSnippet` just
+   * to write the units. Return a string; anything else falls back to the axis formatter.
+   * Omit it for the axis formatter on every series, as before. Has no effect when
+   * `tooltipSnippet` is given. Set it as a JavaScript property on `<sui-dual-axis-bar-chart>`.
+   */
+  tooltipValueFormatter?: (seriesName: string, value: number, seriesIndex: number) => string;
   /** Value set on `data-pw` for test targeting. */
   /** Accessible name of the drawing; omit to derive one from the plotted data. */
   ariaLabel?: string;

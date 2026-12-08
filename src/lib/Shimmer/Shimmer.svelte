@@ -1,16 +1,65 @@
 <script lang="ts">
   import type { ShimmerProperties } from './properties';
 
-  let { testId, classes }: ShimmerProperties = $props();
+  const MAX_ROWS = 50;
+  const uid = $props.id();
+  const labelId = `shimmer-label-${uid}`;
+
+  let { testId, classes, rows, label }: ShimmerProperties = $props();
+
+  // A web-component attribute arrives as a string or NaN; only a whole number of 2 or
+  // more opts in to the stack, so every other value keeps the single rectangle.
+  const hasLabel = $derived(typeof label === 'string' && label !== '');
+  const rowCount = $derived(
+    typeof rows === 'number' && Number.isInteger(rows) && rows >= 2 ? Math.min(rows, MAX_ROWS) : 1
+  );
 </script>
 
-<div
-  class="shimmer {classes ?? ''}"
-  data-pw={typeof testId === 'string' ? testId : null}
-  testID={typeof testId === 'string' ? testId : null}
-></div>
+{#if rowCount > 1}
+  <div
+    class="shimmer-rows {classes ?? ''}"
+    role="status"
+    aria-busy="true"
+    aria-labelledby={hasLabel ? labelId : null}
+    data-pw={typeof testId === 'string' ? testId : null}
+    testID={typeof testId === 'string' ? testId : null}
+  >
+    {#if hasLabel}
+      <span id={labelId} class="shimmer-rows-label">{label}</span>
+    {/if}
+    {#each { length: rowCount } as _, index (index)}
+      <div class="shimmer"></div>
+    {/each}
+  </div>
+{:else}
+  <div
+    class="shimmer {classes ?? ''}"
+    data-pw={typeof testId === 'string' ? testId : null}
+    testID={typeof testId === 'string' ? testId : null}
+  ></div>
+{/if}
 
 <style>
+  /* The label is real text inside the status region, so it is announced when the region
+     appears, and it is hidden from sight the usual way. */
+  .shimmer-rows-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .shimmer-rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--shimmer-rows-gap, 8px);
+  }
+
   .shimmer {
     width: var(--shimmer-width, 100%);
     height: var(--shimmer-height, 16px);

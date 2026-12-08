@@ -97,6 +97,14 @@ export type OptionalButtonProperties = {
   type?: 'submit' | 'reset' | 'button';
   testId?: string;
   icon?: Snippet;
+  /**
+   * Source of a monochrome `.svg` drawn before the label in the text colour, so a page does
+   * not build an `Img` inside an `icon` snippet. It is decoration: empty alternative text.
+   * When set it replaces the `icon` snippet (a custom element always passes an icon slot, so
+   * the source has to win for it to show there). Sized by `--button-icon-size`, 16px by
+   * default. Omit it for no picture, as before.
+   */
+  iconSrc?: string;
   children?: Snippet;
   ariaLabel?: string;
   ariaExpanded?: boolean;

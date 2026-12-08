@@ -34,6 +34,22 @@ export type OptionalImgProperties = {
    * state (e.g. a theme colour) to get live re-renders on theme change.
    */
   transformSvg?: (svg: string) => string;
+  /**
+   * Marks the picture as decoration: it is given empty alternative text and hidden from
+   * assistive technology whatever `alt` says. Omit it for today's behaviour, where an
+   * empty `alt` already does the same and a non-empty one names the picture.
+   */
+  decorative?: boolean;
+  /**
+   * Paints a monochrome `.svg` source with the surrounding text colour: every colour
+   * the file draws with becomes `currentColor`, and `none` and `url(...)` paints are left
+   * alone. Implies `inlineSvg`. The repaint runs on the parsed SVG after `transformSvg`, so a
+   * consumer transform sees the file as fetched. Anything inside a `<mask>` or `<clipPath>`
+   * keeps its own colours. The source must be readable by `fetch` (CORS), as for
+   * `inlineSvg`; if it is not, the plain `<img>` shows in the file's own colours. Omit it for
+   * the file's own colours, as before.
+   */
+  currentColor?: boolean;
   testId?: string;
 };
 

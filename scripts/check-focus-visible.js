@@ -116,14 +116,14 @@ const ANCESTOR_FOCUS_WITHIN_ALLOWLIST = new Map([
     }
   ],
   [
-    'src/lib/DateRangePicker/DateRangePicker.svelte:1946',
+    'src/lib/DateRangePicker/DateRangePicker.svelte:1948',
     {
       ancestorToken: '.drp-date-input',
       note: '.drp-date-input-value has no focus rule of its own; compensated by the ancestor .drp-date-input:focus-within (same file).'
     }
   ],
   [
-    'src/lib/DateRangePicker/DateRangePicker.svelte:2048',
+    'src/lib/DateRangePicker/DateRangePicker.svelte:2050',
     {
       ancestorToken: '.drp-time-input',
       note: '.drp-time-field has no focus rule of its own; compensated by the ancestor .drp-time-input:focus-within (same file).'

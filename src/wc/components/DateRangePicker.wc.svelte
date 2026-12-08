@@ -41,6 +41,7 @@
       compareCalendar: { type: 'Object' },
       triggerSnippet: { type: 'Object' },
       triggerIcon: { type: 'Object' },
+      triggerGlyph: { type: 'String', attribute: 'trigger-glyph' },
       compareTrigger: { type: 'Object' }
     }
   }}
@@ -48,6 +49,7 @@
 
 <script lang="ts">
   import DateRangePicker from '#lib/DateRangePicker/DateRangePicker.svelte';
+  import calendarSvg from '#lib/assets/calendar.svg?raw';
   import chevronDownSvg from '#lib/assets/chevron-down.svg?raw';
   import { dispatchEvents } from '../dispatch';
 
@@ -120,7 +122,7 @@
     {#snippet triggerIcon()}
       {#if props.triggerIcon}{@render props.triggerIcon()}{:else}<slot name="trigger-icon">
           <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-          {@html chevronDownSvg}
+          {@html props.triggerGlyph === 'calendar' ? calendarSvg : chevronDownSvg}
         </slot>{/if}
     {/snippet}
     {#snippet timePicker()}
@@ -139,7 +141,7 @@
     {#snippet triggerIcon()}
       {#if props.triggerIcon}{@render props.triggerIcon()}{:else}<slot name="trigger-icon">
           <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-          {@html chevronDownSvg}
+          {@html props.triggerGlyph === 'calendar' ? calendarSvg : chevronDownSvg}
         </slot>{/if}
     {/snippet}
     {#snippet timePicker()}
@@ -151,7 +153,7 @@
     {#snippet triggerIcon()}
       {#if props.triggerIcon}{@render props.triggerIcon()}{:else}<slot name="trigger-icon">
           <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-          {@html chevronDownSvg}
+          {@html props.triggerGlyph === 'calendar' ? calendarSvg : chevronDownSvg}
         </slot>{/if}
     {/snippet}
     {#snippet compareCalendar(draft)}
@@ -167,7 +169,7 @@
     {#snippet triggerIcon()}
       {#if props.triggerIcon}{@render props.triggerIcon()}{:else}<slot name="trigger-icon">
           <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-          {@html chevronDownSvg}
+          {@html props.triggerGlyph === 'calendar' ? calendarSvg : chevronDownSvg}
         </slot>{/if}
     {/snippet}
   </DateRangePicker>

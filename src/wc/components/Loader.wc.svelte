@@ -4,6 +4,7 @@
     shadow: 'open',
     props: {
       variant: { type: 'String' },
+      size: { type: 'String' },
       loaderAriaLabel: { type: 'String', reflect: true, attribute: 'aria-label' },
       classes: { type: 'String' },
       testId: { type: 'String', attribute: 'test-id' }

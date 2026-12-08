@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Img from '../Img/Img.svelte';
   import Loader from '../Loader/Loader.svelte';
   import Toast from '../Toast/Toast.svelte';
   import type { ButtonProperties } from './properties';
@@ -50,6 +51,7 @@
     ontouchstart,
     ontouchend,
     icon,
+    iconSrc,
     children,
     classes,
     style
@@ -151,7 +153,11 @@
     {#if showCircularLoader}
       <div class="button-loader"><Loader /></div>
     {/if}
-    {#if typeof icon === 'function'}
+    {#if typeof iconSrc === 'string' && iconSrc.length > 0}
+      <div class="button-icon button-icon-src">
+        <Img src={iconSrc} alt="" decorative currentColor />
+      </div>
+    {:else if typeof icon === 'function'}
       <div class="button-icon">{@render icon()}</div>
     {/if}
     {#if typeof text === 'string' && text.length > 0}
@@ -416,6 +422,13 @@
   .button-icon {
     order: var(--button-icon-order, 2);
     display: var(--button-icon-display);
+  }
+
+  /* Only the opt-in iconSrc picture reads this size, so a consumer's own icon snippet keeps
+     whatever size it set itself. */
+  .button-icon-src {
+    --image-width: var(--button-icon-size, 16px);
+    --image-height: var(--button-icon-size, 16px);
   }
 
   .button-text {

@@ -1354,7 +1354,7 @@ test.describe('The indefinite-loop population: running, then stopped and still v
     await setReducedMotion(page, true);
     await caption(page, 'Reduced motion is now on. The sweep stops, but the skeleton remains.');
 
-    // Shimmer's reduced-motion guard (src/lib/Shimmer/Shimmer.svelte:55-62) is
+    // Shimmer's reduced-motion guard (src/lib/Shimmer/Shimmer.svelte:84-91) is
     // `display: none` on `.shimmer::after`, not `animation: none` -- the
     // `animation: shimmer ...` declaration itself is never touched, so
     // `animationName` stays reported as the sweep's keyframe name even once

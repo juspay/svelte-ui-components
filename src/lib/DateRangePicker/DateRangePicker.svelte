@@ -14,6 +14,7 @@
   import { registerDismissible } from '../_interaction/dismissal';
   import { findInteractive } from '../_interaction/focusable';
   import { describeField } from '../_field/description';
+  import calendarSvg from '#lib/assets/calendar.svg?raw';
   import chevronDownSvg from '#lib/assets/chevron-down.svg?raw';
   import checkmarkSvg from '#lib/assets/checkmark.svg?raw';
   import chevronRightSvg from '#lib/assets/chevron-right.svg?raw';
@@ -58,6 +59,7 @@
     classes,
     triggerSnippet,
     triggerIcon,
+    triggerGlyph,
     clearable = false,
     initialPresetLabel,
     compareTrigger,
@@ -1102,7 +1104,7 @@
             {@render triggerIcon()}
           {:else}
             <!-- eslint-disable svelte/no-at-html-tags -->
-            {@html chevronDownSvg}
+            {@html triggerGlyph === 'calendar' ? calendarSvg : chevronDownSvg}
           {/if}
         </span>
       {/if}

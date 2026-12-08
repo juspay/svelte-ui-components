@@ -39,6 +39,29 @@ Event. For `<sui-img>`, the legacy `onerror` property remains callback-only; the
 `onimageerror` callback also emits the `imageerror` custom event through the regular
 callback/dispatch bridge.
 
+## Opt-in additions that change nothing until used
+
+Every property below is optional. Leaving it out renders exactly what every earlier 4.x
+release rendered, and a unit test beside each component asserts that. They exist so a page
+stops copying the same markup or CSS onto every call site.
+
+| Component        | Opt-in                                                | What it does                                                                                                            |
+| ---------------- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Shimmer          | `rows`, `label`, `--shimmer-rows-gap`                 | A busy stack of 2 to 50 placeholder rows with `role="status"`; one rectangle without `rows`.                            |
+| EmptyState       | `variant="nodata"`, `illustration` and its box sizes  | The "no data" layout and a decorative picture above the title; `illustration` replaces the `icon` snippet when set.     |
+| Loader           | `size="sm"`                                           | A small ring for the `border` variant; the other variants ignore it.                                                    |
+| Img              | `decorative`, `currentColor`                          | Forces empty alternative text; paints a monochrome `.svg` in the text colour (implies `inlineSvg`).                     |
+| Button           | `iconSrc`, `--button-icon-size`                       | A decorative monochrome icon before the label; replaces the `icon` snippet when set.                                    |
+| Input            | `searchable`, `clearable`, `clearLabel`, `debounceMs` | A search glyph, a clear button and a delayed `oninput`. A `clearable` field keeps one wrapper element so focus is kept. |
+| Card             | `variant="raised"`, `--card-raised-*`                 | A raised surface; an explicit `--card-background` or `--card-box-shadow` still wins.                                    |
+| DateRangePicker  | `triggerGlyph="calendar"`                             | A calendar glyph in the trigger in place of the chevron; a `triggerIcon` snippet still wins.                            |
+| DualAxisBarChart | `tooltipValueFormatter`                               | Formats each series' value in the default tooltip; a non-string result falls back to the axis formatter.                |
+| Modal            | `dismissOnHeaderRightImage`, `setModalDefaults`       | The header image also calls `ondismiss`; one `scrollContainer` for every Modal below a layout. An explicit prop wins.   |
+
+`<sui-*>` wrappers accept the same properties as attributes (kebab-case) or JavaScript
+properties; `tooltipValueFormatter` and `scrollContainer` are property-only. `setModalDefaults`
+is Svelte only, because a custom element has no component tree to inherit from.
+
 ## Verification
 
 The consumer compile fixture in `src/lib/compatibility-4x.test.ts` exercises exhaustive

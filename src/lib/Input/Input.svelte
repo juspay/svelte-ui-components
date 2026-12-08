@@ -64,6 +64,10 @@
     onrighticonclick,
     leftIconLabel = 'Leading action',
     rightIconLabel = 'Trailing action',
+    searchable = false,
+    clearable = false,
+    clearLabel = 'Clear',
+    debounceMs,
     mandatory = false,
     required,
     forceError = false,
@@ -231,8 +235,84 @@
     [nativeAttrs?.['aria-describedby'], field.describedBy].filter(Boolean).join(' ') || null
   );
 
-  const hasLeftIcon = $derived(typeof leftIcon === 'function');
-  const hasRightIcon = $derived(typeof rightIcon === 'function');
+  const hasCustomLeftIcon = $derived(typeof leftIcon === 'function');
+  const hasCustomRightIcon = $derived(typeof rightIcon === 'function');
+  // A snippet always wins over a built-in, so a consumer's own icon is never displaced.
+  const showSearchGlyph = $derived(searchable === true && !hasCustomLeftIcon);
+  const showClearButton = $derived(
+    clearable === true &&
+      !hasCustomRightIcon &&
+      !disable &&
+      !readonly &&
+      typeof value === 'string' &&
+      value.length > 0
+  );
+  // A clearable field keeps its wrapper even while the button is hidden: dropping it would
+  // re-create the <input> the moment the button vanishes, and focus would be lost.
+  const hasLeftIcon = $derived(hasCustomLeftIcon || showSearchGlyph);
+  const hasRightIcon = $derived(hasCustomRightIcon || showClearButton);
+
+  const inputDelay = $derived(
+    typeof debounceMs === 'number' && Number.isInteger(debounceMs) && debounceMs > 0
+      ? debounceMs
+      : 0
+  );
+  let pendingInput: ReturnType<typeof setTimeout> | null = null;
+  let queuedValue = '';
+  let lastInputDelay = 0;
+  // A native input event is dispatched on clear so listeners on the element see it; the
+  // component's own handler must not count that one a second time.
+  let suppressNativeInput = false;
+  const cancelPendingInput = (): void => {
+    if (pendingInput !== null) {
+      clearTimeout(pendingInput);
+      pendingInput = null;
+    }
+  };
+  // With no delay this is a direct call, exactly as before. With one, the last call in a
+  // burst wins and the rest are dropped.
+  function emitInput(next: string, event: Event): void {
+    if (inputDelay === 0) {
+      oninput?.(next, event);
+      return;
+    }
+    cancelPendingInput();
+    queuedValue = next;
+    pendingInput = setTimeout(() => {
+      pendingInput = null;
+      oninput?.(next, event);
+    }, inputDelay);
+  }
+  // A queued value that no longer matches the field (a parent reset it, a form reset it) or a
+  // changed delay would otherwise fire later with a stale value, so both drop it.
+  // eslint-disable-next-line no-restricted-syntax
+  $effect(() => {
+    const current = value;
+    const delay = inputDelay;
+    if (pendingInput !== null && (current !== queuedValue || delay !== lastInputDelay)) {
+      cancelPendingInput();
+    }
+    lastInputDelay = delay;
+  });
+  // eslint-disable-next-line no-restricted-syntax
+  $effect(() => cancelPendingInput);
+
+  function clearField(event: MouseEvent): void {
+    cancelPendingInput();
+    inputRevision++;
+    value = '';
+    const field = inputElement;
+    if (field !== null) {
+      field.value = '';
+      field.focus();
+      // Listeners added to the element (the custom element's own, or a form) see a clear as
+      // the input it is; this component's handler skips it, as oninput is called just below.
+      suppressNativeInput = true;
+      field.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+      suppressNativeInput = false;
+    }
+    oninput?.('', event);
+  }
 
   const charCount = $derived(value?.length ?? 0);
   // Every numeric use below is either tel-only normalisation or the character
@@ -286,14 +366,14 @@
   });
 
   function handleOnInput(event: Event) {
-    if (inputElement === null) {
+    if (suppressNativeInput || inputElement === null) {
       return;
     }
     inputRevision++;
 
     if (native) {
       value = inputElement.value;
-      oninput?.(value, event);
+      emitInput(value, event);
       return;
     }
 
@@ -324,7 +404,7 @@
       inputElement.value = currentValue;
     }
     value = inputElement.value;
-    oninput?.(inputElement.value, event);
+    emitInput(inputElement.value, event);
   }
 
   /**
@@ -511,13 +591,30 @@
       </label>
     {/if}
 
-    {#if hasLeftIcon || hasRightIcon}
+    {#if hasLeftIcon || hasRightIcon || clearable === true}
       <div
         class="input-field-wrap"
         class:has-left-icon={hasLeftIcon}
-        class:has-right-icon={hasRightIcon}
+        class:has-right-icon={hasRightIcon || clearable === true}
       >
-        {#if hasLeftIcon}
+        {#if showSearchGlyph}
+          <span class="input-icon input-icon-left input-search-glyph" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              width="100%"
+              height="100%"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              focusable="false"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+          </span>
+        {:else if hasLeftIcon}
           {#if onlefticonclick}
             <button
               type="button"
@@ -532,7 +629,29 @@
           {/if}
         {/if}
         {@render fieldElement()}
-        {#if hasRightIcon}
+        {#if showClearButton}
+          <button
+            type="button"
+            class="input-icon input-icon-right input-icon-button input-clear-button"
+            aria-label={clearLabel}
+            onmousedown={(event) => event.preventDefault()}
+            onclick={clearField}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="100%"
+              height="100%"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              focusable="false"
+              aria-hidden="true"
+            >
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
+        {:else if hasRightIcon}
           {#if onrighticonclick}
             <button
               type="button"

@@ -10,6 +10,11 @@
       testId: { type: 'String', attribute: 'test-id' },
       density: { type: 'String' },
       headingLevel: { type: 'Number', attribute: 'heading-level' },
+      variant: { type: 'String' },
+      illustration: { type: 'String' },
+      illustrationAlt: { type: 'String', attribute: 'illustration-alt' },
+      illustrationWidth: { type: 'Number', attribute: 'illustration-width' },
+      illustrationHeight: { type: 'Number', attribute: 'illustration-height' },
       icon: { type: 'Object' },
       titleSnippet: { type: 'Object' },
       descriptionSnippet: { type: 'Object' }

@@ -28,6 +28,7 @@
       testId: { type: 'String', attribute: 'test-id' },
       classes: { type: 'String' },
       tooltipSnippet: { type: 'Object' },
+      tooltipValueFormatter: { type: 'Object' },
       onbarclick: { type: 'Object' }
     }
   }}

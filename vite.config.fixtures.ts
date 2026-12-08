@@ -27,6 +27,7 @@ export default defineConfig({
         resolve(import.meta.dirname, 'tests/fixtures/carousel-layout/index.html'),
         resolve(import.meta.dirname, 'tests/fixtures/composite-validity/index.html'),
         resolve(import.meta.dirname, 'tests/fixtures/button-shrinkable/index.html'),
+        resolve(import.meta.dirname, 'tests/fixtures/opt-in-styles/index.html'),
         resolve(import.meta.dirname, 'tests/fixtures/date-range-picker/index.html'),
         resolve(import.meta.dirname, 'tests/fixtures/embedded-fill/index.html'),
         resolve(import.meta.dirname, 'tests/fixtures/table-paginator/index.html'),

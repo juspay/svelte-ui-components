@@ -4,6 +4,7 @@ export { default as Dialog } from './Dialog/Dialog.svelte';
 export type { DialogProperties } from './Dialog/properties';
 export { default as ArmedButton } from './ArmedButton/ArmedButton.svelte';
 export { default as Modal } from './Modal/Modal.svelte';
+export { setModalDefaults, getModalDefaults, type ModalDefaults } from './Modal/modalDefaults';
 export { default as DockPanel } from './DockPanel/DockPanel.svelte';
 export type {
   DockPanelState,

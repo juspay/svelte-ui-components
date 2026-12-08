@@ -53,6 +53,7 @@
       // never arrives. The declared type is a string union widened with boolean;
       // 'Object' would JSON.parse the value and reject `menu` outright.
       ariaHaspopup: { type: 'String', attribute: 'aria-haspopup' },
+      iconSrc: { type: 'String', attribute: 'icon-src' },
       icon: { type: 'Object' }
     }
   }}

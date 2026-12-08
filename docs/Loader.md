@@ -14,12 +14,13 @@ A rotating circular spinner with a gradient foreground that transitions from `--
 
 ## Props
 
-| Prop    | Type     | Required | Default | Description                                                                                                                                                            |
-| ------- | -------- | -------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| variant | `'default' \| 'border' \| 'orbit'` | No | `default` | Opt-in ring/orbit paint; the existing gradient stays the default. |
-| ariaLabel | `string` | No | unset | Optional standalone status name; omit when a parent status owns the loading message. |
-| classes | `string` | No       | `-`     | CSS class string applied to the component's top-level element. Useful for theming — define classes with CSS variable overrides and pass them to create variant styles. |
-| testId  | `string` | No       | `-`     | `data-pw`/`testID` on the root element.                                                                                                                                |
+| Prop      | Type                               | Required | Default   | Description                                                                                                                                                                                                                               |
+| --------- | ---------------------------------- | -------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| variant   | `'default' \| 'border' \| 'orbit'` | No       | `default` | Opt-in ring/orbit paint; the existing gradient stays the default.                                                                                                                                                                         |
+| size      | `'sm'`                             | No       | unset     | Small inline ring for the `border` variant (16px, 2px ring, 0.6s turn). Omit for today's size, unchanged. Other variants ignore it. Reflected as `data-size`; `--loader-width`, `--loader-height` and `--loader-spin-duration` still win. |
+| ariaLabel | `string`                           | No       | unset     | Optional standalone status name; omit when a parent status owns the loading message.                                                                                                                                                      |
+| classes   | `string`                           | No       | `-`       | CSS class string applied to the component's top-level element. Useful for theming — define classes with CSS variable overrides and pass them to create variant styles.                                                                    |
+| testId    | `string`                           | No       | `-`       | `data-pw`/`testID` on the root element.                                                                                                                                                                                                   |
 
 ## CSS Variables
 
@@ -69,15 +70,15 @@ calls without `variant` retain the original gradient loader and token defaults.
 <Loader variant="orbit" ariaLabel="Loading content" />
 ```
 
-| Token | Default | Purpose |
-| --- | --- | --- |
-| `--loader-border-width` | `2px` | Border-ring thickness |
-| `--loader-active-color` | `#6c5ff9` | Active border color |
-| `--loader-track-color` | `#e0e0e0` | Remaining border color |
-| `--loader-orbit-dot-size` | `24px` | Orbit dot dimensions |
-| `--loader-orbit-dot-radius` | `50%` | Orbit dot rounding |
-| `--loader-orbit-primary` | `#6c5ff9` | Primary orbit dot |
-| `--loader-orbit-secondary` | `#f3f4f6` | Secondary orbit dot |
+| Token                       | Default   | Purpose                |
+| --------------------------- | --------- | ---------------------- |
+| `--loader-border-width`     | `2px`     | Border-ring thickness  |
+| `--loader-active-color`     | `#6c5ff9` | Active border color    |
+| `--loader-track-color`      | `#e0e0e0` | Remaining border color |
+| `--loader-orbit-dot-size`   | `24px`    | Orbit dot dimensions   |
+| `--loader-orbit-dot-radius` | `50%`     | Orbit dot rounding     |
+| `--loader-orbit-primary`    | `#6c5ff9` | Primary orbit dot      |
+| `--loader-orbit-secondary`  | `#f3f4f6` | Secondary orbit dot    |
 
 The existing width/height, radius and spin-duration/easing tokens also apply.
 Border defaults to 20px; orbit defaults to 48px and both new variants default to

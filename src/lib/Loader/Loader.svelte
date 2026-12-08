@@ -1,12 +1,13 @@
 <script lang="ts">
   import type { LoaderProperties } from './properties';
 
-  let { classes, testId, variant = 'default', ariaLabel }: LoaderProperties = $props();
+  let { classes, testId, variant = 'default', ariaLabel, size }: LoaderProperties = $props();
   const mode = $derived(variant === 'border' || variant === 'orbit' ? variant : 'default');
 </script>
 
 <div
   class="loader loader-{mode} {classes ?? ''}"
+  data-size={size === 'sm' && mode === 'border' ? 'sm' : null}
   role={ariaLabel ? 'status' : null}
   aria-label={ariaLabel ?? null}
   data-pw={typeof testId === 'string' ? testId : null}
@@ -108,6 +109,13 @@
     border-radius: var(--loader-border-radius, 50%);
     animation: loader-spin var(--loader-spin-duration, 1s) var(--loader-spin-easing, linear)
       infinite;
+  }
+  /* Opt-in small ring. Same specificity as .loader-border plus an attribute, so it only
+     takes over when data-size is set, and each value still reads its token first. */
+  .loader-border[data-size='sm'] {
+    width: var(--loader-width, 16px);
+    height: var(--loader-height, 16px);
+    animation-duration: var(--loader-spin-duration, 0.6s);
   }
   .loader-orbit {
     box-sizing: border-box;

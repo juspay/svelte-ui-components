@@ -5,6 +5,7 @@
     props: {
       containFocus: { type: 'Boolean', attribute: 'contain-focus' },
       scrollContainer: { type: 'Object' },
+      dismissOnHeaderRightImage: { type: 'Boolean', attribute: 'dismiss-on-header-right-image' },
       restoreFocusTo: { type: 'Object' },
       size: { type: 'String', reflect: true },
       align: { type: 'String', reflect: true },

@@ -4,6 +4,8 @@
     shadow: 'open',
     props: {
       classes: { type: 'String' },
+      rows: { type: 'Number' },
+      label: { type: 'String' },
       testId: { type: 'String', attribute: 'test-id' }
     }
   }}

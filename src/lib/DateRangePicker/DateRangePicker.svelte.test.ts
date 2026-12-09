@@ -1188,3 +1188,217 @@ describe('DateRangePicker typed dates under a day-first locale', () => {
     expect(endDateInput.getAttribute('aria-invalid')).not.toBe('true');
   });
 });
+
+describe('DateRangePicker typed dates: why a date is refused, and restarting a far-back start', () => {
+  const DATE_HINT = 'Enter a date this picker accepts, like 12 Mar 2025.';
+
+  const typeDate = async (input: HTMLElement, text: string): Promise<void> => {
+    await fireEvent.input(input, { target: { value: text } });
+    await fireEvent.keyDown(input, { key: 'Enter' });
+  };
+
+  // The message a field points at through aria-describedby, or null when there is none.
+  const errorTextOf = (input: HTMLElement): string | null => {
+    const ids = (input.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean);
+    for (const id of ids) {
+      const node = document.getElementById(id);
+      if (node !== null && node.textContent?.trim()) {
+        return node.textContent.trim();
+      }
+    }
+    return null;
+  };
+
+  // A Today range under a 92-day cap that cannot reach past today: the Analytics setup.
+  const openTodayRange = (extra: Record<string, unknown> = {}) =>
+    openPanel({
+      showDateInputs: true,
+      locale: 'en-US',
+      rangeStart: TODAY,
+      rangeEnd: TODAY,
+      maxDate: TODAY,
+      maxRangeDays: 92,
+      ...extra
+    });
+
+  describe('the message names the reason', () => {
+    it('says the text is unreadable only when it cannot be read', async () => {
+      const { getByLabelText } = await openTodayRange();
+      const startDate = getByLabelText('Start date');
+      await typeDate(startDate, 'not a date');
+
+      expect(startDate.getAttribute('aria-invalid')).toBe('true');
+      expect(errorTextOf(startDate)).toBe(DATE_HINT);
+    });
+
+    it('says a date outside the allowed dates is outside them', async () => {
+      const { getByLabelText } = await openTodayRange();
+      const endDate = getByLabelText('End date');
+      await typeDate(endDate, 'Jun 20, 2026');
+
+      expect(endDate.getAttribute('aria-invalid')).toBe('true');
+      expect(errorTextOf(endDate)).toBe('That date is outside the dates this picker allows.');
+    });
+
+    it('says a start after the end must come before it', async () => {
+      const { getByLabelText } = await openTodayRange({
+        rangeStart: new Date(2026, 5, 10),
+        rangeEnd: new Date(2026, 5, 12)
+      });
+      const startDate = getByLabelText('Start date');
+      await typeDate(startDate, 'Jun 14, 2026');
+
+      expect(startDate.getAttribute('aria-invalid')).toBe('true');
+      expect(errorTextOf(startDate)).toBe('Start must be on or before the end date.');
+    });
+
+    it('says an end before the start must come after it', async () => {
+      const { getByLabelText } = await openTodayRange({
+        rangeStart: new Date(2026, 5, 10),
+        rangeEnd: new Date(2026, 5, 12)
+      });
+      const endDate = getByLabelText('End date');
+      await typeDate(endDate, 'Jun 8, 2026');
+
+      expect(endDate.getAttribute('aria-invalid')).toBe('true');
+      expect(errorTextOf(endDate)).toBe('End must be on or after the start date.');
+    });
+
+    it('says an end past the cap is past the cap, with the number of days', async () => {
+      const { getByLabelText } = await openTodayRange({
+        rangeStart: new Date(2026, 5, 1),
+        rangeEnd: new Date(2026, 5, 5),
+        maxRangeDays: 10
+      });
+      const endDate = getByLabelText('End date');
+      await typeDate(endDate, 'Jun 14, 2026');
+
+      expect(endDate.getAttribute('aria-invalid')).toBe('true');
+      expect(errorTextOf(endDate)).toBe('Range can be at most 10 days.');
+    });
+
+    it('uses a different message for each reason', async () => {
+      const { getByLabelText } = await openTodayRange({
+        rangeStart: new Date(2026, 5, 1),
+        rangeEnd: new Date(2026, 5, 5),
+        maxRangeDays: 10
+      });
+      const endDate = getByLabelText('End date');
+      const seen = new Set<string | null>();
+      for (const text of ['not a date', 'Jun 20, 2026', 'May 20, 2026', 'Jun 14, 2026']) {
+        await typeDate(endDate, text);
+        seen.add(errorTextOf(endDate));
+      }
+
+      expect(seen.size).toBe(4);
+      expect(seen.has(null)).toBe(false);
+    });
+
+    it('clears the message once the text is fixed', async () => {
+      const { getByLabelText } = await openTodayRange({
+        rangeStart: new Date(2026, 5, 1),
+        rangeEnd: new Date(2026, 5, 5),
+        maxRangeDays: 10
+      });
+      const endDate = getByLabelText('End date');
+      await typeDate(endDate, 'Jun 14, 2026');
+      expect(errorTextOf(endDate)).not.toBeNull();
+
+      await typeDate(endDate, 'Jun 8, 2026');
+      expect(endDate.getAttribute('aria-invalid')).toBe('false');
+      expect(errorTextOf(endDate)).toBeNull();
+    });
+  });
+
+  describe('typing a short range far back from a Today range', () => {
+    it('accepts the start and then the end, in the order they are typed', async () => {
+      const onapply = vi.fn();
+      const { getByLabelText, getByRole } = await openTodayRange({ onapply });
+      const startDate = getByLabelText('Start date');
+      const endDate = getByLabelText('End date');
+
+      // 5 Feb is 130 days before Today: past the 92-day cap from the Today end.
+      await typeDate(startDate, 'Feb 5, 2026');
+      expect(startDate.getAttribute('aria-invalid')).toBe('false');
+      expect((startDate as HTMLInputElement).value).toBe('Feb 5, 2026');
+      // The selection restarted from the typed date, so the end follows it.
+      expect((endDate as HTMLInputElement).value).toBe('Feb 5, 2026');
+
+      await typeDate(endDate, 'Feb 10, 2026');
+      expect(endDate.getAttribute('aria-invalid')).toBe('false');
+      await fireEvent.click(getByRole('button', { name: 'Apply date selection' }));
+
+      expect(onapply).toHaveBeenCalledTimes(1);
+      const { rangeStart, rangeEnd } = onapply.mock.calls[0][0];
+      expect(rangeStart.getMonth()).toBe(1);
+      expect(rangeStart.getDate()).toBe(5);
+      expect(rangeEnd.getMonth()).toBe(1);
+      expect(rangeEnd.getDate()).toBe(10);
+    });
+
+    it('does not show the start as invalid while it is being typed', async () => {
+      const { getByLabelText } = await openTodayRange();
+      const startDate = getByLabelText('Start date');
+      await fireEvent.input(startDate, { target: { value: 'Feb 5, 2026' } });
+
+      expect(startDate.getAttribute('aria-invalid')).toBe('false');
+    });
+
+    it('still enforces the cap on the final range', async () => {
+      const onapply = vi.fn();
+      const { getByLabelText, getByRole } = await openTodayRange({ onapply });
+      const startDate = getByLabelText('Start date');
+      const endDate = getByLabelText('End date');
+
+      await typeDate(startDate, 'Feb 5, 2026');
+      // 5 Feb to 15 Jun is 131 days: the end is refused, and says why.
+      await typeDate(endDate, 'Jun 15, 2026');
+      expect(endDate.getAttribute('aria-invalid')).toBe('true');
+      expect(errorTextOf(endDate)).toBe('Range can be at most 92 days.');
+
+      const apply = getByRole('button', { name: 'Apply date selection' }) as HTMLButtonElement;
+      expect(apply.disabled).toBe(true);
+      expect(onapply).not.toHaveBeenCalled();
+    });
+
+    it('still refuses an end typed before the restarted start', async () => {
+      const { getByLabelText } = await openTodayRange();
+      await typeDate(getByLabelText('Start date'), 'Feb 5, 2026');
+      const endDate = getByLabelText('End date');
+      await typeDate(endDate, 'Feb 1, 2026');
+
+      expect(endDate.getAttribute('aria-invalid')).toBe('true');
+      expect(errorTextOf(endDate)).toBe('End must be on or after the start date.');
+    });
+
+    // Negative controls: the restart must not fire when the cap is not what blocks.
+    it('keeps the end when the typed start is within the cap', async () => {
+      const { getByLabelText } = await openTodayRange({
+        rangeStart: new Date(2026, 5, 1),
+        rangeEnd: TODAY
+      });
+      await typeDate(getByLabelText('Start date'), 'May 20, 2026');
+
+      expect((getByLabelText('Start date') as HTMLInputElement).value).toBe('May 20, 2026');
+      expect((getByLabelText('End date') as HTMLInputElement).value).toBe('Jun 15, 2026');
+    });
+
+    it('keeps the end when there is no cap at all', async () => {
+      const { getByLabelText } = await openTodayRange({ maxRangeDays: null });
+      await typeDate(getByLabelText('Start date'), 'Feb 5, 2026');
+
+      expect((getByLabelText('Start date') as HTMLInputElement).value).toBe('Feb 5, 2026');
+      expect((getByLabelText('End date') as HTMLInputElement).value).toBe('Jun 15, 2026');
+    });
+
+    it('does not restart for a start the picker cannot select anyway', async () => {
+      const { getByLabelText } = await openTodayRange({ minDate: new Date(2026, 4, 1) });
+      const startDate = getByLabelText('Start date');
+      await typeDate(startDate, 'Feb 5, 2026');
+
+      expect(startDate.getAttribute('aria-invalid')).toBe('true');
+      expect(errorTextOf(startDate)).toBe('That date is outside the dates this picker allows.');
+      expect((getByLabelText('End date') as HTMLInputElement).value).toBe('Jun 15, 2026');
+    });
+  });
+});

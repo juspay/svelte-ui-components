@@ -165,7 +165,7 @@
   // start would exceed the limit (inclusive of both ends), until the range is
   // completed. Falls back to the raw disabledDates otherwise. Always returns a
   // callable predicate (rather than sometimes the raw Date[]/predicate union) so
-  // it can be called directly — by both the Calendar grid and isDateSelectable's
+  // it can be called directly — by both the Calendar grid and dateLimitRefusal's
   // typed-date validation — without a union-type call-signature error.
   const rangeConstrainedDisabledDates = $derived.by(() => {
     const limit = maxRangeDays;
@@ -739,13 +739,12 @@
     selectedPresetLabel = null;
   }
 
-  // Whether a typed date passes the same minDate/maxDate/disabledDates/maxRangeDays
-  // constraints the calendar grid itself enforces — a typed date must never commit
-  // somewhere the grid would have refused to let the user click. Checks
-  // rangeConstrainedDisabledDates (not just the raw disabledDates) so a typed end date
-  // that would blow past maxRangeDays mid-selection is rejected exactly like a click on
-  // the same grid cell would be.
-  function isDateSelectable(date: Date): boolean {
+  // Why a typed date can never be selected, whatever the other boundary is: it sits
+  // outside minDate/maxDate, is disabled, or (while a range is mid-selection) would
+  // stretch the open range past maxRangeDays. A typed date must never commit somewhere
+  // the calendar grid would have refused to let the user click, so this uses
+  // rangeConstrainedDisabledDates, not just the raw disabledDates.
+  function dateLimitRefusal(date: Date): 'outside-limits' | 'too-long' | null {
     if (minDate !== null) {
       const normalizedMinDate = new SvelteDate(
         minDate.getFullYear(),
@@ -753,7 +752,7 @@
         minDate.getDate()
       );
       if (date.getTime() < normalizedMinDate.getTime()) {
-        return false;
+        return 'outside-limits';
       }
     }
     if (maxDate !== null) {
@@ -763,34 +762,44 @@
         maxDate.getDate()
       );
       if (date.getTime() > normalizedMaxDate.getTime()) {
-        return false;
+        return 'outside-limits';
       }
     }
-    return !rangeConstrainedDisabledDates(date);
+    if (isBaseDisabledDate(date)) {
+      return 'outside-limits';
+    }
+    return rangeConstrainedDisabledDates(date) ? 'too-long' : null;
   }
 
-  // The single acceptance rule for a typed date, shared by the live invalid-border
-  // feedback and by commitTypedDate. Keeping one predicate is the point: while these
-  // were two separate expressions, the border could stay clean for a date that commit
-  // then silently rejected, leaving no cue as to why the field reverted.
-  //
-  // Three ways a parsed date is refused:
-  //   1. it isn't selectable at all (minDate/maxDate/disabled, and the maxRangeDays
-  //      span while a range is mid-selection),
-  //   2. it crosses the opposite boundary (a start after the end, or vice versa; with
-  //      the time inputs showing, only a different day can cross),
-  //   3. it would stretch an *already-complete* range past maxRangeDays.
-  // Case 3 is not covered by isDateSelectable: rangeConstrainedDisabledDates only
-  // applies its span check while `selecting` is true (draftStart set, draftEnd still
-  // null). Once both boundaries exist that guard goes quiet, so retyping either one
-  // could otherwise commit a range longer than the calendar grid would ever allow.
-  function isTypedDateAcceptable(boundary: TimeDisplayBoundary, candidate: Date): boolean {
-    if (!isDateSelectable(candidate)) {
-      return false;
+  type TypedDateRefusal = 'unreadable' | 'outside-limits' | 'too-long' | 'crosses-boundary';
+  type TypedDateOutcome =
+    | { kind: 'accept' }
+    | { kind: 'restart' }
+    | { kind: 'refuse'; reason: TypedDateRefusal };
+
+  // The single rule for a typed date, shared by the live invalid-border feedback and
+  // by commitTypedDate (one predicate, so the border can never stay clean for a date
+  // that commit then silently rejects). Three outcomes:
+  //   refuse  - the date can never be selected (limits), or it crosses the other
+  //             boundary, or it would make an end date more than maxRangeDays after the
+  //             start. Each carries its own reason so the message can say which;
+  //   restart - a typed *start* that is fine on its own and is blocked only because the
+  //             range it would make with the current end is longer than maxRangeDays.
+  //             That is how a short range far in the past is typed from a Today range:
+  //             the selection starts again from the typed date, as a calendar click on
+  //             a finished range does, and the end is typed next. The cap still holds,
+  //             because the end is then checked against the new start;
+  //   accept  - the date fits with the other boundary as it is.
+  // The span rule against an already-complete range is not covered by
+  // rangeConstrainedDisabledDates, which only applies while `selecting` is true.
+  function typedDateOutcome(boundary: TimeDisplayBoundary, candidate: Date): TypedDateOutcome {
+    const limitRefusal = dateLimitRefusal(candidate);
+    if (limitRefusal !== null) {
+      return { kind: 'refuse', reason: limitRefusal };
     }
     const otherBoundaryDate = boundary === 'start' ? draftEnd : draftStart;
     if (otherBoundaryDate === null) {
-      return true;
+      return { kind: 'accept' };
     }
     // A typed date has no time of day, so a same-day range with times (an hour preset,
     // 06:00 to 18:00) parses its end to midnight, before the start. With the time inputs
@@ -804,33 +813,42 @@
         ? candidate.getTime() > otherBoundaryDate.getTime()
         : candidate.getTime() < otherBoundaryDate.getTime());
     if (crossesOtherBoundary) {
-      return false;
+      return { kind: 'refuse', reason: 'crosses-boundary' };
     }
-    if (maxRangeDays !== null) {
-      const spanDays = Math.abs(calendarDaysBetween(otherBoundaryDate, candidate)) + 1;
-      if (spanDays > maxRangeDays) {
-        return false;
-      }
+    if (
+      maxRangeDays !== null &&
+      Math.abs(calendarDaysBetween(otherBoundaryDate, candidate)) + 1 > maxRangeDays
+    ) {
+      return boundary === 'start' ? { kind: 'restart' } : { kind: 'refuse', reason: 'too-long' };
     }
-    return true;
+    return { kind: 'accept' };
+  }
+
+  function typedDateRefusal(
+    boundary: TimeDisplayBoundary,
+    editBuffer: string | null
+  ): TypedDateRefusal | null {
+    if (editBuffer === null) {
+      return null;
+    }
+    const parsedDate = parseDateDisplay(editBuffer);
+    if (parsedDate === null) {
+      return 'unreadable';
+    }
+    const outcome = typedDateOutcome(boundary, parsedDate);
+    return outcome.kind === 'refuse' ? outcome.reason : null;
   }
 
   // Validate pending edits. The formatted display of a committed date can omit
   // its time, so reparsing that display could invalidate an otherwise valid range.
-  const isStartDateValid: boolean = $derived.by(() => {
-    if (startDateEditBuffer === null) {
-      return true;
-    }
-    const parsedStartDate = parseDateDisplay(startDateEditBuffer);
-    return parsedStartDate !== null && isTypedDateAcceptable('start', parsedStartDate);
-  });
-  const isEndDateValid: boolean = $derived.by(() => {
-    if (endDateEditBuffer === null) {
-      return true;
-    }
-    const parsedEndDate = parseDateDisplay(endDateEditBuffer);
-    return parsedEndDate !== null && isTypedDateAcceptable('end', parsedEndDate);
-  });
+  const startDateRefusal: TypedDateRefusal | null = $derived(
+    typedDateRefusal('start', startDateEditBuffer)
+  );
+  const endDateRefusal: TypedDateRefusal | null = $derived(
+    typedDateRefusal('end', endDateEditBuffer)
+  );
+  const isStartDateValid: boolean = $derived(startDateRefusal === null);
+  const isEndDateValid: boolean = $derived(endDateRefusal === null);
 
   /* These four flags already drove `aria-invalid`, and nothing else. A
      control that announces it is invalid while linking nothing that says why
@@ -845,14 +863,42 @@
   const compareTriggerId = `${drpFieldUid}-compare-trigger`;
   const DATE_HINT = 'Enter a date this picker accepts, like 12 Mar 2025.';
   const TIME_HINT = 'Enter a time like 12:00 AM.';
+  // One message per refusal reason, so the text says why the date was refused instead
+  // of calling a readable date unreadable.
+  function dateRefusalMessage(boundary: TimeDisplayBoundary, reason: TypedDateRefusal): string {
+    switch (reason) {
+      case 'outside-limits':
+        return 'That date is outside the dates this picker allows.';
+      case 'too-long':
+        return maxRangeDays === null
+          ? DATE_HINT
+          : `Range can be at most ${maxRangeDays} ${maxRangeDays === 1 ? 'day' : 'days'}.`;
+      case 'crosses-boundary':
+        return boundary === 'start'
+          ? 'Start must be on or before the end date.'
+          : 'End must be on or after the start date.';
+      case 'unreadable':
+        return DATE_HINT;
+    }
+  }
+  const startDateError: string = $derived(
+    startDateRefusal === null ? DATE_HINT : dateRefusalMessage('start', startDateRefusal)
+  );
+  const endDateError: string = $derived(
+    endDateRefusal === null ? DATE_HINT : dateRefusalMessage('end', endDateRefusal)
+  );
   const startDateField = $derived(
-    describeField(`${drpFieldUid}-start-date`, { error: isStartDateValid ? null : DATE_HINT })
+    describeField(`${drpFieldUid}-start-date`, {
+      error: startDateRefusal === null ? null : startDateError
+    })
   );
   const startTimeField = $derived(
     describeField(`${drpFieldUid}-start-time`, { error: isStartTimeValid ? null : TIME_HINT })
   );
   const endDateField = $derived(
-    describeField(`${drpFieldUid}-end-date`, { error: isEndDateValid ? null : DATE_HINT })
+    describeField(`${drpFieldUid}-end-date`, {
+      error: endDateRefusal === null ? null : endDateError
+    })
   );
   const endTimeField = $derived(
     describeField(`${drpFieldUid}-end-time`, { error: isEndTimeValid ? null : TIME_HINT })
@@ -920,20 +966,37 @@
       return;
     }
     const parsedDate = parseDateDisplay(editBuffer);
+    if (parsedDate === null) {
+      return;
+    }
+    const outcome = typedDateOutcome(boundary, parsedDate);
 
-    if (parsedDate === null || !isTypedDateAcceptable(boundary, parsedDate)) {
+    if (outcome.kind === 'refuse') {
       return;
     }
 
-    if (boundary === 'start') {
+    if (outcome.kind === 'restart') {
+      // A typed start further back than maxRangeDays allows from the current end: start
+      // the selection again from it, as a calendar click on a finished range would.
       draftStart = parsedDate;
-    } else {
       draftEnd = parsedDate;
+      startDateEditBuffer = null;
+      endDateEditBuffer = null;
+      if (showTimeSelection) {
+        startTimeDisplay = '12:00 AM';
+        endTimeDisplay = isSameDay(parsedDate, now) ? formatTimeDisplay(now) : '11:59 PM';
+      }
+    } else {
+      if (boundary === 'start') {
+        draftStart = parsedDate;
+      } else {
+        draftEnd = parsedDate;
+      }
+      clearDateEditBuffer(boundary);
     }
     // A typed date is a custom selection, same as a direct calendar click.
     selectedPresetLabel = null;
     navigateCalendarTo(parsedDate);
-    clearDateEditBuffer(boundary);
   }
 
   function handleDateInputKeyDown(event: KeyboardEvent, boundary: TimeDisplayBoundary): void {
@@ -1274,7 +1337,7 @@
                     {@render drpFieldError(
                       startDateField.errorId,
                       startDateField.showsError,
-                      DATE_HINT
+                      startDateError
                     )}
                   </div>
                   {@render drpFieldError(
@@ -1324,7 +1387,7 @@
                     {@render drpFieldError(
                       endDateField.errorId,
                       endDateField.showsError,
-                      DATE_HINT
+                      endDateError
                     )}
                   </div>
                   {@render drpFieldError(endTimeField.errorId, endTimeField.showsError, TIME_HINT)}
@@ -1348,7 +1411,7 @@
                     {@render drpFieldError(
                       startDateField.errorId,
                       startDateField.showsError,
-                      DATE_HINT
+                      startDateError
                     )}
                   </div>
                   <!-- eslint-disable-next-line svelte/no-at-html-tags -->
@@ -1372,7 +1435,7 @@
                     {@render drpFieldError(
                       endDateField.errorId,
                       endDateField.showsError,
-                      DATE_HINT
+                      endDateError
                     )}
                   </div>
                   {#if showTimeSelection}

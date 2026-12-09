@@ -206,7 +206,9 @@ test.describe('DateRangePicker — typeable date inputs (showDateInputs)', () =>
   // maxRangeDays is enforced by the calendar grid only while a range is mid-selection
   // (start set, end still null). Once both boundaries exist that guard goes quiet, so
   // the typed path has to check the span itself or it can commit a range the grid would
-  // never have allowed.
+  // never have allowed. A typed start that only the cap blocks restarts the range from
+  // that date instead of being refused; a typed end that would stretch the range past the
+  // cap is refused, and the range that finally applies never exceeds maxRangeDays.
   test('retyping a boundary cannot stretch a completed range past maxRangeDays', async ({
     page
   }) => {
@@ -217,33 +219,52 @@ test.describe('DateRangePicker — typeable date inputs (showDateInputs)', () =>
     await expect(page.getByTestId('drp-typeable-maxrange-demo-panel')).toBeVisible();
 
     const startDateInput = page.getByTestId('drp-typeable-maxrange-demo-start-date');
+    const endDateInput = page.getByTestId('drp-typeable-maxrange-demo-end-date');
+    const applyButton = picker.getByRole('button', { name: 'Apply date selection' });
+    const typedDate = (date: Date): string =>
+      `${date.getMonth() + 1}/${date.getDate()}/${date.getFullYear()}`;
+    const errorText = async (input: typeof startDateInput): Promise<string> => {
+      const describedBy = (await input.getAttribute('aria-describedby')) ?? '';
+      const ids = describedBy.split(/\s+/).filter(Boolean);
+      const texts = await Promise.all(
+        ids.map(async (id) => (await page.locator(`[id="${id}"]`).textContent()) ?? '')
+      );
+      return texts.join(' ').trim();
+    };
 
     // Seeded from "Today", so both boundaries are already set — the range is complete
     // and the grid's own span guard is therefore inactive.
 
     // 20 days back against a today-ish end is a ~21-day span, well past the demo's
-    // maxRangeDays of 7, while still inside the demo's 30-day minDate.
+    // maxRangeDays of 7, while still inside the demo's 30-day minDate. Only the cap
+    // blocks it, so it is not flagged: committing it restarts the range from that date.
     const tooFarBack = new Date();
     tooFarBack.setDate(tooFarBack.getDate() - 20);
-    await startDateInput.fill(
-      `${tooFarBack.getMonth() + 1}/${tooFarBack.getDate()}/${tooFarBack.getFullYear()}`
-    );
+    await startDateInput.fill(typedDate(tooFarBack));
+    await expect(startDateInput).toHaveAttribute('aria-invalid', 'false');
 
-    // Flagged live...
-    await expect(startDateInput).toHaveAttribute('aria-invalid', 'true');
-
-    // The rejected text stays invalid after Enter.
     await startDateInput.press('Enter');
-    await expect(startDateInput).toHaveAttribute('aria-invalid', 'true');
+    await expect(startDateInput).toHaveAttribute('aria-invalid', 'false');
+    // Start and end now both hold the typed date: a one-day range, well inside the cap.
+    await expect(startDateInput).toHaveValue(new RegExp(String(tooFarBack.getDate()) + '\\b'));
+    await expect(endDateInput).toHaveValue(new RegExp(String(tooFarBack.getDate()) + '\\b'));
+    await expect(applyButton).toBeEnabled();
+
+    // An end that would stretch that range past the cap is still refused, and says why.
+    await endDateInput.fill(typedDate(new Date()));
+    await expect(endDateInput).toHaveAttribute('aria-invalid', 'true');
+    await endDateInput.press('Enter');
+    await expect(endDateInput).toHaveAttribute('aria-invalid', 'true');
+    expect(await errorText(endDateInput)).toBe('Range can be at most 7 days.');
+    await expect(applyButton).toBeDisabled();
 
     // A span inside the limit still commits, so the guard is not simply rejecting everything.
-    const withinLimit = new Date();
-    withinLimit.setDate(withinLimit.getDate() - 3);
-    await startDateInput.fill(
-      `${withinLimit.getMonth() + 1}/${withinLimit.getDate()}/${withinLimit.getFullYear()}`
-    );
-    await expect(startDateInput).toHaveAttribute('aria-invalid', 'false');
-    await startDateInput.press('Enter');
-    await expect(startDateInput).toHaveValue(new RegExp(String(withinLimit.getDate()) + '\\b'));
+    const withinLimit = new Date(tooFarBack);
+    withinLimit.setDate(withinLimit.getDate() + 3);
+    await endDateInput.fill(typedDate(withinLimit));
+    await expect(endDateInput).toHaveAttribute('aria-invalid', 'false');
+    await endDateInput.press('Enter');
+    await expect(endDateInput).toHaveValue(new RegExp(String(withinLimit.getDate()) + '\\b'));
+    await expect(applyButton).toBeEnabled();
   });
 });

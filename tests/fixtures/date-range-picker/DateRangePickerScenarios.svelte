@@ -111,6 +111,35 @@
     placeholder="Seeded responsive range"
     testId="drp-seeded-responsive-demo"
   />
+
+  <!-- Inline time in a narrow panel, where the date/time groups stack and fill the row. -->
+  <DateRangePicker
+    mode="range"
+    responsiveLayout
+    locale="en-US"
+    showDateInputs
+    showTimeSelection
+    timeSelectionLayout="inline"
+    rangeStart={seededStart}
+    rangeEnd={seededEnd}
+    placeholder="Responsive inline time"
+    testId="drp-responsive-inline-demo"
+  />
+</div>
+
+<!-- Inline time stacked by the app's own CSS, without responsiveLayout. -->
+<div class="app-stacked-inline">
+  <DateRangePicker
+    mode="range"
+    locale="en-US"
+    showDateInputs
+    showTimeSelection
+    timeSelectionLayout="inline"
+    rangeStart={seededStart}
+    rangeEnd={seededEnd}
+    placeholder="App-stacked inline time"
+    testId="drp-app-stacked-inline-demo"
+  />
 </div>
 
 <!-- Pinned to the bottom of the viewport, so a dropdown has no room below it. -->
@@ -153,6 +182,15 @@
     display: flex;
     gap: 12px;
     pointer-events: none;
+  }
+
+  .app-stacked-inline {
+    --drp-date-input-row-error-align: stretch;
+  }
+
+  .app-stacked-inline :global(.drp-date-input-row) {
+    flex-direction: column;
+    align-items: stretch;
   }
 
   .low-trigger {

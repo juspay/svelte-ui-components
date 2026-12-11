@@ -96,7 +96,7 @@ The date boxes are directly editable, matching the time inputs: each seeds from 
 />
 ```
 
-By default the time inputs sit in a collapsible row revealed by a clock toggle. Set `timeSelectionLayout="inline"` to render each time input **beside** its date input on the same row instead — always visible, with no toggle. Validation and the Apply-time fold are identical to the toggle layout. The inline time-input width and the date↔time gap are themeable via `--drp-time-inline-width` and `--drp-datetime-inline-gap`.
+By default the time inputs sit in a collapsible row revealed by a clock toggle. Set `timeSelectionLayout="inline"` to render each time input **beside** its date input on the same row instead — always visible, with no toggle. Validation and the Apply-time fold are identical to the toggle layout. The inline time-input width and the date↔time gap are themeable via `--drp-time-inline-width` and `--drp-datetime-inline-gap`. In this layout the start/end arrow sits at the end of the start group (`.drp-date-time-group-start`); an app that stacks the groups in a column should hide `.drp-datetime-arrow`, as the narrow layout does.
 
 ```svelte
 <DateRangePicker

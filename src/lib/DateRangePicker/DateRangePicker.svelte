@@ -1297,7 +1297,7 @@
             <div class="drp-datetime-header" class:drp-datetime-header-inline={isInlineTime}>
               <div class="drp-date-input-row">
                 {#if isInlineTime}
-                  <div class="drp-date-time-group">
+                  <div class="drp-date-time-group drp-date-time-group-start">
                     <div class="drp-date-input" class:drp-date-input-invalid={!isStartDateValid}>
                       <input
                         type="text"
@@ -1334,19 +1334,27 @@
                         testID={testId ? `${testId}-start-time` : null}
                       />
                     </div>
+                    <!-- In the start group, so the group centres it on the boxes' line even while an
+                         error adds a line beneath them. -->
+                    <!-- eslint-disable-next-line svelte/no-at-html-tags -->
+                    <span
+                      class="drp-datetime-arrow"
+                      aria-hidden="true"
+                      data-pw={testId ? `${testId}-datetime-arrow` : null}
+                      testID={testId ? `${testId}-datetime-arrow` : null}
+                      >{@html chevronRightSvg}</span
+                    >
                     {@render drpFieldError(
                       startDateField.errorId,
                       startDateField.showsError,
                       startDateError
                     )}
+                    {@render drpFieldError(
+                      startTimeField.errorId,
+                      startTimeField.showsError,
+                      TIME_HINT
+                    )}
                   </div>
-                  {@render drpFieldError(
-                    startTimeField.errorId,
-                    startTimeField.showsError,
-                    TIME_HINT
-                  )}
-                  <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-                  <span class="drp-datetime-arrow" aria-hidden="true">{@html chevronRightSvg}</span>
                   <div class="drp-date-time-group">
                     <div class="drp-date-input" class:drp-date-input-invalid={!isEndDateValid}>
                       <input
@@ -1389,8 +1397,12 @@
                       endDateField.showsError,
                       endDateError
                     )}
+                    {@render drpFieldError(
+                      endTimeField.errorId,
+                      endTimeField.showsError,
+                      TIME_HINT
+                    )}
                   </div>
-                  {@render drpFieldError(endTimeField.errorId, endTimeField.showsError, TIME_HINT)}
                 {:else}
                   <div class="drp-date-input" class:drp-date-input-invalid={!isStartDateValid}>
                     <input
@@ -2124,12 +2136,49 @@
   /* ── Inline time layout (timeSelectionLayout="inline") ── */
   /* Each date input is paired with its time input on the same row: the date box
      flexes to fill, the time input takes a fixed compact width beside it. */
+  /* The date and time boxes share the first line; an error wraps onto a full-width line of its
+     own beneath them. Left on the same line, the message took the width that the shrinkable
+     date box gave up, and the date box collapsed to nothing while its text was invalid. */
   .drp-date-time-group {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     flex: 1;
     min-width: 0;
-    gap: var(--drp-datetime-inline-gap, 8px);
+    column-gap: var(--drp-datetime-inline-gap, 8px);
+  }
+
+  .drp-date-time-group > .drp-field-error {
+    flex: 0 0 100%;
+  }
+
+  /* An error makes its group taller than the other one, and centring the groups then dropped the
+     boxes of the group without an error. While an error shows, the row stretches the groups to
+     the same height and each group packs its lines at the top, so the start and end boxes stay
+     level. Stretch also keeps groups that are stacked in a column (the narrow layout, or an app
+     that stacks them itself) at full width. */
+  .drp-datetime-header-inline .drp-date-input-row:has(.drp-field-error) {
+    align-items: stretch;
+  }
+
+  .drp-datetime-header-inline .drp-date-input-row:has(.drp-field-error) .drp-date-time-group {
+    align-content: flex-start;
+  }
+
+  /* The arrow sits at the end of the start group's first line, where the group centres it on the
+     boxes whatever their padding or the arrow's size, with or without an error beneath them. The
+     extra margin keeps the row gap on both sides of it, and the start group's flex-basis covers
+     the arrow and that gap, so the start and end date boxes stay the same width. */
+  .drp-date-time-group-start {
+    flex-basis: calc(var(--drp-datetime-arrow-size, 16px) + var(--drp-datetime-row-gap, 12px));
+  }
+
+  .drp-date-time-group-start > .drp-datetime-arrow {
+    /* Negative when the inline gap is the larger one, so the arrow still has the row gap on both
+       sides. */
+    margin-inline-start: calc(
+      var(--drp-datetime-row-gap, 12px) - var(--drp-datetime-inline-gap, 8px)
+    );
   }
 
   .drp-date-time-group .drp-date-input {

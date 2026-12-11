@@ -1339,14 +1339,20 @@
                       startDateField.showsError,
                       startDateError
                     )}
+                    {@render drpFieldError(
+                      startTimeField.errorId,
+                      startTimeField.showsError,
+                      TIME_HINT
+                    )}
                   </div>
-                  {@render drpFieldError(
-                    startTimeField.errorId,
-                    startTimeField.showsError,
-                    TIME_HINT
-                  )}
                   <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-                  <span class="drp-datetime-arrow" aria-hidden="true">{@html chevronRightSvg}</span>
+                  <span
+                    class="drp-datetime-arrow"
+                    aria-hidden="true"
+                    data-pw={testId ? `${testId}-datetime-arrow` : null}
+                    testID={testId ? `${testId}-datetime-arrow` : null}
+                    >{@html chevronRightSvg}</span
+                  >
                   <div class="drp-date-time-group">
                     <div class="drp-date-input" class:drp-date-input-invalid={!isEndDateValid}>
                       <input
@@ -1389,8 +1395,12 @@
                       endDateField.showsError,
                       endDateError
                     )}
+                    {@render drpFieldError(
+                      endTimeField.errorId,
+                      endTimeField.showsError,
+                      TIME_HINT
+                    )}
                   </div>
-                  {@render drpFieldError(endTimeField.errorId, endTimeField.showsError, TIME_HINT)}
                 {:else}
                   <div class="drp-date-input" class:drp-date-input-invalid={!isStartDateValid}>
                     <input
@@ -2124,12 +2134,49 @@
   /* ── Inline time layout (timeSelectionLayout="inline") ── */
   /* Each date input is paired with its time input on the same row: the date box
      flexes to fill, the time input takes a fixed compact width beside it. */
+  /* The date and time boxes share the first line; an error wraps onto a full-width line of its
+     own beneath them. Left on the same line, the message took the width that the shrinkable
+     date box gave up, and the date box collapsed to nothing while its text was invalid. */
   .drp-date-time-group {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     flex: 1;
     min-width: 0;
-    gap: var(--drp-datetime-inline-gap, 8px);
+    column-gap: var(--drp-datetime-inline-gap, 8px);
+  }
+
+  .drp-date-time-group > .drp-field-error {
+    flex: 0 0 100%;
+  }
+
+  /* An error makes its group taller than the other one, and centring the groups then dropped the
+     boxes of the group without an error. While an error shows, the groups align on the baseline
+     of their first line, which keeps the start and end boxes level. Without one the row stays
+     centred as before. An app that stacks the groups itself sets
+     --drp-date-input-row-error-align to stretch, so its stacked groups keep their full width. */
+  .drp-datetime-header-inline .drp-date-input-row:has(.drp-field-error) {
+    align-items: var(--drp-date-input-row-error-align, baseline);
+  }
+
+  /* The arrow is only an icon, so its baseline would be its bottom edge and the baseline above
+     would lift it. An empty line of text in the date input's font gives it the same baseline
+     as the date text, which keeps it centred on the boxes. */
+  .drp-datetime-header-inline .drp-date-input-row:has(.drp-field-error) .drp-datetime-arrow {
+    align-items: center;
+  }
+
+  .drp-datetime-header-inline
+    .drp-date-input-row:has(.drp-field-error)
+    .drp-datetime-arrow::before {
+    content: '\200b';
+    font-size: var(--drp-date-input-font-size, 13px);
+  }
+
+  /* The narrow layout stacks the groups in a column that they fill, and nothing there needs
+     levelling, so its stretch outranks the baseline above. */
+  .drp-panel-narrow .drp-datetime-header-inline .drp-date-input-row:has(.drp-field-error) {
+    align-items: stretch;
   }
 
   .drp-date-time-group .drp-date-input {

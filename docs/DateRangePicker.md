@@ -506,6 +506,7 @@ Override these custom properties to theme the component.
 | `--drp-time-field-placeholder-color`    | `#aaaaaa`                     | Placeholder text color of the time inputs.                                                     |
 | `--drp-time-inline-width`               | `116px`                       | Width of each inline time input (`timeSelectionLayout="inline"`).                              |
 | `--drp-datetime-inline-gap`             | `8px`                         | Gap between a date input and its time input in the inline layout.                              |
+| `--drp-date-input-row-error-align`      | `baseline`                    | Inline start/end group alignment while an error shows. Use `stretch` if your app stacks them.  |
 | `--drp-preset-item-transition-duration` | `0.12s`                       | Duration of a preset button's background transition. Falls back through `--motion-duration`.   |
 | `--drp-preset-item-transition-easing`   | `ease`                        | Easing curve of a preset button's background transition. Falls back through `--motion-easing`. |
 | `--drp-nav-btn-transition-duration`     | `0.12s`                       | Duration of a nav button's background transition. Falls back through `--motion-duration`.      |

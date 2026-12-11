@@ -99,4 +99,74 @@ test.describe('DateRangePicker — built-in date inputs + time selection', () =>
     await startTime.fill('09:30 AM');
     await expect(applyButton).toBeEnabled();
   });
+
+  // A field's error in the inline row used to share the line with the boxes, where it took the
+  // width the shrinkable date box gave up, so the date box collapsed to 0px while its text was
+  // invalid. The error now wraps beneath the boxes, and both boxes keep their width.
+  for (const scenario of [
+    { name: 'an unreadable date', field: 'start-date', typed: 'abc', keyByKey: false },
+    { name: 'a date typed key by key', field: 'start-date', typed: '5 Dec', keyByKey: true },
+    { name: 'an invalid time', field: 'start-time', typed: '99:99 ZZ', keyByKey: false },
+    { name: 'an invalid end time', field: 'end-time', typed: '99:99 ZZ', keyByKey: false }
+  ]) {
+    test(`inline layout: ${scenario.name} keeps both boxes wide with its error beneath them`, async ({
+      page
+    }) => {
+      await gotoHydrated(page, '/components/date-range-picker');
+
+      const picker = page.getByTestId('drp-datetime-inline-demo');
+      await picker.getByRole('button', { name: 'Open date picker' }).click();
+      const panel = page.getByTestId('drp-datetime-inline-demo-panel');
+      await expect(panel).toBeVisible();
+
+      // The boxes on the side being typed into, and the date box on the other side.
+      const [side, otherSide] = scenario.field.startsWith('start')
+        ? ['start', 'end']
+        : ['end', 'start'];
+      const sideDate = page.getByTestId(`drp-datetime-inline-demo-${side}-date`);
+      const sideTime = page.getByTestId(`drp-datetime-inline-demo-${side}-time`);
+      const dateBefore = await sideDate.boundingBox();
+      const timeBefore = await sideTime.boundingBox();
+
+      const field = page.getByTestId(`drp-datetime-inline-demo-${scenario.field}`);
+      if (scenario.keyByKey) {
+        await field.fill('');
+        await field.pressSequentially(scenario.typed);
+      } else {
+        await field.fill(scenario.typed);
+      }
+      await expect(field).toHaveValue(scenario.typed);
+      // The field's own error, found through the id its aria-describedby names.
+      await expect(field).toHaveAttribute('aria-describedby', /\S/);
+      const errorId = (await field.getAttribute('aria-describedby')) ?? '';
+      const error = page.locator(`[id="${errorId}"]`);
+      await expect(error).toBeVisible();
+
+      const dateAfter = await sideDate.boundingBox();
+      const timeAfter = await sideTime.boundingBox();
+      const errorBox = await error.boundingBox();
+      const otherDateBox = await page
+        .getByTestId(`drp-datetime-inline-demo-${otherSide}-date`)
+        .boundingBox();
+      if (!dateBefore || !dateAfter || !timeBefore || !timeAfter || !errorBox || !otherDateBox) {
+        throw new Error('expected the boxes and the error to have bounding boxes');
+      }
+      expect(dateBefore.width).toBeGreaterThan(60);
+      expect(Math.abs(dateAfter.width - dateBefore.width)).toBeLessThan(1);
+      expect(Math.abs(timeAfter.width - timeBefore.width)).toBeLessThan(1);
+      expect(errorBox.y).toBeGreaterThanOrEqual(dateAfter.y + dateAfter.height);
+      // The other side's boxes, whose group has no error, stay level with this side's boxes.
+      expect(Math.abs(otherDateBox.y - dateAfter.y)).toBeLessThan(1);
+      // The arrow between the groups stays centred on the boxes.
+      const arrowBox = await page
+        .getByTestId('drp-datetime-inline-demo-datetime-arrow')
+        .boundingBox();
+      if (!arrowBox) {
+        throw new Error('expected the arrow to have a bounding box');
+      }
+      const arrowCentre = arrowBox.y + arrowBox.height / 2;
+      const dateCentre = dateAfter.y + dateAfter.height / 2;
+      expect(Math.abs(arrowCentre - dateCentre)).toBeLessThan(1);
+    });
+  }
 });

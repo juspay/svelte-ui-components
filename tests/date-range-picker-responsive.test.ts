@@ -428,6 +428,46 @@ test.describe('DateRangePicker responsiveLayout — one month at phone width', (
     await endDateInput.press('Enter');
     await expect(monthLabel).toHaveText('April 2019');
   });
+
+  // The stacked date/time groups fill the narrow row. An error in the start group must not
+  // shrink the groups to their content, which would leave the start and end boxes unequal.
+  test('an invalid typed date keeps the stacked inline date boxes full width', async ({ page }) => {
+    await openFixturePicker(page, 'drp-responsive-inline-demo');
+    const startDate = page.getByTestId('drp-responsive-inline-demo-start-date');
+    const endDate = page.getByTestId('drp-responsive-inline-demo-end-date');
+    const startBefore = await boxOf(startDate);
+
+    await startDate.fill('abc');
+    await expect(startDate).toHaveAttribute('aria-describedby', /\S/);
+    const errorId = (await startDate.getAttribute('aria-describedby')) ?? '';
+    await expect(page.locator(`[id="${errorId}"]`)).toBeVisible();
+
+    const startAfter = await boxOf(startDate);
+    const endAfter = await boxOf(endDate);
+    expect(Math.abs(startAfter.width - startBefore.width)).toBeLessThan(1);
+    expect(Math.abs(endAfter.width - startAfter.width)).toBeLessThan(1);
+  });
+});
+
+test.describe('DateRangePicker inline time stacked by the app', () => {
+  test.use({ viewport: { width: 1280, height: 900 } });
+
+  test('an invalid typed date keeps the app-stacked date boxes full width', async ({ page }) => {
+    await openFixturePicker(page, 'drp-app-stacked-inline-demo');
+    const startDate = page.getByTestId('drp-app-stacked-inline-demo-start-date');
+    const endDate = page.getByTestId('drp-app-stacked-inline-demo-end-date');
+    const startBefore = await boxOf(startDate);
+
+    await startDate.fill('abc');
+    await expect(startDate).toHaveAttribute('aria-describedby', /\S/);
+    const errorId = (await startDate.getAttribute('aria-describedby')) ?? '';
+    await expect(page.locator(`[id="${errorId}"]`)).toBeVisible();
+
+    const startAfter = await boxOf(startDate);
+    const endAfter = await boxOf(endDate);
+    expect(Math.abs(startAfter.width - startBefore.width)).toBeLessThan(1);
+    expect(Math.abs(endAfter.width - startAfter.width)).toBeLessThan(1);
+  });
 });
 
 test.describe('DateRangePicker responsiveLayout — focus when the layout flips', () => {

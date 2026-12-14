@@ -37,7 +37,7 @@ test('selective and aggregate package entries share registrations and the snippe
   const packageEntries = readdirSync(output).filter(
     (file) => file.endsWith('.js') && file !== 'index.js'
   );
-  expect(packageEntries).toHaveLength(104);
+  expect(packageEntries).toHaveLength(105);
   for (const entry of packageEntries) {
     expect(existsSync(join(output, entry.replace(/\.js$/, '.d.ts')))).toBe(true);
   }

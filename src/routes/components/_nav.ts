@@ -124,6 +124,7 @@ export const componentNav: NavGroup[] = [
       { name: 'BrandLoader', slug: 'brand-loader' },
       { name: 'LoadingDots', slug: 'loading-dots' },
       { name: 'Shimmer', slug: 'shimmer' },
+      { name: 'Skeleton', slug: 'skeleton' },
       { name: 'SoundKit', slug: 'sound-kit' }
     ]
   },

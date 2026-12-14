@@ -538,9 +538,9 @@ describe('analyzeSvelte / analyzeStylesheet — chat-composer recording reflect'
 describe('readWcComponents', () => {
   const components = readWcComponents(process.cwd());
 
-  it('finds all 104 wc wrappers, split 91 block / 13 inline-block', () => {
-    expect(components).toHaveLength(104);
-    expect(components.filter((c) => c.display === 'block')).toHaveLength(91);
+  it('finds all 105 wc wrappers, split 92 block / 13 inline-block', () => {
+    expect(components).toHaveLength(105);
+    expect(components.filter((c) => c.display === 'block')).toHaveLength(92);
     expect(components.filter((c) => c.display === 'inline-block')).toHaveLength(13);
   });
 

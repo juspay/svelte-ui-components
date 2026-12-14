@@ -340,6 +340,10 @@
     "description": "A loading placeholder with an animated shimmer/shine effect. Renders a rectangle with a sweeping highlight gradient. All visuals (size, shape, colors, speed) controlled entirely via CSS variables. Combine multiple instances to build skeleton layouts."
   },
   {
+    "name": "Skeleton",
+    "description": "Measures rendered children and overlays matching shimmer blocks while loading. Keeps containers and optional table headers visible, disables placeholder fields and announces loading once."
+  },
+  {
     "name": "Slider",
     "description": "A range slider with configurable min, max, and step values. Supports an optional value display and tick marks. The value is bindable for two-way binding."
   },

@@ -186,6 +186,7 @@ Pure-SVG charts with no charting-library dependency; each takes plain data array
 | **Loader**      | Circular spinner with gradient foreground.                                                      | [docs](docs/Loader.md)      |
 | **LoadingDots** | Animated inline dot sequence with bounce/pulse animations.                                      | [docs](docs/LoadingDots.md) |
 | **Shimmer**     | Loading placeholder with animated shimmer effect. All visuals via CSS variables.                | [docs](docs/Shimmer.md)     |
+| **Skeleton**    | Measures real markup and covers placeholder content with matching shimmer blocks.                | [docs](docs/Skeleton.md)    |
 | **Toast**       | Animated slide-in notification with type variants and auto-dismiss.                             | [docs](docs/Toast.md)       |
 | **Progress**    | Horizontal progress bar with animated fill.                                                     | [docs](docs/Progress.md)    |
 | **Gauge**       | Semicircular gauge/meter with configurable segments and animated value.                         | [docs](docs/Gauge.md)       |

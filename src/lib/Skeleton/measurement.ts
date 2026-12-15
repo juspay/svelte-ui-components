@@ -178,19 +178,22 @@ const drawSkeleton = (content: HTMLElement, overlay: HTMLElement, prefix: string
     if (style.visibility !== 'visible') {
       return;
     }
+    // A marked cell or wrapper sends each text run straight to the overlay.
+    const lines = node.hasAttribute('data-shimmer-lines');
     if (node.matches('td,th')) {
       let value: SkeletonBlockBox | null = null;
       const collect = (rect: SkeletonBlockBox) => {
         value = value !== null ? union(value, rect) : rect;
       };
       const area = intersect(clip, node.getBoundingClientRect());
-      node.childNodes.forEach((child) => walk(child, area, collect));
+      node.childNodes.forEach((child) => walk(child, area, lines ? append : collect));
       if (value !== null) {
         append(value);
       }
       return;
     }
     if (
+      !lines &&
       typeof cell !== 'function' &&
       isTextLeaf(
         style.display,
@@ -203,7 +206,8 @@ const drawSkeleton = (content: HTMLElement, overlay: HTMLElement, prefix: string
       return;
     }
     const inner = childClip(node, clip, style);
-    node.childNodes.forEach((child) => walk(child, inner, cell));
+    const collect = lines ? append : cell;
+    node.childNodes.forEach((child) => walk(child, inner, collect));
   };
 
   const local = getComputedStyle(overlay);

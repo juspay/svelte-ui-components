@@ -73,9 +73,12 @@ The root has `data-skeleton` and `aria-busy`. An active outer Skeleton covers ne
 | `data-shimmer-ignore`                       | Preserve a static heading or other real subtree. Keep interactive controls outside the loading region.  |
 | `data-shimmer-ignore-header`                | Preserve descendant table heads, including sticky headers inside a scrollport.                          |
 | `data-shimmer-no-children`                  | Measure a compound element as a single block.                                                           |
+| `data-shimmer-lines`                        | Give each text run its own block. Put it on a cell or a wrapper inside the cell.                        |
 | `data-shimmer-width`, `data-shimmer-height` | Override a measured leaf dimension with a positive number of CSS pixels, clipped to the available area. |
 
-Resize, scroll, DOM mutations, media loads and font completion schedule a new measurement. Text inside a table cell shares a block. The last of at most 600 blocks expands to include excess rectangles. Split very long lists into sections for finer detail.
+Text inside a table cell shares one block by default. For two stacked placeholders, use `<td data-shimmer-lines><div>Campaign</div><div>15 Dec</div></td>`.
+
+Resize, scroll, DOM mutations, media loads and font completion schedule a new measurement. The last of at most 600 blocks expands to include excess rectangles. Split very long lists into sections for finer detail.
 
 ## CSS Variables
 

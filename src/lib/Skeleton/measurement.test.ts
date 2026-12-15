@@ -87,9 +87,56 @@ describe('Skeleton loading masks', () => {
     }
     return {
       content: projected ? element : fieldset,
+      overlay,
       start: () => observeSkeleton(fieldset, overlay, 'test')
     };
   }
+
+  it.each([
+    { marked: 'cell', heights: ['12px', '10px'] },
+    { marked: 'wrapper', heights: ['12px', '10px'] },
+    { marked: 'neither', heights: ['26px'] }
+  ])('measures stacked cell text with data-shimmer-lines on $marked', ({ marked, heights }) => {
+    const { content, overlay, start } = fixture(false);
+    const cell = document.createElement('td');
+    const wrapper = document.createElement('div');
+    wrapper.style.display = 'contents';
+    const date = document.createElement('span');
+    date.style.display = 'inline';
+    date.textContent = '15 Dec';
+    const lines = marked === 'wrapper' ? wrapper : cell;
+    lines.append('Campaign', date);
+    if (lines === wrapper) {
+      cell.append(wrapper);
+    }
+    content.append(cell);
+    cell.toggleAttribute('data-shimmer-lines', marked === 'cell');
+    wrapper.toggleAttribute('data-shimmer-lines', marked === 'wrapper');
+
+    // jsdom has no layout. Supply the cell bounds and two stacked text ranges.
+    overlay.style.width = '100px';
+    overlay.style.height = '40px';
+    cell.getBoundingClientRect = () => new DOMRect(0, 0, 100, 40);
+    overlay.getBoundingClientRect = cell.getBoundingClientRect;
+    const range = document.createRange();
+    range.getBoundingClientRect = () =>
+      range.startContainer === date.firstChild
+        ? new DOMRect(0, 16, 40, 10)
+        : new DOMRect(0, 0, 80, 12);
+    const createRange = vi.spyOn(document, 'createRange').mockReturnValue(range);
+    vi.stubGlobal('requestAnimationFrame', (draw: FrameRequestCallback) => {
+      draw(0);
+      return 1;
+    });
+    try {
+      const stop = start();
+      stop?.();
+      const blocks = overlay.querySelectorAll('div');
+      expect(Array.from(blocks, (block) => block.style.height)).toEqual(heights);
+    } finally {
+      createRange.mockRestore();
+    }
+  });
 
   it('reconciles projected atomic styles on both opt-out transitions', async () => {
     const { content, start } = fixture();

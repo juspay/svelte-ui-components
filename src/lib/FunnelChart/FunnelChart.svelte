@@ -10,6 +10,7 @@
   import { truncateToWidth } from '#lib/_chart/labels.js';
   import { pointerPositionIn, dismissOnOutsidePointerDown } from '#lib/_chart/interactions.js';
   import { DEFAULT_CHART_CORNER_RADIUS, DEFAULT_CHART_MAX_HEIGHT } from '#lib/_chart/types.js';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   // ── Props ──────────────────────────────────────────────────────
 
@@ -31,9 +32,36 @@
     testId,
     classes,
     empty,
-    onstageclick,
-    onstagehover
+    onstageclick: onstageclickProp,
+    onStageClick: onStageClickLegacy,
+    onstagehover: onstagehoverProp,
+    onStageHover: onStageHoverLegacy
   }: FunnelChartProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onstageclick = $derived(
+    resolveDeprecatedProp(
+      'FunnelChart',
+      'onStageClick',
+      'onstageclick',
+      onStageClickLegacy,
+      onstageclickProp
+    )
+  );
+  const onstagehover = $derived(
+    resolveDeprecatedProp(
+      'FunnelChart',
+      'onStageHover',
+      'onstagehover',
+      onStageHoverLegacy,
+      onstagehoverProp
+    )
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onstageclick, onstagehover);
+  });
 
   // ── State ──────────────────────────────────────────────────────
 

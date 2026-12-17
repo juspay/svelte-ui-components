@@ -51,6 +51,8 @@ export type OptionalThinkingIndicatorProperties = {
    */
   showElapsed?: boolean;
   ontoggle?: () => void;
+  /** @deprecated Use `ontoggle` instead. */
+  onToggle?: () => void;
   /** Leading indicator. Falls back to the built-in `Loader` spinner. */
   avatar?: Snippet;
   /** Disclosure chevron. Falls back to a built-in chevron that rotates on expand. */
@@ -91,8 +93,12 @@ export type OptionalThinkingIndicatorProperties = {
   /** Bindable index of the selected coding row (`null` = none). */
   selected?: number | null;
   onrowselect?: (index: number | null) => void;
+  /** @deprecated Use `onrowselect` instead. */
+  onRowSelect?: (index: number | null) => void;
   /** Fires exactly once, the moment `busy` flips false. No effect while `busy` is never set. */
   onsettled?: () => void;
+  /** @deprecated Use `onsettled` instead. */
+  onSettled?: () => void;
   /**
    * Delay (ms) before the automatic post-settle collapse fires once `busy` flips
    * false. `null` disables the automatic collapse. Has no effect while `busy` is

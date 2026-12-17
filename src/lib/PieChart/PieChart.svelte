@@ -19,6 +19,7 @@
   import type { LabelRect } from '#lib/_chart/labels.js';
   import type { LegendItem, TooltipAnchor } from '#lib/_chart/types.js';
   import { SvelteMap } from 'svelte/reactivity';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   // ── Props ──────────────────────────────────────────────────────
 
@@ -38,8 +39,10 @@
     tooltipSnippet,
     center,
     empty,
-    onsliceclick,
-    onslicehover,
+    onsliceclick: onsliceclickProp,
+    onSliceClick: onSliceClickLegacy,
+    onslicehover: onslicehoverProp,
+    onSliceHover: onSliceHoverLegacy,
     ariaLabel,
     ariaDescription,
     testId,
@@ -52,11 +55,46 @@
     onlegendmore,
     animateLegendValues = false,
     percentDecimals = 0,
-    onchartready,
+    onchartready: onchartreadyProp,
+    onChartReady: onChartReadyLegacy,
     highlightedIndex = null,
     changePercentage,
     changeInvertColors = false
   }: PieChartProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onchartready = $derived(
+    resolveDeprecatedProp(
+      'PieChart',
+      'onChartReady',
+      'onchartready',
+      onChartReadyLegacy,
+      onchartreadyProp
+    )
+  );
+  const onsliceclick = $derived(
+    resolveDeprecatedProp(
+      'PieChart',
+      'onSliceClick',
+      'onsliceclick',
+      onSliceClickLegacy,
+      onsliceclickProp
+    )
+  );
+  const onslicehover = $derived(
+    resolveDeprecatedProp(
+      'PieChart',
+      'onSliceHover',
+      'onslicehover',
+      onSliceHoverLegacy,
+      onslicehoverProp
+    )
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onchartready, onsliceclick, onslicehover);
+  });
 
   // ── State ──────────────────────────────────────────────────────
 

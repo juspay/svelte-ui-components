@@ -16,7 +16,8 @@
       trigger: { type: 'Object' },
       ontoggle: { type: 'Object' },
       disabled: { type: 'Boolean', reflect: true, attribute: 'disabled' },
-      lazy: { type: 'Boolean', attribute: 'lazy' }
+      lazy: { type: 'Boolean', attribute: 'lazy' },
+      onToggle: { type: 'Object' }
     }
   }}
 />

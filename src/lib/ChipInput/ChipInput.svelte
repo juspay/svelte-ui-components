@@ -4,6 +4,7 @@
   import Input from '#lib/Input/Input.svelte';
   import Pill from '#lib/Pill/Pill.svelte';
   import type { ChipInputProperties } from './properties';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     values = $bindable([]),
@@ -16,11 +17,34 @@
     errorMessage,
     infoMessage,
     invalid = false,
-    onadd,
-    ondismiss,
-    onedit,
-    onchange
+    onadd: onaddProp,
+    onAdd: onAddLegacy,
+    ondismiss: ondismissProp,
+    onDismiss: onDismissLegacy,
+    onedit: oneditProp,
+    onEdit: onEditLegacy,
+    onchange: onchangeProp,
+    onChange: onChangeLegacy
   }: ChipInputProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onadd = $derived(
+    resolveDeprecatedProp('ChipInput', 'onAdd', 'onadd', onAddLegacy, onaddProp)
+  );
+  const ondismiss = $derived(
+    resolveDeprecatedProp('ChipInput', 'onDismiss', 'ondismiss', onDismissLegacy, ondismissProp)
+  );
+  const onedit = $derived(
+    resolveDeprecatedProp('ChipInput', 'onEdit', 'onedit', onEditLegacy, oneditProp)
+  );
+  const onchange = $derived(
+    resolveDeprecatedProp('ChipInput', 'onChange', 'onchange', onChangeLegacy, onchangeProp)
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onadd, ondismiss, onedit, onchange);
+  });
 
   /* The widget and the text that explains it were never linked: a screen-reader
      user heard the draft field's name and nothing about why the last value was

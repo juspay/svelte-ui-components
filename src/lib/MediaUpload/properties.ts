@@ -57,6 +57,12 @@ export type OptionalMediaUploadProperties = {
 
 export type MediaUploadEventProperties = {
   onchange?: (files: File[]) => void;
+  /** @deprecated Use `onchange` instead. */
+  onFilesChange?: (files: File[]) => void;
   onremove?: (file: File) => void;
+  /** @deprecated Use `onremove` instead. */
+  onRemove?: (file: File) => void;
   onerror?: (rejections: MediaUploadRejection[]) => void;
+  /** @deprecated Use `onerror` instead. */
+  onRejected?: (rejections: MediaUploadRejection[]) => void;
 };

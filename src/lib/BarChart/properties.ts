@@ -213,6 +213,8 @@ export type OptionalBarChartProperties = {
    * The `type` field on the handle is always `'bar-chart'`.
    */
   onchartready?: (api: ChartHighlightAPI) => void;
+  /** @deprecated Use `onchartready` instead. */
+  onChartReady?: (api: ChartHighlightAPI) => void;
   /**
    * Declarative complement to `onChartReady`. When set to a non-null number the
    * bar at that zero-based category index is highlighted (full opacity) and the
@@ -270,5 +272,9 @@ export type OptionalBarChartProperties = {
 
 export type BarChartEventProperties = {
   onbarclick?: (event: { index: number; dataPoint: BarChartDataPoint }) => void;
+  /** @deprecated Use `onbarclick` instead. */
+  onBarClick?: (event: { index: number; dataPoint: BarChartDataPoint }) => void;
   onbarhover?: (event: { index: number; dataPoint: BarChartDataPoint } | null) => void;
+  /** @deprecated Use `onbarhover` instead. */
+  onBarHover?: (event: { index: number; dataPoint: BarChartDataPoint } | null) => void;
 };

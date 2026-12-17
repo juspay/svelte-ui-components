@@ -147,4 +147,6 @@ export type OptionalPillProperties = {
 export type PillEventProperties = {
   onclick?: (event: MouseEvent) => void;
   ondismiss?: () => void;
+  /** @deprecated Use `ondismiss` instead. */
+  onDismiss?: () => void;
 };

@@ -43,7 +43,9 @@
       questionsSettleAs: { type: 'String', attribute: 'questions-settle-as' },
       sendAnswersLabel: { type: 'String', attribute: 'send-answers-label' },
       optionClasses: { type: 'String', attribute: 'option-classes' },
-      selectedOptionClasses: { type: 'String', attribute: 'selected-option-classes' }
+      selectedOptionClasses: { type: 'String', attribute: 'selected-option-classes' },
+      onConfirm: { type: 'Object' },
+      onMicToggle: { type: 'Object' }
     }
   }}
 />

@@ -6,6 +6,7 @@
   import moonSvg from '#lib/assets/moon.svg?raw';
   import monitorSvg from '#lib/assets/monitor.svg?raw';
   import paletteSvg from '#lib/assets/palette.svg?raw';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   const DEFAULT_OPTIONS: ThemeSwitcherOption[] = [
     { value: 'light', label: 'Light theme' },
@@ -30,8 +31,19 @@
     storageKey = 'theme-preference',
     testId,
     classes,
-    onchange
+    onchange: onchangeProp,
+    onChange: onChangeLegacy
   }: ThemeSwitcherProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onchange = $derived(
+    resolveDeprecatedProp('ThemeSwitcher', 'onChange', 'onchange', onChangeLegacy, onchangeProp)
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onchange);
+  });
 
   // `value` is the INITIAL selection, not a controlled binding (docs/ThemeSwitcher.md): once
   // mounted the switcher owns the selection -- clicks, the stored preference and onMount below

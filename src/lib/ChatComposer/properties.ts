@@ -164,13 +164,19 @@ export type ChatComposerEventProperties = {
    * else, including today's `void` return, clears exactly as before.
    */
   onsubmit?: (value: string, attachments: File[]) => boolean | void | Promise<boolean | void>;
+  /** @deprecated Use `onsubmit` instead. */
+  onSubmit?: (value: string, attachments: File[]) => boolean | void | Promise<boolean | void>;
   oninput?: (value: string, event: Event) => void;
   /** Textarea focus, named separately from the native HTMLElement onfocus accessor. */
   oninputfocus?: (event: FocusEvent) => void;
   onkeydown?: (event: KeyboardEvent) => void;
   onpaste?: (event: ClipboardEvent) => void;
   onstop?: () => void;
+  /** @deprecated Use `onstop` instead. */
+  onStop?: () => void;
   onvoice?: () => void;
+  /** @deprecated Use `onvoice` instead. */
+  onVoice?: () => void;
   /**
    * Fires when Escape is pressed while `recording` is 'recording' (or the
    * legacy `true`), and only then -- Escape has no effect at any other
@@ -179,33 +185,51 @@ export type ChatComposerEventProperties = {
    */
   oncanceldictation?: () => void;
   onattach?: (files: File[]) => void;
+  /** @deprecated Use `onattach` instead. */
+  onAttach?: (files: File[]) => void;
   /**
    * Intercepts the attach button: when provided, clicking it calls this instead of
    * opening the built-in file picker — for apps with their own chooser (camera /
    * gallery / files).
    */
   onattachclick?: () => void;
+  /** @deprecated Use `onattachclick` instead. */
+  onAttachClick?: () => void;
   /**
    * Removal callbacks for the rich strip's chips. Omit them to render the rich
    * chips read-only (no remove buttons), mirroring AttachmentChipRow.
    */
   onremoverichimage?: (id: string) => void;
+  /** @deprecated Use `onremoverichimage` instead. */
+  onRemoveRichImage?: (id: string) => void;
   onremoverichfile?: (id: string) => void;
+  /** @deprecated Use `onremoverichfile` instead. */
+  onRemoveRichFile?: (id: string) => void;
   onremoverichvideo?: (id: string) => void;
+  /** @deprecated Use `onremoverichvideo` instead. */
+  onRemoveRichVideo?: (id: string) => void;
   /**
    * Open/preview callbacks for the rich strip's chips — when provided, a chip's
    * tile becomes a real button and clicking it fires with the attachment (e.g.
    * open a lightbox, play the video).
    */
   onopenrichimage?: (image: AttachmentChipImage) => void;
+  /** @deprecated Use `onopenrichimage` instead. */
+  onOpenRichImage?: (image: AttachmentChipImage) => void;
   onopenrichvideo?: (video: AttachmentChipVideo) => void;
+  /** @deprecated Use `onopenrichvideo` instead. */
+  onOpenRichVideo?: (video: AttachmentChipVideo) => void;
   onopenrichfile?: (file: AttachmentChipFile) => void;
+  /** @deprecated Use `onopenrichfile` instead. */
+  onOpenRichFile?: (file: AttachmentChipFile) => void;
   /**
    * The composer's idle action (e.g. voice conversation mode). While the value is
    * empty, nothing is sendable and no reply is streaming, the send button gives way
    * to an action button that fires this.
    */
   onaction?: () => void;
+  /** @deprecated Use `onaction` instead. */
+  onAction?: () => void;
 };
 
 /** A value a slash command's argument can take (its second menu stage). */

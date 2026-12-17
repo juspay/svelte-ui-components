@@ -2,6 +2,7 @@
   import { capturePointer, releasePointer } from '../_interaction/pointerCapture';
   import { closestInEventPath } from '../_interaction/dismissal';
   import type { DraggableProperties, DragPosition } from './properties';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     x = $bindable(0),
@@ -13,12 +14,37 @@
     step = 16,
     dragLabel = 'Drag to move',
     children,
-    onmovestart,
-    onmove,
-    onmoveend,
+    onmovestart: onmovestartProp,
+    onMoveStart: onMoveStartLegacy,
+    onmove: onmoveProp,
+    onMove: onMoveLegacy,
+    onmoveend: onmoveendProp,
+    onMoveEnd: onMoveEndLegacy,
     testId,
     classes
   }: DraggableProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onmovestart = $derived(
+    resolveDeprecatedProp(
+      'Draggable',
+      'onMoveStart',
+      'onmovestart',
+      onMoveStartLegacy,
+      onmovestartProp
+    )
+  );
+  const onmove = $derived(
+    resolveDeprecatedProp('Draggable', 'onMove', 'onmove', onMoveLegacy, onmoveProp)
+  );
+  const onmoveend = $derived(
+    resolveDeprecatedProp('Draggable', 'onMoveEnd', 'onmoveend', onMoveEndLegacy, onmoveendProp)
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onmovestart, onmove, onmoveend);
+  });
 
   let active: {
     pointerId: number;

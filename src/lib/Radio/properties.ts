@@ -45,4 +45,6 @@ export type OptionalRadioProperties = {
 
 export type RadioEventProperties = {
   onchange?: (value: string) => void;
+  /** @deprecated Use `onchange` instead. */
+  onChange?: (value: string) => void;
 };

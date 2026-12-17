@@ -17,6 +17,7 @@
   import { resolveControlDisabled } from './controlDisabled';
   import { shouldApplyClear } from './submitResult';
   import { normalizeDictationState } from './dictationState';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     value = $bindable(''),
@@ -40,12 +41,18 @@
     richVideoTooltip,
     richRemoveIcon,
     richFileIcon,
-    onremoverichimage,
-    onremoverichfile,
-    onremoverichvideo,
-    onopenrichimage,
-    onopenrichvideo,
-    onopenrichfile,
+    onremoverichimage: onremoverichimageProp,
+    onRemoveRichImage: onRemoveRichImageLegacy,
+    onremoverichfile: onremoverichfileProp,
+    onRemoveRichFile: onRemoveRichFileLegacy,
+    onremoverichvideo: onremoverichvideoProp,
+    onRemoveRichVideo: onRemoveRichVideoLegacy,
+    onopenrichimage: onopenrichimageProp,
+    onOpenRichImage: onOpenRichImageLegacy,
+    onopenrichvideo: onopenrichvideoProp,
+    onOpenRichVideo: onOpenRichVideoLegacy,
+    onopenrichfile: onopenrichfileProp,
+    onOpenRichFile: onOpenRichFileLegacy,
     sendable = null,
     accept = '',
     multiple = false,
@@ -72,17 +79,23 @@
     slashItemClasses,
     slashSelectedItemClasses,
     slashItem,
-    onsubmit,
+    onsubmit: onsubmitProp,
+    onSubmit: onSubmitLegacy,
     oninput,
     oninputfocus,
     onkeydown,
     onpaste,
-    onstop,
-    onvoice,
+    onstop: onstopProp,
+    onStop: onStopLegacy,
+    onvoice: onvoiceProp,
+    onVoice: onVoiceLegacy,
     oncanceldictation,
-    onattach,
-    onattachclick,
-    onaction,
+    onattach: onattachProp,
+    onAttach: onAttachLegacy,
+    onattachclick: onattachclickProp,
+    onAttachClick: onAttachClickLegacy,
+    onaction: onactionProp,
+    onAction: onActionLegacy,
     testId,
     inputTestId,
     inputAriaLabel,
@@ -94,6 +107,104 @@
     actionTestId,
     classes
   }: ChatComposerProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onsubmit = $derived(
+    resolveDeprecatedProp('ChatComposer', 'onSubmit', 'onsubmit', onSubmitLegacy, onsubmitProp)
+  );
+  const onstop = $derived(
+    resolveDeprecatedProp('ChatComposer', 'onStop', 'onstop', onStopLegacy, onstopProp)
+  );
+  const onvoice = $derived(
+    resolveDeprecatedProp('ChatComposer', 'onVoice', 'onvoice', onVoiceLegacy, onvoiceProp)
+  );
+  const onattach = $derived(
+    resolveDeprecatedProp('ChatComposer', 'onAttach', 'onattach', onAttachLegacy, onattachProp)
+  );
+  const onattachclick = $derived(
+    resolveDeprecatedProp(
+      'ChatComposer',
+      'onAttachClick',
+      'onattachclick',
+      onAttachClickLegacy,
+      onattachclickProp
+    )
+  );
+  const onremoverichimage = $derived(
+    resolveDeprecatedProp(
+      'ChatComposer',
+      'onRemoveRichImage',
+      'onremoverichimage',
+      onRemoveRichImageLegacy,
+      onremoverichimageProp
+    )
+  );
+  const onremoverichfile = $derived(
+    resolveDeprecatedProp(
+      'ChatComposer',
+      'onRemoveRichFile',
+      'onremoverichfile',
+      onRemoveRichFileLegacy,
+      onremoverichfileProp
+    )
+  );
+  const onremoverichvideo = $derived(
+    resolveDeprecatedProp(
+      'ChatComposer',
+      'onRemoveRichVideo',
+      'onremoverichvideo',
+      onRemoveRichVideoLegacy,
+      onremoverichvideoProp
+    )
+  );
+  const onopenrichimage = $derived(
+    resolveDeprecatedProp(
+      'ChatComposer',
+      'onOpenRichImage',
+      'onopenrichimage',
+      onOpenRichImageLegacy,
+      onopenrichimageProp
+    )
+  );
+  const onopenrichvideo = $derived(
+    resolveDeprecatedProp(
+      'ChatComposer',
+      'onOpenRichVideo',
+      'onopenrichvideo',
+      onOpenRichVideoLegacy,
+      onopenrichvideoProp
+    )
+  );
+  const onopenrichfile = $derived(
+    resolveDeprecatedProp(
+      'ChatComposer',
+      'onOpenRichFile',
+      'onopenrichfile',
+      onOpenRichFileLegacy,
+      onopenrichfileProp
+    )
+  );
+  const onaction = $derived(
+    resolveDeprecatedProp('ChatComposer', 'onAction', 'onaction', onActionLegacy, onactionProp)
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(
+      onsubmit,
+      onstop,
+      onvoice,
+      onattach,
+      onattachclick,
+      onremoverichimage,
+      onremoverichfile,
+      onremoverichvideo,
+      onopenrichimage,
+      onopenrichvideo,
+      onopenrichfile,
+      onaction
+    );
+  });
 
   let fileInput: HTMLInputElement | null = $state(null);
   let inputElement: HTMLTextAreaElement | null = $state(null);

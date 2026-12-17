@@ -12,6 +12,7 @@
   import captionsOnSvg from '#lib/assets/captions-on.svg?raw';
   import Slider from '../Slider/Slider.svelte';
   import type { MediaPlayerProperties } from './properties';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     unstyled = false,
@@ -51,7 +52,8 @@
     onplay,
     onplayerror,
     onpause,
-    onvolumechange,
+    onvolumechange: onvolumechangeProp,
+    onVolumeChange: onVolumeChangeLegacy,
     oncaptionschange,
     onseek,
     ontimeupdate,
@@ -59,6 +61,22 @@
     testId,
     classes
   }: MediaPlayerProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onvolumechange = $derived(
+    resolveDeprecatedProp(
+      'MediaPlayer',
+      'onVolumeChange',
+      'onvolumechange',
+      onVolumeChangeLegacy,
+      onvolumechangeProp
+    )
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onvolumechange);
+  });
 
   const effectiveAriaLabel = $derived(ariaLabel ?? (audioOnly ? 'Audio player' : 'Video player'));
 

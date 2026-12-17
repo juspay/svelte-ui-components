@@ -23,7 +23,7 @@
     enable = true,
     disabled = false,
     showLoader = false,
-    legacyLoaderDisables = false,
+    legacyLoaderDisables = true,
     disabledKeepsFont = false,
     loaderType,
     showProgressBar = $bindable(false),
@@ -69,8 +69,9 @@
   // The legacy ProgressBar loader stays clickable until the first click starts the bar, then
   // it disables (the documented flow). So it must NOT count toward "disabled" before it starts.
   let isProgressBarLoader = $derived(showLoader && loaderType === 'ProgressBar');
-  // Opt-in 1.x behaviour: `showLoader` with no loader type disabled the button without a spinner
-  // and without dimming it (only `enable` dimmed). Off by default, so 4.x consumers are unchanged.
+  // 1.x/2.x behaviour, on by default again: `showLoader` with no loader type disables the button
+  // without a spinner and without dimming it (only `enable` dimmed). `legacyLoaderDisables={false}`
+  // opts out, which is how 4.0 through 4.65 behaved.
   let isLegacyBusy = $derived(legacyLoaderDisables && showLoader && typeof loaderType !== 'string');
   let isBusy = $derived(showCircularLoader || showProgressBar);
   let isDisabled = $derived(

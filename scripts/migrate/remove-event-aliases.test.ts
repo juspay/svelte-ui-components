@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { REPO_SCAN_TIMEOUT_MS } from './repo-scan-timeout.ts';
 import { groupDeclarations, scanDeclarations } from './lowercase-event-props.ts';
 import type { ComponentNote } from './lowercase-event-props.ts';
 import {
-  planRemoval,
   removeAliasesFromComponent,
   removeDeprecatedDeclarations
 } from './remove-event-aliases.ts';
@@ -325,18 +323,8 @@ describe('removeAliasesFromComponent', () => {
   });
 });
 
-describe('the repository', () => {
-  // Parses every component in the repository. It passes in about a second
-  // alone and takes six to seven under the full suite's parallel load, which is
-  // over vitest's 5s default -- so it failed on timing, never on its assertion.
-  // The budget is the thing that was wrong, not the check.
-  it(
-    'has nothing left for the generator to do',
-    () => {
-      const { changes, notes } = planRemoval(process.cwd());
-      expect(changes.map((change) => change.file)).toEqual([]);
-      expect(notes).toEqual([]);
-    },
-    REPO_SCAN_TIMEOUT_MS
-  );
-});
+// There is deliberately no repository-wide "nothing left to do" check here any more.
+// 4.0.0 asserted that no `@deprecated` alias remained; the aliases were then restored on
+// purpose (Svelte drops an unknown prop silently, so removing them broke upgrading
+// consumers), which makes that assertion false by design. `src/deprecated-alias-matrix.test.ts`
+// and `scripts/codemod/legacy-pairs.test.ts` guard the restored state instead.

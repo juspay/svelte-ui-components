@@ -48,10 +48,22 @@ export type OptionalGalleryProperties = {
 
 export type GalleryEventProperties = {
   onimageclick?: (index: number, event: MouseEvent) => void;
+  /** @deprecated Use `onimageclick` instead. */
+  onImageClick?: (index: number, event: MouseEvent) => void;
   oneditclick?: (index: number, event: MouseEvent) => void;
+  /** @deprecated Use `oneditclick` instead. */
+  onEditClick?: (index: number, event: MouseEvent) => void;
   ondeleteclick?: (index: number, event: MouseEvent) => void;
+  /** @deprecated Use `ondeleteclick` instead. */
+  onDeleteClick?: (index: number, event: MouseEvent) => void;
   onopen?: (index: number) => void;
+  /** @deprecated Use `onopen` instead. */
+  onOpen?: (index: number) => void;
   onclose?: () => void;
+  /** @deprecated Use `onclose` instead. */
+  onDismiss?: () => void;
   onchange?: (index: number) => void;
+  /** @deprecated Use `onchange` instead. */
+  onIndexChange?: (index: number) => void;
   onkeydown?: (event: KeyboardEvent) => void;
 };

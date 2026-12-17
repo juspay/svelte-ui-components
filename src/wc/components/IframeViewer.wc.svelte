@@ -18,7 +18,8 @@
       referrerpolicy: { type: 'String', attribute: 'referrer-policy' },
       testId: { type: 'String', attribute: 'test-id' },
       classes: { type: 'String' },
-      onmessage: { type: 'Object' }
+      onmessage: { type: 'Object' },
+      onMessage: { type: 'Object' }
     }
   }}
 />

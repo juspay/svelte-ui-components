@@ -11,7 +11,8 @@
       triggerAriaLabel: { type: 'String', attribute: 'trigger-aria-label' },
       onclick: { type: 'Object' },
       onselect: { type: 'Object' },
-      dropdownIcon: { type: 'Object' }
+      dropdownIcon: { type: 'Object' },
+      onSelect: { type: 'Object' }
     }
   }}
 />

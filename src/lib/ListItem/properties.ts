@@ -88,9 +88,29 @@ export type ListItemSanitizeOptions = {
 
 export type ListItemEventProperties = {
   onleftimageclick?: (event: MouseEvent) => void;
+  /** @deprecated Use `onleftimageclick` instead. */
+  onLeftImageClick?: (event: MouseEvent) => void;
+  /** @deprecated Use `onleftimageclick` instead. */
+  onleftImageClick?: (event: MouseEvent) => void;
   onrightimageclick?: (event: MouseEvent) => void;
+  /** @deprecated Use `onrightimageclick` instead. */
+  onRightImageClick?: (event: MouseEvent) => void;
+  /** @deprecated Use `onrightimageclick` instead. */
+  onrightImageClick?: (event: MouseEvent) => void;
   oncentertextclick?: (event: MouseEvent) => void;
+  /** @deprecated Use `oncentertextclick` instead. */
+  onCenterTextClick?: (event: MouseEvent) => void;
+  /** @deprecated Use `oncentertextclick` instead. */
+  oncenterTextClick?: (event: MouseEvent) => void;
   onitemclick?: (event: MouseEvent) => void;
+  /** @deprecated Use `onitemclick` instead. */
+  onItemClick?: (event: MouseEvent) => void;
+  /** @deprecated Use `onitemclick` instead. */
+  onitemClick?: (event: MouseEvent) => void;
   ontopsectionclick?: (event: MouseEvent) => void;
+  /** @deprecated Use `ontopsectionclick` instead. */
+  onTopSectionClick?: (event: MouseEvent) => void;
+  /** @deprecated Use `ontopsectionclick` instead. */
+  ontopSectionClick?: (event: MouseEvent) => void;
   onkeydown?: (event: KeyboardEvent) => void;
 };

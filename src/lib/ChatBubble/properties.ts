@@ -44,6 +44,12 @@ export type OptionalChatBubbleProperties = {
 
 export type ChatBubbleEventProperties = {
   onopen?: () => void;
+  /** @deprecated Use `onopen` instead. */
+  onOpen?: () => void;
   onclose?: () => void;
+  /** @deprecated Use `onclose` instead. */
+  onClose?: () => void;
   ontoggle?: (open: boolean) => void;
+  /** @deprecated Use `ontoggle` instead. */
+  onToggle?: (open: boolean) => void;
 };

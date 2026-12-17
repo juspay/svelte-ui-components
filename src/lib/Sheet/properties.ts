@@ -53,8 +53,14 @@ export type OptionalSheetProperties = {
 
 export type SheetEventProperties = {
   onclose?: () => void;
+  /** @deprecated Use `onclose` instead. */
+  onClose?: () => void;
   /** Called once after the open transition has fully completed. */
   onafteropen?: () => void;
+  /** @deprecated Use `onafteropen` instead. */
+  onAfterOpen?: () => void;
   /** Called once after the close transition has fully completed. */
   onafterclose?: () => void;
+  /** @deprecated Use `onafterclose` instead. */
+  onAfterClose?: () => void;
 };

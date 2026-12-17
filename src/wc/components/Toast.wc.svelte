@@ -21,7 +21,8 @@
       closeIconTestId: { type: 'String', attribute: 'close-icon-test-id' },
       classes: { type: 'String' },
       bottomContent: { type: 'Object' },
-      ontoasthide: { type: 'Object' }
+      ontoasthide: { type: 'Object' },
+      onToastHide: { type: 'Object' }
     }
   }}
 />

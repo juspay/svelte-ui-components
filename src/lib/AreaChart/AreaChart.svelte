@@ -20,6 +20,7 @@
   import { defaultChartName, resolveChartName } from '#lib/_chart/a11y.js';
   import type { LegendItem, Point, TooltipAnchor } from '#lib/_chart/types.js';
   import { DEFAULT_CHART_MAX_HEIGHT } from '#lib/_chart/types.js';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   // ── Props ──────────────────────────────────────────────────────
 
@@ -50,13 +51,40 @@
     tooltipSnippet,
     empty,
     tooltipPortal = false,
-    onpointhover,
-    onpointclick,
+    onpointhover: onpointhoverProp,
+    onPointHover: onPointHoverLegacy,
+    onpointclick: onpointclickProp,
+    onPointClick: onPointClickLegacy,
     ariaLabel,
     ariaDescription,
     testId,
     classes
   }: AreaChartProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onpointhover = $derived(
+    resolveDeprecatedProp(
+      'AreaChart',
+      'onPointHover',
+      'onpointhover',
+      onPointHoverLegacy,
+      onpointhoverProp
+    )
+  );
+  const onpointclick = $derived(
+    resolveDeprecatedProp(
+      'AreaChart',
+      'onPointClick',
+      'onpointclick',
+      onPointClickLegacy,
+      onpointclickProp
+    )
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onpointhover, onpointclick);
+  });
 
   // Per-instance id for the SVG <linearGradient id> references. `$props.id()` is
   // unique per component instance and identical on server and client, so two

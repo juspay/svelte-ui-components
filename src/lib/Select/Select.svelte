@@ -17,6 +17,7 @@
   import { computeSelectDropdownPosition } from './dropdownPosition';
   import chevronDownSvg from '#lib/assets/chevron-down.svg?raw';
   import checkmarkSvg from '#lib/assets/checkmark.svg?raw';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     native = false,
@@ -47,9 +48,12 @@
     triggerPrefix,
     testId,
     itemTestId,
-    onchange,
-    onopen,
-    onclose,
+    onchange: onchangeProp,
+    onChange: onChangeLegacy,
+    onopen: onopenProp,
+    onOpen: onOpenLegacy,
+    onclose: oncloseProp,
+    onClose: onCloseLegacy,
     classes,
     open = $bindable(false),
     dropdownAlign = 'left',
@@ -60,6 +64,22 @@
     usePortal = false,
     name
   }: SelectProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onchange = $derived(
+    resolveDeprecatedProp('Select', 'onChange', 'onchange', onChangeLegacy, onchangeProp)
+  );
+  const onopen = $derived(
+    resolveDeprecatedProp('Select', 'onOpen', 'onopen', onOpenLegacy, onopenProp)
+  );
+  const onclose = $derived(
+    resolveDeprecatedProp('Select', 'onClose', 'onclose', onCloseLegacy, oncloseProp)
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onchange, onopen, onclose);
+  });
 
   function normalizeItems(source: SelectItem[] | string[]): SelectItem[] {
     return source.map((entry) => (typeof entry === 'string' ? { id: entry, label: entry } : entry));

@@ -130,7 +130,15 @@ export type OptionalSankeyChartProperties = {
 
 export type SankeyChartEventProperties = {
   onnodeclick?: (event: { node: SankeyNode }) => void;
+  /** @deprecated Use `onnodeclick` instead. */
+  onNodeClick?: (event: { node: SankeyNode }) => void;
   onlinkclick?: (event: { link: SankeyLink }) => void;
+  /** @deprecated Use `onlinkclick` instead. */
+  onLinkClick?: (event: { link: SankeyLink }) => void;
   onnodehover?: (event: { node: SankeyNode } | null) => void;
+  /** @deprecated Use `onnodehover` instead. */
+  onNodeHover?: (event: { node: SankeyNode } | null) => void;
   onlinkhover?: (event: { link: SankeyLink } | null) => void;
+  /** @deprecated Use `onlinkhover` instead. */
+  onLinkHover?: (event: { link: SankeyLink } | null) => void;
 };

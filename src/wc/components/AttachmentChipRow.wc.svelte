@@ -18,7 +18,13 @@
       onremovevideo: { type: 'Object' },
       onopenimage: { type: 'Object' },
       onopenvideo: { type: 'Object' },
-      onopenfile: { type: 'Object' }
+      onopenfile: { type: 'Object' },
+      onRemoveImage: { type: 'Object' },
+      onRemoveFile: { type: 'Object' },
+      onRemoveVideo: { type: 'Object' },
+      onOpenImage: { type: 'Object' },
+      onOpenVideo: { type: 'Object' },
+      onOpenFile: { type: 'Object' }
     }
   }}
 />

@@ -110,5 +110,9 @@ export type OptionalTabsProperties = {
 
 export type TabsEventProperties = {
   onchange?: (index: number, label: string) => void;
+  /** @deprecated Use `onchange` instead. */
+  onChange?: (index: number, label: string) => void;
   onkeychange?: (key: string) => void;
+  /** @deprecated Use `onkeychange` instead. */
+  onKeyChange?: (key: string) => void;
 };

@@ -4,6 +4,7 @@
   import Button from '../Button/Button.svelte';
   import closeSvg from '#lib/assets/close.svg?raw';
   import { pillToneClass } from './pillTone';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     unstyled = false,
@@ -21,10 +22,21 @@
     dismissLabel,
     leadingIcon,
     onclick,
-    ondismiss,
+    ondismiss: ondismissProp,
+    onDismiss: onDismissLegacy,
     classes,
     attrs
   }: PillProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const ondismiss = $derived(
+    resolveDeprecatedProp('Pill', 'onDismiss', 'ondismiss', onDismissLegacy, ondismissProp)
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(ondismiss);
+  });
 
   /*
    * The runtime half of the `attrs` deprecation (#576). The `@deprecated`

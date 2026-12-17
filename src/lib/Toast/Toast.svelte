@@ -2,6 +2,7 @@
   import { tick, untrack } from 'svelte';
   import type { ToastDirection, ToastProperties } from './properties';
   import Img from '../Img/Img.svelte';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     duration = 2000,
@@ -20,10 +21,21 @@
     messageTestId,
     subTextTestId,
     closeIconTestId,
-    ontoasthide,
+    ontoasthide: ontoasthideProp,
+    onToastHide: onToastHideLegacy,
     bottomContent,
     classes
   }: ToastProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const ontoasthide = $derived(
+    resolveDeprecatedProp('Toast', 'onToastHide', 'ontoasthide', onToastHideLegacy, ontoasthideProp)
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(ontoasthide);
+  });
 
   let showToast = $state(true);
   let rootEl: HTMLDivElement | null = $state(null);

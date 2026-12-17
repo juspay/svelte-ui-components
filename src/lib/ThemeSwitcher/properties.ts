@@ -22,4 +22,6 @@ export type OptionalThemeSwitcherProperties = {
 
 export type ThemeSwitcherEventProperties = {
   onchange?: (value: string, resolvedValue: string) => void;
+  /** @deprecated Use `onchange` instead. */
+  onChange?: (value: string, resolvedValue: string) => void;
 };

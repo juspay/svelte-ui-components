@@ -65,5 +65,9 @@ export type FileInputProperties = {
   /** Marks the control invalid without supplying a message. */
   invalid?: boolean;
   onfiles?: (files: File[]) => void;
+  /** @deprecated Use `onfiles` instead. */
+  onFiles?: (files: File[]) => void;
   onerror?: (message: string) => void;
+  /** @deprecated Use `onerror` instead. */
+  onError?: (message: string) => void;
 };

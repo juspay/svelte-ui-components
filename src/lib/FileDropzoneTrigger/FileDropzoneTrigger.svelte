@@ -3,16 +3,28 @@
   import Img from '../Img/Img.svelte';
   import { useFileInputOwner } from '../FileInput/context';
   import type { FileDropzoneTriggerProperties } from './properties';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     icon,
     heading,
     caption,
     compact = false,
-    onclick,
+    onclick: onclickProp,
+    onClick: onClickLegacy,
     testId,
     classes
   }: FileDropzoneTriggerProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onclick = $derived(
+    resolveDeprecatedProp('FileDropzoneTrigger', 'onClick', 'onclick', onClickLegacy, onclickProp)
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onclick);
+  });
 
   /* An upload action gets one interactive control, never two. Inside a FileInput
      the region is that control (one Tab stop, Enter/Space/click open the chooser),

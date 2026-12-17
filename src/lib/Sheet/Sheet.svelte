@@ -14,6 +14,7 @@
   } from '../_interaction/focus';
   import { registerDismissible, isTopmostDismissible } from '../_interaction/dismissal';
   import { composedParent } from '../_interaction/focusable';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     open = $bindable(false),
@@ -28,11 +29,36 @@
     testId,
     content,
     footer,
-    onclose,
-    onafteropen,
-    onafterclose,
+    onclose: oncloseProp,
+    onClose: onCloseLegacy,
+    onafteropen: onafteropenProp,
+    onAfterOpen: onAfterOpenLegacy,
+    onafterclose: onaftercloseProp,
+    onAfterClose: onAfterCloseLegacy,
     classes
   }: SheetProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onclose = $derived(
+    resolveDeprecatedProp('Sheet', 'onClose', 'onclose', onCloseLegacy, oncloseProp)
+  );
+  const onafteropen = $derived(
+    resolveDeprecatedProp('Sheet', 'onAfterOpen', 'onafteropen', onAfterOpenLegacy, onafteropenProp)
+  );
+  const onafterclose = $derived(
+    resolveDeprecatedProp(
+      'Sheet',
+      'onAfterClose',
+      'onafterclose',
+      onAfterCloseLegacy,
+      onaftercloseProp
+    )
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onclose, onafteropen, onafterclose);
+  });
 
   let sheetPanel: HTMLDivElement | null = $state(null);
 

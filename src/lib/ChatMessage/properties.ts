@@ -90,6 +90,12 @@ export type OptionalChatMessageProperties = {
 
 export type ChatMessageEventProperties = {
   onretry?: (() => void) | null;
+  /** @deprecated Use `onretry` instead. */
+  onRetry?: (() => void) | null;
   onfeedback?: ((value: ChatMessageFeedback) => void) | null;
+  /** @deprecated Use `onfeedback` instead. */
+  onFeedback?: ((value: ChatMessageFeedback) => void) | null;
   oncopy?: (text: string) => void;
+  /** @deprecated Use `oncopy` instead. */
+  onCopy?: (text: string) => void;
 };

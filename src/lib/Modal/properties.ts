@@ -140,11 +140,33 @@ export type OptionalModalProperties = {
 
 export type ModalEventProperties = {
   onclose?: () => void;
+  /** @deprecated Use `onclose` instead. */
+  onClose?: () => void;
   onheaderrightimageclick?: (event: MouseEvent) => void;
+  /** @deprecated Use `onheaderrightimageclick` instead. */
+  onHeaderRightImageClick?: (event: MouseEvent) => void;
+  /** @deprecated Use `onheaderrightimageclick` instead. */
+  onheaderRightImageClick?: (event: MouseEvent) => void;
   onheaderleftimageclick?: (event: MouseEvent) => void;
+  /** @deprecated Use `onheaderleftimageclick` instead. */
+  onHeaderLeftImageClick?: (event: MouseEvent) => void;
+  /** @deprecated Use `onheaderleftimageclick` instead. */
+  onheaderLeftImageClick?: (event: MouseEvent) => void;
   onprimarybuttonclick?: (event: MouseEvent) => void;
+  /** @deprecated Use `onprimarybuttonclick` instead. */
+  onPrimaryButtonClick?: (event: MouseEvent) => void;
+  /** @deprecated Use `onprimarybuttonclick` instead. */
+  onprimaryButtonClick?: (event: MouseEvent) => void;
   onsecondarybuttonclick?: (event: MouseEvent) => void;
+  /** @deprecated Use `onsecondarybuttonclick` instead. */
+  onSecondaryButtonClick?: (event: MouseEvent) => void;
+  /** @deprecated Use `onsecondarybuttonclick` instead. */
+  onsecondaryButtonClick?: (event: MouseEvent) => void;
   onoverlayclick?: () => void;
+  /** @deprecated Use `onoverlayclick` instead. */
+  onOverlayClick?: () => void;
+  /** @deprecated Use `onoverlayclick` instead. */
+  onoverlayClick?: () => void;
   onkeydown?: (event: KeyboardEvent) => void;
   /**
    * Fires on every path that dismisses the modal from the OUTSIDE: an overlay

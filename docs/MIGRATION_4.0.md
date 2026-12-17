@@ -1,5 +1,19 @@
 # Migrating to 4.0.0
 
+> **Update: the old spellings are accepted again.** Removing them broke upgrading
+> consumers silently, because Svelte drops an unknown prop without an error and
+> the handler simply never fires. Every camelCase and mixed-case event prop in
+> the table below is now declared again as a `@deprecated` alias that calls the
+> same handler as its lowercase twin (the lowercase prop wins if both are
+> passed), including the keys inside `inputEventProperties`. The first use of
+> each alias logs one development-only console warning naming the lowercase
+> prop. The lowercase names stay canonical, so everything below still applies:
+> run `npx sui-codemod ./src` to move off the aliases at your own pace.
+>
+> Also restored: a `Button` with `showLoader` and no `loaderType` is disabled
+> again, as in 1.x and 2.x. Pass `legacyLoaderDisables={false}` for the
+> behaviour of 4.0 through 4.65, where it did nothing.
+
 4.0.0 removes every event-prop spelling that 3.x deprecated. One event, one
 prop name, lowercase throughout — the rule `DESIGN_PRINCIPLES.md` §3 states and
 that 3.x could only half-apply while the old names still had to work.

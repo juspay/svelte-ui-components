@@ -4,11 +4,13 @@
 // onoverlayclick — whether the browser fires the event or the component
 // invents it. One rule, no native/synthetic judgement call.
 //
-// The one tolerated exception is a declaration marked `@deprecated`: the 3.x
-// releases keep the earlier camelCase and mixed-case spellings alive as
-// aliases so consumers can migrate with `npx sui-codemod`, and 4.0.0 removes
-// them. An uppercase letter in an event prop that is NOT deprecated is a new
-// violation and fails the build.
+// The one tolerated exception is a declaration marked `@deprecated`: the
+// earlier camelCase and mixed-case spellings are kept alive as aliases so a
+// consumer upgrading from 2.x keeps working (Svelte drops an unknown prop
+// silently, so removing one breaks a handler without any error) and can
+// migrate at its own pace with `npx sui-codemod`. 4.0.0 removed them and they
+// were restored afterwards. An uppercase letter in an event prop that is NOT
+// deprecated is a new violation and fails the build.
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -132,7 +134,7 @@ for (const file of files) {
 }
 
 console.log(
-  `\n${violationCount} event-casing violation(s), ${deprecatedCount} deprecated alias(es) awaiting 4.0.0, across ${files.length} properties.ts files.`
+  `\n${violationCount} event-casing violation(s), ${deprecatedCount} deprecated alias(es) kept for upgrading consumers, across ${files.length} properties.ts files.`
 );
 
 if (violationCount > 0) {

@@ -39,7 +39,10 @@
       onlegendmore: { type: 'Object' },
       onchartready: { type: 'Object' },
       onsliceclick: { type: 'Object' },
-      onslicehover: { type: 'Object' }
+      onslicehover: { type: 'Object' },
+      onSliceClick: { type: 'Object' },
+      onSliceHover: { type: 'Object' },
+      onChartReady: { type: 'Object' }
     }
   }}
 />

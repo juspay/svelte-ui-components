@@ -21,7 +21,8 @@
       // elements), so declaring a same-named property here would collide
       // with the native one instead of reaching Banner.svelte's own
       // `children` prop -- same reason `role`/`title` are renamed above.
-      bodySnippet: { type: 'Object' }
+      bodySnippet: { type: 'Object' },
+      onDismiss: { type: 'Object' }
     }
   }}
 />

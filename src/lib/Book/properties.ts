@@ -29,4 +29,6 @@ export type OptionalBookProperties = {
 
 export type BookEventProperties = {
   onpagechange?: (page: number) => void;
+  /** @deprecated Use `onpagechange` instead. */
+  onPageChange?: (page: number) => void;
 };

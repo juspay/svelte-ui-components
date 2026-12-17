@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { CheckListItemProperties } from './properties';
   import Checkbox from '../Checkbox/Checkbox.svelte';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     text,
@@ -8,9 +9,20 @@
     disabled = false,
     checkboxLabel,
     testId,
-    onclick,
+    onclick: onclickProp,
+    onClick: onClickLegacy,
     classes
   }: CheckListItemProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onclick = $derived(
+    resolveDeprecatedProp('CheckListItem', 'onClick', 'onclick', onClickLegacy, onclickProp)
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onclick);
+  });
 
   /* The box (`role="checkbox"`) is what assistive technology reads, and the label the row shows is a
      sibling of it, not inside <Checkbox> -- so nothing tied the two together and every item exposed an

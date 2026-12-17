@@ -5,6 +5,7 @@
   import Loader from '../Loader/Loader.svelte';
   import Pill from '../Pill/Pill.svelte';
   import type { ThinkingIndicatorProperties } from './properties';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     label,
@@ -12,7 +13,8 @@
     expanded = $bindable(false),
     variant = 'default',
     showElapsed = false,
-    ontoggle,
+    ontoggle: ontoggleProp,
+    onToggle: onToggleLegacy,
     avatar,
     toggleIcon,
     testId,
@@ -27,10 +29,40 @@
     moreLabel,
     selectable = false,
     selected = $bindable(null),
-    onrowselect,
-    onsettled,
+    onrowselect: onrowselectProp,
+    onRowSelect: onRowSelectLegacy,
+    onsettled: onsettledProp,
+    onSettled: onSettledLegacy,
     collapseDelayMs = 2600
   }: ThinkingIndicatorProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const ontoggle = $derived(
+    resolveDeprecatedProp('ThinkingIndicator', 'onToggle', 'ontoggle', onToggleLegacy, ontoggleProp)
+  );
+  const onrowselect = $derived(
+    resolveDeprecatedProp(
+      'ThinkingIndicator',
+      'onRowSelect',
+      'onrowselect',
+      onRowSelectLegacy,
+      onrowselectProp
+    )
+  );
+  const onsettled = $derived(
+    resolveDeprecatedProp(
+      'ThinkingIndicator',
+      'onSettled',
+      'onsettled',
+      onSettledLegacy,
+      onsettledProp
+    )
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(ontoggle, onrowselect, onsettled);
+  });
 
   // `rows` being present at all (even `[]`) puts the indicator into trace mode: the
   // Accordion body renders the kind-aware trace instead of the `detail` paragraph,

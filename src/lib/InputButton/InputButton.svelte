@@ -5,6 +5,7 @@
   import Input from '#lib/Input/Input.svelte';
   import type { InputButtonProperties } from './properties';
   import type { ValidationState } from '#lib/types.js';
+  import { resolveDeprecatedProp } from '../deprecation';
 
   let {
     value = $bindable(''),
@@ -53,7 +54,13 @@
 
   function handleStateChange(state: ValidationState): void {
     validationState = state;
-    inputEventProperties?.onstatechange?.(state);
+    resolveDeprecatedProp(
+      'InputButton',
+      'inputEventProperties.onStateChange',
+      'inputEventProperties.onstatechange',
+      inputEventProperties?.onStateChange,
+      inputEventProperties?.onstatechange
+    )?.(state);
   }
 
   /* `for` resolves against an element's id and never its name, so `for={name}`

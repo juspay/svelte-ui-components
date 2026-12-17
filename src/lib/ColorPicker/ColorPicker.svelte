@@ -19,6 +19,7 @@
     isValidHex,
     clampInt
   } from '#lib/utils.js';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     value = $bindable('#000000'),
@@ -27,13 +28,28 @@
     disabled = false,
     showValue = false,
     testId,
-    onchange,
-    oninput,
+    onchange: onchangeProp,
+    onChange: onChangeLegacy,
+    oninput: oninputProp,
+    onInput: onInputLegacy,
     classes,
     errorMessage,
     infoMessage,
     invalid = false
   }: ColorPickerProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onchange = $derived(
+    resolveDeprecatedProp('ColorPicker', 'onChange', 'onchange', onChangeLegacy, onchangeProp)
+  );
+  const oninput = $derived(
+    resolveDeprecatedProp('ColorPicker', 'onInput', 'oninput', onInputLegacy, oninputProp)
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onchange, oninput);
+  });
 
   /* The control and the text that explains it were never linked: a screen-reader
      user reaching the swatch heard "Pick a color" and nothing about why the last

@@ -13,6 +13,7 @@
   import chevronRight from '../assets/chevron-right.svg?raw';
   import chevronUp from '../assets/chevron-up.svg?raw';
   import chevronDown from '../assets/chevron-down.svg?raw';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     children,
@@ -28,10 +29,27 @@
     testId,
     arrowPrevious,
     arrowNext,
-    onscrollposition,
+    onscrollposition: onscrollpositionProp,
+    onScrollPosition: onScrollPositionLegacy,
     classes,
     ariaLabel
   }: ScrollerProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onscrollposition = $derived(
+    resolveDeprecatedProp(
+      'Scroller',
+      'onScrollPosition',
+      'onscrollposition',
+      onScrollPositionLegacy,
+      onscrollpositionProp
+    )
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onscrollposition);
+  });
 
   let containerEl: HTMLDivElement | null = $state(null);
   let canScrollPrev = $state(false);

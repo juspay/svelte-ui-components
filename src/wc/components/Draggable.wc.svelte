@@ -15,7 +15,10 @@
       classes: { type: 'String' },
       onmovestart: { type: 'Object' },
       onmove: { type: 'Object' },
-      onmoveend: { type: 'Object' }
+      onmoveend: { type: 'Object' },
+      onMoveStart: { type: 'Object' },
+      onMove: { type: 'Object' },
+      onMoveEnd: { type: 'Object' }
     }
   }}
 />

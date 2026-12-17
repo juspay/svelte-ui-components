@@ -17,7 +17,8 @@
       value: { type: 'String', reflect: true },
       required: { type: 'Boolean', reflect: true },
       form: { type: 'String', reflect: true },
-      onclick: { type: 'Object' }
+      onclick: { type: 'Object' },
+      onClick: { type: 'Object' }
     }
   }}
 />

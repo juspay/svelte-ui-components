@@ -4,6 +4,7 @@
   import { joinChoiceboxGroup, moveWithinChoiceboxGroup, selectExclusively } from './group';
   import type { ChoiceboxProperties } from './properties';
   import checkmarkSvg from '#lib/assets/checkmark.svg?raw';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     children,
@@ -12,7 +13,8 @@
     disabled = false,
     showIndicator = true,
     testId,
-    onclick,
+    onclick: onclickProp,
+    onClick: onClickLegacy,
     classes,
     errorMessage,
     infoMessage,
@@ -22,6 +24,16 @@
     required = false,
     form
   }: ChoiceboxProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onclick = $derived(
+    resolveDeprecatedProp('Choicebox', 'onClick', 'onclick', onClickLegacy, onclickProp)
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onclick);
+  });
 
   /* The card and the text that explains it were never linked: a screen-reader
      user reaching this control heard its name and nothing about why it was

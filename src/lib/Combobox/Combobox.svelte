@@ -8,6 +8,7 @@
   import Input from '../Input/Input.svelte';
   import Pill from '../Pill/Pill.svelte';
   import type { ComboboxItem, ComboboxProperties } from './properties';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   function defaultFilter(item: ComboboxItem, query: string): boolean {
     return item.label.toLowerCase().includes(query.toLowerCase());
@@ -46,21 +47,60 @@
     createLabel = (query: string) => `Create "${query}"`,
     action,
     actionIcon,
-    onselect,
-    oninput,
-    onopen,
-    onclose,
+    onselect: onselectProp,
+    onSelect: onSelectLegacy,
+    oninput: oninputProp,
+    onInput: onInputLegacy,
+    onopen: onopenProp,
+    onOpen: onOpenLegacy,
+    onclose: oncloseProp,
+    onClose: onCloseLegacy,
     onkeydown,
     onfocus,
     onblur,
-    onchange,
-    onadd,
-    onremove,
-    oncreate,
+    onchange: onchangeProp,
+    onChange: onChangeLegacy,
+    onadd: onaddProp,
+    onAdd: onAddLegacy,
+    onremove: onremoveProp,
+    onRemove: onRemoveLegacy,
+    oncreate: oncreateProp,
+    onCreate: onCreateLegacy,
     errorMessage,
     infoMessage,
     invalid = false
   }: ComboboxProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onselect = $derived(
+    resolveDeprecatedProp('Combobox', 'onSelect', 'onselect', onSelectLegacy, onselectProp)
+  );
+  const oninput = $derived(
+    resolveDeprecatedProp('Combobox', 'onInput', 'oninput', onInputLegacy, oninputProp)
+  );
+  const onopen = $derived(
+    resolveDeprecatedProp('Combobox', 'onOpen', 'onopen', onOpenLegacy, onopenProp)
+  );
+  const onclose = $derived(
+    resolveDeprecatedProp('Combobox', 'onClose', 'onclose', onCloseLegacy, oncloseProp)
+  );
+  const onchange = $derived(
+    resolveDeprecatedProp('Combobox', 'onChange', 'onchange', onChangeLegacy, onchangeProp)
+  );
+  const onadd = $derived(
+    resolveDeprecatedProp('Combobox', 'onAdd', 'onadd', onAddLegacy, onaddProp)
+  );
+  const onremove = $derived(
+    resolveDeprecatedProp('Combobox', 'onRemove', 'onremove', onRemoveLegacy, onremoveProp)
+  );
+  const oncreate = $derived(
+    resolveDeprecatedProp('Combobox', 'onCreate', 'oncreate', onCreateLegacy, oncreateProp)
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onselect, oninput, onopen, onclose, onchange, onadd, onremove, oncreate);
+  });
 
   /* The control and the text that explains it were never linked: a screen-reader
      user reaching this combobox heard its name and nothing about why the value
@@ -402,7 +442,13 @@
     }
     inputValue = val;
     oninput?.(val);
-    inputEventProperties?.oninput?.(val, event);
+    resolveDeprecatedProp(
+      'Combobox',
+      'inputEventProperties.onInput',
+      'inputEventProperties.oninput',
+      inputEventProperties?.onInput,
+      inputEventProperties?.oninput
+    )?.(val, event);
     if (!open) {
       openDropdown();
     }
@@ -460,12 +506,24 @@
   function handleFocus(event: FocusEvent) {
     openDropdown();
     onfocus?.(event);
-    inputEventProperties?.onfocus?.(event);
+    resolveDeprecatedProp(
+      'Combobox',
+      'inputEventProperties.onFocus',
+      'inputEventProperties.onfocus',
+      inputEventProperties?.onFocus,
+      inputEventProperties?.onfocus
+    )?.(event);
   }
 
   function handleBlur(event: FocusEvent) {
     onblur?.(event);
-    inputEventProperties?.onblur?.(event);
+    resolveDeprecatedProp(
+      'Combobox',
+      'inputEventProperties.onBlur',
+      'inputEventProperties.onblur',
+      inputEventProperties?.onBlur,
+      inputEventProperties?.onblur
+    )?.(event);
   }
 
   function handleControlClick() {

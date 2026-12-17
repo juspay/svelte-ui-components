@@ -26,7 +26,9 @@
       // under its own name would collide with the native one instead of
       // reaching this component's prop.
       menuAriaLabel: { type: 'String', attribute: 'menu-aria-label' },
-      clearStateOnClose: { type: 'Boolean', attribute: 'clear-state-on-close' }
+      clearStateOnClose: { type: 'Boolean', attribute: 'clear-state-on-close' },
+      onSelect: { type: 'Object' },
+      onClose: { type: 'Object' }
     }
   }}
 />

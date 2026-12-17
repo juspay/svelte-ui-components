@@ -136,6 +136,8 @@ export type OptionalHITLProperties = {
   hiddenKeys?: string[];
   /** Awaited before completion; throwing/rejecting leaves the card pending for retry. */
   onconfirm?: (event: HITLEvent) => void | Promise<void>;
+  /** @deprecated Use `onconfirm` instead. */
+  onConfirm?: (event: HITLEvent) => void | Promise<void>;
   confirmLabel?: string;
   /** Blocks manual and timed approval while leaving rejection available. Defaults to false. */
   confirmDisabled?: boolean;
@@ -176,6 +178,8 @@ export type OptionalHITLProperties = {
   /** Current mic state — muted while the card is open, restored on decision. */
   isMicMuted?: boolean;
   onmictoggle?: (() => void | Promise<void>) | null;
+  /** @deprecated Use `onmictoggle` instead. */
+  onMicToggle?: (() => void | Promise<void>) | null;
   /** Renders a settled card from `initialState` with no timers or buttons. */
   isHistoryMode?: boolean;
   initialState?: HITLInitialState | null;

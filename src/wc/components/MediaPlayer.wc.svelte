@@ -44,7 +44,8 @@
       oncaptionschange: { type: 'Object' },
       onseek: { type: 'Object' },
       ontimeupdate: { type: 'Object' },
-      onfullscreenchange: { type: 'Object' }
+      onfullscreenchange: { type: 'Object' },
+      onVolumeChange: { type: 'Object' }
     }
   }}
 />

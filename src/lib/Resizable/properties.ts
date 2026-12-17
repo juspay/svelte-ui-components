@@ -35,6 +35,12 @@ export type OptionalResizableProperties = {
 
 export type ResizableEventProperties = {
   onresize?: (size: ResizeSize) => void;
+  /** @deprecated Use `onresize` instead. */
+  onResize?: (size: ResizeSize) => void;
   onresizestart?: (size: ResizeSize) => void;
+  /** @deprecated Use `onresizestart` instead. */
+  onResizeStart?: (size: ResizeSize) => void;
   onresizeend?: (size: ResizeSize) => void;
+  /** @deprecated Use `onresizeend` instead. */
+  onResizeEnd?: (size: ResizeSize) => void;
 };

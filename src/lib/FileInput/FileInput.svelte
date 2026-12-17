@@ -4,6 +4,7 @@
   import { watchFormReset } from '../_field/form-reset';
   import { provideFileInputOwner } from './context';
   import type { FileInputProperties } from './properties';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     native = false,
@@ -20,12 +21,27 @@
     disabled = false,
     testId,
     classes,
-    onfiles,
-    onerror,
+    onfiles: onfilesProp,
+    onFiles: onFilesLegacy,
+    onerror: onerrorProp,
+    onError: onErrorLegacy,
     errorMessage,
     infoMessage,
     invalid
   }: FileInputProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onfiles = $derived(
+    resolveDeprecatedProp('FileInput', 'onFiles', 'onfiles', onFilesLegacy, onfilesProp)
+  );
+  const onerror = $derived(
+    resolveDeprecatedProp('FileInput', 'onError', 'onerror', onErrorLegacy, onerrorProp)
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onfiles, onerror);
+  });
 
   /* The drop zone is a `role="button"` with no linked text, so a rejected
      file (wrong type, too large) had nowhere to be announced. It takes

@@ -2,6 +2,7 @@
   import FieldMessage from '../_field/FieldMessage.svelte';
   import { describeField } from '../_field/description';
   import type { SliderProperties } from './properties';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     value = $bindable(0),
@@ -14,8 +15,10 @@
     ariaLabel,
     ariaLabelledby,
     testId,
-    onchange,
-    oninput,
+    onchange: onchangeProp,
+    onChange: onChangeLegacy,
+    oninput: oninputProp,
+    onInput: onInputLegacy,
     classes,
     ariaValueText,
     name,
@@ -24,6 +27,19 @@
     infoMessage,
     invalid = false
   }: SliderProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onchange = $derived(
+    resolveDeprecatedProp('Slider', 'onChange', 'onchange', onChangeLegacy, onchangeProp)
+  );
+  const oninput = $derived(
+    resolveDeprecatedProp('Slider', 'onInput', 'oninput', onInputLegacy, oninputProp)
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onchange, oninput);
+  });
 
   /* The control and the text that explains it were never linked: a screen-reader
      user reaching this control heard its name and nothing about why it was

@@ -100,18 +100,34 @@ export type OptionalComboboxProperties = {
 
 export type ComboboxEventProperties = {
   onselect?: (item: ComboboxItem) => void;
+  /** @deprecated Use `onselect` instead. */
+  onSelect?: (item: ComboboxItem) => void;
   oninput?: (value: string) => void;
+  /** @deprecated Use `oninput` instead. */
+  onInput?: (value: string) => void;
   onopen?: () => void;
+  /** @deprecated Use `onopen` instead. */
+  onOpen?: () => void;
   onclose?: () => void;
+  /** @deprecated Use `onclose` instead. */
+  onClose?: () => void;
   onkeydown?: (event: KeyboardEvent) => void;
   onfocus?: (event: FocusEvent) => void;
   onblur?: (event: FocusEvent) => void;
   /** Multi-select: fires whenever the selection changes (add, remove, or create). */
   onchange?: (selected: string[]) => void;
+  /** @deprecated Use `onchange` instead. */
+  onChange?: (selected: string[]) => void;
   /** Multi-select: fires when a value is added. */
   onadd?: (value: string) => void;
+  /** @deprecated Use `onadd` instead. */
+  onAdd?: (value: string) => void;
   /** Multi-select: fires when a value is removed. */
   onremove?: (value: string) => void;
+  /** @deprecated Use `onremove` instead. */
+  onRemove?: (value: string) => void;
   /** Fires when the create row is chosen, with the trimmed query. */
   oncreate?: (value: string) => void;
+  /** @deprecated Use `oncreate` instead. */
+  onCreate?: (value: string) => void;
 };

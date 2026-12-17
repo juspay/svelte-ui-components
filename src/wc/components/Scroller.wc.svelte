@@ -17,7 +17,8 @@
       scrollerAriaLabel: { type: 'String', attribute: 'aria-label' },
       onscrollposition: { type: 'Object' },
       arrowPrevious: { type: 'Object' },
-      arrowNext: { type: 'Object' }
+      arrowNext: { type: 'Object' },
+      onScrollPosition: { type: 'Object' }
     }
   }}
 />

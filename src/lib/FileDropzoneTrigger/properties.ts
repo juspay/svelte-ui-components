@@ -36,4 +36,6 @@ export type FileDropzoneTriggerEventProperties = {
    * Compact never renders a button.
    */
   onclick?: () => void;
+  /** @deprecated Use `onclick` instead. */
+  onClick?: () => void;
 };

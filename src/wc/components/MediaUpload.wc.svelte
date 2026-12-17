@@ -26,7 +26,10 @@
       classes: { type: 'String' },
       onchange: { type: 'Object' },
       onremove: { type: 'Object' },
-      onerror: { type: 'Object' }
+      onerror: { type: 'Object' },
+      onFilesChange: { type: 'Object' },
+      onRemove: { type: 'Object' },
+      onRejected: { type: 'Object' }
     }
   }}
 />

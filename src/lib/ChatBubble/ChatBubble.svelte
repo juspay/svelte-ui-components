@@ -6,6 +6,7 @@
   import closeSvg from '#lib/assets/close.svg?raw';
   import type { ResizeEdge } from '../Resizable/properties';
   import type { BubbleDrag, ChatBubbleProperties } from './properties';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     open = $bindable(false),
@@ -27,12 +28,31 @@
     expanded = $bindable(false),
     expandedPanelWidth = $bindable(600),
     expandedPanelHeight = $bindable(760),
-    onopen,
-    onclose,
-    ontoggle,
+    onopen: onopenProp,
+    onOpen: onOpenLegacy,
+    onclose: oncloseProp,
+    onClose: onCloseLegacy,
+    ontoggle: ontoggleProp,
+    onToggle: onToggleLegacy,
     testId,
     classes
   }: ChatBubbleProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onopen = $derived(
+    resolveDeprecatedProp('ChatBubble', 'onOpen', 'onopen', onOpenLegacy, onopenProp)
+  );
+  const onclose = $derived(
+    resolveDeprecatedProp('ChatBubble', 'onClose', 'onclose', onCloseLegacy, oncloseProp)
+  );
+  const ontoggle = $derived(
+    resolveDeprecatedProp('ChatBubble', 'onToggle', 'ontoggle', onToggleLegacy, ontoggleProp)
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onopen, onclose, ontoggle);
+  });
 
   const DRAG_THRESHOLD = 4;
 

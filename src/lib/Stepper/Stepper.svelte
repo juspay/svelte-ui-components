@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { StepperProperties, StepStatus } from './properties';
   import Step from './Step.svelte';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     steps,
@@ -10,8 +11,46 @@
     testId,
     suppressRoleAndTabindex,
     suppressContainerTestId,
-    onhandlestepclick
+    onhandlestepclick: onhandlestepclickProp,
+    onstepclick: onstepclickLegacy,
+    onStepClick: onStepClickLegacy,
+    onhandleStepClick: onhandleStepClickLegacy,
+    onHandleStepClick: onHandleStepClickLegacy
   }: StepperProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onhandlestepclick = $derived(
+    resolveDeprecatedProp(
+      'Stepper',
+      'onHandleStepClick',
+      'onhandlestepclick',
+      onHandleStepClickLegacy,
+      resolveDeprecatedProp(
+        'Stepper',
+        'onhandleStepClick',
+        'onhandlestepclick',
+        onhandleStepClickLegacy,
+        resolveDeprecatedProp(
+          'Stepper',
+          'onStepClick',
+          'onhandlestepclick',
+          onStepClickLegacy,
+          resolveDeprecatedProp(
+            'Stepper',
+            'onstepclick',
+            'onhandlestepclick',
+            onstepclickLegacy,
+            onhandlestepclickProp
+          )
+        )
+      )
+    )
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onhandlestepclick);
+  });
 
   const resolveStatus = (stepIndex: number, explicitStatus: StepStatus | null): StepStatus => {
     if (explicitStatus !== null) {

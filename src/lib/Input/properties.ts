@@ -192,8 +192,12 @@ export type OptionalInputProperties = {
   debounceMs?: number;
   /** When set, the leftIcon becomes a focusable button invoking this handler. */
   onlefticonclick?: () => void;
+  /** @deprecated Use `onlefticonclick` instead. */
+  onLeftIconClick?: () => void;
   /** When set, the rightIcon becomes a focusable button invoking this handler. */
   onrighticonclick?: () => void;
+  /** @deprecated Use `onrighticonclick` instead. */
+  onRightIconClick?: () => void;
   /** Accessible label for the clickable leftIcon button (defaults to a generic label). */
   leftIconLabel?: string;
   /** Accessible label for the clickable rightIcon button (defaults to a generic label). */
@@ -219,11 +223,27 @@ export type OptionalInputProperties = {
 
 export type InputEventProperties = {
   oninput?: (value: string, event: Event) => void;
+  /** @deprecated Use `oninput` instead. */
+  onInput?: (value: string, event: Event) => void;
   onfocus?: (event: FocusEvent) => void;
+  /** @deprecated Use `onfocus` instead. */
+  onFocus?: (event: FocusEvent) => void;
   onfocusout?: (event: FocusEvent) => void;
+  /** @deprecated Use `onfocusout` instead. */
+  onFocusout?: (event: FocusEvent) => void;
   onblur?: (event: FocusEvent) => void;
+  /** @deprecated Use `onblur` instead. */
+  onBlur?: (event: FocusEvent) => void;
   onpaste?: (event: ClipboardEvent) => void;
+  /** @deprecated Use `onpaste` instead. */
+  onPaste?: (event: ClipboardEvent) => void;
   onclick?: (event: MouseEvent) => void;
+  /** @deprecated Use `onclick` instead. */
+  onClick?: (event: MouseEvent) => void;
   onstatechange?: (state: ValidationState) => void;
+  /** @deprecated Use `onstatechange` instead. */
+  onStateChange?: (state: ValidationState) => void;
   onkeydown?: (event: KeyboardEvent) => void;
+  /** @deprecated Use `onkeydown` instead. */
+  onKeyDown?: (event: KeyboardEvent) => void;
 };

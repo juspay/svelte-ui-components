@@ -25,7 +25,10 @@
       onrowselect: { type: 'Object' },
       onsettled: { type: 'Object' },
       collapseDelayMs: { type: 'Object', attribute: 'collapse-delay-ms' },
-      ontoggle: { type: 'Object' }
+      ontoggle: { type: 'Object' },
+      onToggle: { type: 'Object' },
+      onRowSelect: { type: 'Object' },
+      onSettled: { type: 'Object' }
     }
   }}
 />

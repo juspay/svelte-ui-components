@@ -28,6 +28,12 @@ export type OptionalContextMenuProperties = {
 
 export type ContextMenuEventProperties = {
   onselect?: (item: ContextMenuItem) => void;
+  /** @deprecated Use `onselect` instead. */
+  onSelect?: (item: ContextMenuItem) => void;
   onopen?: () => void;
+  /** @deprecated Use `onopen` instead. */
+  onOpen?: () => void;
   onclose?: () => void;
+  /** @deprecated Use `onclose` instead. */
+  onClose?: () => void;
 };

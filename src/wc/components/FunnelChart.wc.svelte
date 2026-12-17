@@ -25,7 +25,9 @@
       classes: { type: 'String' },
       empty: { type: 'Object' },
       onstageclick: { type: 'Object' },
-      onstagehover: { type: 'Object' }
+      onstagehover: { type: 'Object' },
+      onStageClick: { type: 'Object' },
+      onStageHover: { type: 'Object' }
     }
   }}
 />

@@ -43,4 +43,6 @@ export type OptionalScrollerProperties = {
 
 export type ScrollerEventProperties = {
   onscrollposition?: (position: ScrollPosition) => void;
+  /** @deprecated Use `onscrollposition` instead. */
+  onScrollPosition?: (position: ScrollPosition) => void;
 };

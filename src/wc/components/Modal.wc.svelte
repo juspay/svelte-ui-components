@@ -56,7 +56,18 @@
       // `ariaDescribedByElements` and `ariaDescription` exist), so the plain name
       // is safe and forwards straight through `...props` to the panel. The id is
       // resolved inside the shadow root, see ModalProperties.ariaDescribedby.
-      ariaDescribedby: { type: 'String', attribute: 'aria-describedby' }
+      ariaDescribedby: { type: 'String', attribute: 'aria-describedby' },
+      onClose: { type: 'Object' },
+      onheaderRightImageClick: { type: 'Object' },
+      onHeaderRightImageClick: { type: 'Object' },
+      onheaderLeftImageClick: { type: 'Object' },
+      onHeaderLeftImageClick: { type: 'Object' },
+      onprimaryButtonClick: { type: 'Object' },
+      onPrimaryButtonClick: { type: 'Object' },
+      onsecondaryButtonClick: { type: 'Object' },
+      onSecondaryButtonClick: { type: 'Object' },
+      onoverlayClick: { type: 'Object' },
+      onOverlayClick: { type: 'Object' }
     }
   }}
 />

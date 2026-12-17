@@ -5,6 +5,7 @@
   import chevronLeftSvg from '#lib/assets/chevron-left.svg?raw';
   import chevronRightSvg from '#lib/assets/chevron-right.svg?raw';
   import Button from '../Button/Button.svelte';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     value = $bindable(null),
@@ -19,12 +20,43 @@
     testId,
     previousMonthIcon,
     nextMonthIcon,
-    onselect,
-    onrangeselect,
-    onmonthchange,
+    onselect: onselectProp,
+    onSelect: onSelectLegacy,
+    onrangeselect: onrangeselectProp,
+    onRangeSelect: onRangeSelectLegacy,
+    onmonthchange: onmonthchangeProp,
+    onMonthChange: onMonthChangeLegacy,
     classes,
     initialMonth = null
   }: CalendarProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onselect = $derived(
+    resolveDeprecatedProp('Calendar', 'onSelect', 'onselect', onSelectLegacy, onselectProp)
+  );
+  const onrangeselect = $derived(
+    resolveDeprecatedProp(
+      'Calendar',
+      'onRangeSelect',
+      'onrangeselect',
+      onRangeSelectLegacy,
+      onrangeselectProp
+    )
+  );
+  const onmonthchange = $derived(
+    resolveDeprecatedProp(
+      'Calendar',
+      'onMonthChange',
+      'onmonthchange',
+      onMonthChangeLegacy,
+      onmonthchangeProp
+    )
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onselect, onrangeselect, onmonthchange);
+  });
 
   type DayInfo = {
     date: Date;

@@ -87,4 +87,6 @@ export type OptionalCheckboxProperties = {
 
 export type CheckboxEventProperties = {
   onclick?: (checked: boolean) => void;
+  /** @deprecated Use `onclick` instead. */
+  onClick?: (checked: boolean) => void;
 };

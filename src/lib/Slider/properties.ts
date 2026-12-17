@@ -57,5 +57,9 @@ export type OptionalSliderProperties = {
 
 export type SliderEventProperties = {
   onchange?: (value: number) => void;
+  /** @deprecated Use `onchange` instead. */
+  onChange?: (value: number) => void;
   oninput?: (value: number) => void;
+  /** @deprecated Use `oninput` instead. */
+  onInput?: (value: number) => void;
 };

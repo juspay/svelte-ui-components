@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { PaginationProperties } from './properties';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     totalPages,
@@ -7,14 +8,35 @@
     siblingCount = 1,
     disabled = false,
     testId,
-    onchange,
+    onchange: onchangeProp,
+    onChange: onChangeLegacy,
     classes,
     ariaLabel = 'Pagination',
     hasMore = false,
     prevButtonTestId,
     nextButtonTestId,
-    onloadmore
+    onloadmore: onloadmoreProp,
+    onLoadMore: onLoadMoreLegacy
   }: PaginationProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onchange = $derived(
+    resolveDeprecatedProp('Pagination', 'onChange', 'onchange', onChangeLegacy, onchangeProp)
+  );
+  const onloadmore = $derived(
+    resolveDeprecatedProp(
+      'Pagination',
+      'onLoadMore',
+      'onloadmore',
+      onLoadMoreLegacy,
+      onloadmoreProp
+    )
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onchange, onloadmore);
+  });
 
   function generatePages(total: number, current: number, siblings: number): (number | '...')[] {
     const pages: (number | '...')[] = [];

@@ -78,6 +78,12 @@
     { name: 'text-overflow-visible' },
     {
       name: 'legacy-show-loader-default',
+      actions: [['click', 'button.button-el', { force: true }]],
+      knownDifference:
+        'showLoader without a loaderType disables the button again, as in 1.x and 2.x; 4.57.20 ignored it unless legacyLoaderDisables was passed'
+    },
+    {
+      name: 'legacy-show-loader-opt-out',
       actions: [['click', 'button.button-el', { force: true }]]
     },
     {
@@ -336,6 +342,8 @@
   </div>
 {:else if name === 'legacy-show-loader-default'}
   <Button text="Pay" showLoader onclick={log('onclick')} />
+{:else if name === 'legacy-show-loader-opt-out'}
+  <Button text="Pay" showLoader legacyLoaderDisables={false} onclick={log('onclick')} />
 {:else if name === 'legacy-show-loader-opt-in-null-type'}
   <Button text="Pay" showLoader loaderType={null} legacyLoaderDisables onclick={log('onclick')} />
 {:else if name === 'legacy-show-loader-opt-in-no-type'}

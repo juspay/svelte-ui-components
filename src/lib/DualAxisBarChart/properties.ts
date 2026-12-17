@@ -183,4 +183,6 @@ export type DualAxisBarChartEventProperties = {
    * Receives the category index and the full tooltip context for that category.
    */
   onbarclick?: (event: { categoryIndex: number; context: DualAxisTooltipContext }) => void;
+  /** @deprecated Use `onbarclick` instead. */
+  onBarClick?: (event: { categoryIndex: number; context: DualAxisTooltipContext }) => void;
 };

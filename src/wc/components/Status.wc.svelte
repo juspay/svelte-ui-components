@@ -13,7 +13,9 @@
       icon: { type: 'Object' },
       descriptionSnippet: { type: 'Object' },
       testId: { type: 'String', attribute: 'test-id' },
-      onbuttonclick: { type: 'Object' }
+      onbuttonclick: { type: 'Object' },
+      onbuttonClick: { type: 'Object' },
+      onButtonClick: { type: 'Object' }
     }
   }}
 />

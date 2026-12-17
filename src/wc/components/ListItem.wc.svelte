@@ -31,7 +31,17 @@
       onrightimageclick: { type: 'Object' },
       oncentertextclick: { type: 'Object' },
       onitemclick: { type: 'Object' },
-      ontopsectionclick: { type: 'Object' }
+      ontopsectionclick: { type: 'Object' },
+      onleftImageClick: { type: 'Object' },
+      onLeftImageClick: { type: 'Object' },
+      onrightImageClick: { type: 'Object' },
+      onRightImageClick: { type: 'Object' },
+      oncenterTextClick: { type: 'Object' },
+      onCenterTextClick: { type: 'Object' },
+      onitemClick: { type: 'Object' },
+      onItemClick: { type: 'Object' },
+      ontopSectionClick: { type: 'Object' },
+      onTopSectionClick: { type: 'Object' }
     }
   }}
 />

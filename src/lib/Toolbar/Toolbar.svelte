@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { ToolbarProperties } from './properties';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     showBackButton = true,
@@ -17,11 +18,35 @@
     rightContent,
     additionalContent,
     classes,
-    onbackclick,
+    onbackclick: onbackclickProp,
+    onbackClick: onbackClickLegacy,
+    onBackClick: onBackClickLegacy,
     onkeydown,
     testId,
     headingTestId
   }: ToolbarProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onbackclick = $derived(
+    resolveDeprecatedProp(
+      'Toolbar',
+      'onBackClick',
+      'onbackclick',
+      onBackClickLegacy,
+      resolveDeprecatedProp(
+        'Toolbar',
+        'onbackClick',
+        'onbackclick',
+        onbackClickLegacy,
+        onbackclickProp
+      )
+    )
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onbackclick);
+  });
 
   // Same validation `Sheet`'s `headingLevel` already applies: through a web
   // component, an untyped attribute reaches this as anything, and a getter

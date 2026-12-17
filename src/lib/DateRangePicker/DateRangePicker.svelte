@@ -25,6 +25,7 @@
     parseDateDisplay,
     toMinutesOfDay
   } from './timeUtils';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   const clockSvg =
     '<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.5V8l2.25 1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -64,13 +65,62 @@
     initialPresetLabel,
     compareTrigger,
     openCompare = $bindable(false),
-    onapply,
-    onapplysingle,
-    onapplycompare,
-    oncancel,
-    onopentoggle,
-    onclear
+    onapply: onapplyProp,
+    onApply: onApplyLegacy,
+    onapplysingle: onapplysingleProp,
+    onApplySingle: onApplySingleLegacy,
+    onapplycompare: onapplycompareProp,
+    onApplyCompare: onApplyCompareLegacy,
+    oncancel: oncancelProp,
+    onCancel: onCancelLegacy,
+    onopentoggle: onopentoggleProp,
+    onOpenToggle: onOpenToggleLegacy,
+    onclear: onclearProp,
+    onClear: onClearLegacy
   }: DateRangePickerProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onapply = $derived(
+    resolveDeprecatedProp('DateRangePicker', 'onApply', 'onapply', onApplyLegacy, onapplyProp)
+  );
+  const onapplysingle = $derived(
+    resolveDeprecatedProp(
+      'DateRangePicker',
+      'onApplySingle',
+      'onapplysingle',
+      onApplySingleLegacy,
+      onapplysingleProp
+    )
+  );
+  const onapplycompare = $derived(
+    resolveDeprecatedProp(
+      'DateRangePicker',
+      'onApplyCompare',
+      'onapplycompare',
+      onApplyCompareLegacy,
+      onapplycompareProp
+    )
+  );
+  const oncancel = $derived(
+    resolveDeprecatedProp('DateRangePicker', 'onCancel', 'oncancel', onCancelLegacy, oncancelProp)
+  );
+  const onopentoggle = $derived(
+    resolveDeprecatedProp(
+      'DateRangePicker',
+      'onOpenToggle',
+      'onopentoggle',
+      onOpenToggleLegacy,
+      onopentoggleProp
+    )
+  );
+  const onclear = $derived(
+    resolveDeprecatedProp('DateRangePicker', 'onClear', 'onclear', onClearLegacy, onclearProp)
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onapply, onapplysingle, onapplycompare, oncancel, onopentoggle, onclear);
+  });
 
   const isDualMonth: boolean = $derived(
     typeof dualMonth === 'boolean' ? dualMonth : mode === 'range'

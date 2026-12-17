@@ -65,5 +65,9 @@ export type CommandMenuEventProperties = {
   /** Fires on user input and when closing resets a non-empty query. */
   onquerychange?: (query: string) => void;
   onselect?: (item: CommandItem) => void;
+  /** @deprecated Use `onselect` instead. */
+  onSelect?: (item: CommandItem) => void;
   onclose?: () => void;
+  /** @deprecated Use `onclose` instead. */
+  onClose?: () => void;
 };

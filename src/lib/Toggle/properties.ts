@@ -58,4 +58,6 @@ export type OptionalToggleProperties = {
 
 export type ToggleEventProperties = {
   onclick?: (checked: boolean) => void;
+  /** @deprecated Use `onclick` instead. */
+  onClick?: (checked: boolean) => void;
 };

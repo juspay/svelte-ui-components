@@ -1,13 +1,15 @@
 <script lang="ts">
   import type { ImgProperties } from './properties';
   import { paintWithCurrentColor } from './currentColor';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     unstyled = false,
     src,
     alt,
     fallback,
-    onerror,
+    onerror: onerrorProp,
+    onError: onErrorLegacy,
     onimageerror,
     onload,
     classes,
@@ -19,6 +21,16 @@
     nativeAttrs,
     element = $bindable()
   }: ImgProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onerror = $derived(
+    resolveDeprecatedProp('Img', 'onError', 'onerror', onErrorLegacy, onerrorProp)
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onerror);
+  });
 
   let currentSrc = $derived(src);
   // Per-source failure marker: when inlining a given URL fails we fall back to

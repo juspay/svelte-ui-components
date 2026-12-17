@@ -129,6 +129,8 @@ export type OptionalTypewriterTextProperties = {
    * follow the reveal, or show how far along it is. Not called when omitted.
    */
   onprogress?: (progress: TypewriterProgress) => void;
+  /** @deprecated Use `onprogress` instead. */
+  onProgress?: (progress: TypewriterProgress) => void;
   /**
    * Render each revealed character yourself — highlight a token, wrap a number — instead
    * of the plain text node. Ignored when markdown is true or renderText is set, since

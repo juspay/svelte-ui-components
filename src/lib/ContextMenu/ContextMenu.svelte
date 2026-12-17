@@ -4,6 +4,7 @@
   import { getActiveElement } from '../_interaction/focus';
   import { tokenizedFly } from '../Animations/tokenizedFly';
   import type { ContextMenuProperties, ContextMenuItem } from './properties';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     items,
@@ -11,11 +12,30 @@
     maxHeight = '240px',
     testId,
     children,
-    onselect,
-    onopen,
-    onclose,
+    onselect: onselectProp,
+    onSelect: onSelectLegacy,
+    onopen: onopenProp,
+    onOpen: onOpenLegacy,
+    onclose: oncloseProp,
+    onClose: onCloseLegacy,
     classes
   }: ContextMenuProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onselect = $derived(
+    resolveDeprecatedProp('ContextMenu', 'onSelect', 'onselect', onSelectLegacy, onselectProp)
+  );
+  const onopen = $derived(
+    resolveDeprecatedProp('ContextMenu', 'onOpen', 'onopen', onOpenLegacy, onopenProp)
+  );
+  const onclose = $derived(
+    resolveDeprecatedProp('ContextMenu', 'onClose', 'onclose', onCloseLegacy, oncloseProp)
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onselect, onopen, onclose);
+  });
 
   let menuEl: HTMLDivElement | null = $state(null);
   let containerEl: HTMLDivElement | null = $state(null);

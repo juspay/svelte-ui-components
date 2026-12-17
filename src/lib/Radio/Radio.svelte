@@ -2,6 +2,7 @@
   import FieldMessage from '../_field/FieldMessage.svelte';
   import { describeField } from '../_field/description';
   import type { RadioProperties } from './properties';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     name,
@@ -10,7 +11,8 @@
     text = '',
     disabled = false,
     testId,
-    onchange,
+    onchange: onchangeProp,
+    onChange: onChangeLegacy,
     classes,
     required = false,
     form,
@@ -18,6 +20,16 @@
     infoMessage,
     invalid = false
   }: RadioProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onchange = $derived(
+    resolveDeprecatedProp('Radio', 'onChange', 'onchange', onChangeLegacy, onchangeProp)
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onchange);
+  });
 
   /* The control and the text that explains it were never linked: a screen-reader
      user reaching this control heard its name and nothing about why it was

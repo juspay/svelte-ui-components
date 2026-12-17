@@ -23,5 +23,7 @@ export type OptionalChatHeaderProperties = {
 
 export type ChatHeaderEventProperties = {
   onclose?: () => void;
+  /** @deprecated Use `onclose` instead. */
+  onClose?: () => void;
   onexpandchange?: (expanded: boolean) => void;
 };

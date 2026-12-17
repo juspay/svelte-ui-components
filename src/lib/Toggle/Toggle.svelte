@@ -4,6 +4,7 @@
   import { watchSettledFormReset } from '../_field/form-reset';
   import { describeField } from '../_field/description';
   import type { ToggleProperties } from './properties';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     checked = $bindable(false),
@@ -15,7 +16,8 @@
     ariaLabel,
     inputRole,
     ariaLabelledby,
-    onclick,
+    onclick: onclickProp,
+    onClick: onClickLegacy,
     name,
     value,
     required = false,
@@ -24,6 +26,16 @@
     infoMessage,
     invalid = false
   }: ToggleProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onclick = $derived(
+    resolveDeprecatedProp('Toggle', 'onClick', 'onclick', onClickLegacy, onclickProp)
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onclick);
+  });
 
   // Stable across hydration so the hidden input stays named and text remains clickable.
   const generatedId = $props.id();

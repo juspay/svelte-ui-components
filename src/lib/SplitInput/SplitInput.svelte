@@ -5,6 +5,7 @@
   import Input from '#lib/Input/Input.svelte';
   import { resolveFieldName } from './field-name';
   import type { FieldConfig, SplitInputProperties } from './properties';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     values = $bindable([]),
@@ -20,10 +21,35 @@
     errorMessage,
     infoMessage,
     invalid = false,
-    onchange,
-    oninput,
-    oncomplete
+    onchange: onchangeProp,
+    onChange: onChangeLegacy,
+    oninput: oninputProp,
+    onInput: onInputLegacy,
+    oncomplete: oncompleteProp,
+    onComplete: onCompleteLegacy
   }: SplitInputProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onchange = $derived(
+    resolveDeprecatedProp('SplitInput', 'onChange', 'onchange', onChangeLegacy, onchangeProp)
+  );
+  const oninput = $derived(
+    resolveDeprecatedProp('SplitInput', 'onInput', 'oninput', onInputLegacy, oninputProp)
+  );
+  const oncomplete = $derived(
+    resolveDeprecatedProp(
+      'SplitInput',
+      'onComplete',
+      'oncomplete',
+      onCompleteLegacy,
+      oncompleteProp
+    )
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onchange, oninput, oncomplete);
+  });
 
   /* "That code is not right" is a fact about the whole code, not about the box
      the caret happens to be in, so the description belongs on the group -- and

@@ -14,7 +14,8 @@
       variableDelay: { type: 'Object' },
       resolveDelay: { type: 'Object' },
       renderCharacter: { type: 'Object' },
-      onprogress: { type: 'Object' }
+      onprogress: { type: 'Object' },
+      onProgress: { type: 'Object' }
     }
   }}
 />

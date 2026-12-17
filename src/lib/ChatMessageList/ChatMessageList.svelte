@@ -7,6 +7,7 @@
   import type { ChatMessageData } from '../Chat/types';
   import type { ChatMessageFeedback } from '../ChatMessage/properties';
   import type { ChatMessageListProperties } from './properties';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   const NEAR_BOTTOM_THRESHOLD = 80;
 
@@ -24,13 +25,44 @@
     jumpLabel = 'Jump to latest',
     jumpIcon,
     allowCopy = false,
-    onscrollstate,
-    onretry,
-    onfeedback,
+    onscrollstate: onscrollstateProp,
+    onScrollState: onScrollStateLegacy,
+    onretry: onretryProp,
+    onRetry: onRetryLegacy,
+    onfeedback: onfeedbackProp,
+    onFeedback: onFeedbackLegacy,
     testId,
     classes,
     ariaLabel = 'Conversation messages'
   }: ChatMessageListProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onscrollstate = $derived(
+    resolveDeprecatedProp(
+      'ChatMessageList',
+      'onScrollState',
+      'onscrollstate',
+      onScrollStateLegacy,
+      onscrollstateProp
+    )
+  );
+  const onretry = $derived(
+    resolveDeprecatedProp('ChatMessageList', 'onRetry', 'onretry', onRetryLegacy, onretryProp)
+  );
+  const onfeedback = $derived(
+    resolveDeprecatedProp(
+      'ChatMessageList',
+      'onFeedback',
+      'onfeedback',
+      onFeedbackLegacy,
+      onfeedbackProp
+    )
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onscrollstate, onretry, onfeedback);
+  });
 
   let listEl: HTMLElement | null = $state(null);
   let innerEl: HTMLElement | null = $state(null);

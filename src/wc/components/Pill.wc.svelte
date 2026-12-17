@@ -20,7 +20,8 @@
       classes: { type: 'String' },
       onclick: { type: 'Object' },
       ondismiss: { type: 'Object' },
-      attrs: { type: 'Object' }
+      attrs: { type: 'Object' },
+      onDismiss: { type: 'Object' }
     }
   }}
 />

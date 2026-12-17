@@ -16,6 +16,7 @@
     HITLResponse,
     HITLSection
   } from './properties';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   // What an extra action or an answer adds to the settled event;
   // confirm/cancel add nothing.
@@ -35,7 +36,8 @@
     details,
     functionArguments,
     hiddenKeys,
-    onconfirm,
+    onconfirm: onconfirmProp,
+    onConfirm: onConfirmLegacy,
     confirmLabel = 'Confirm',
     confirmDisabled = false,
     cancelLabel = 'Cancel',
@@ -48,7 +50,8 @@
     isMicMuted = false,
     // The resolver this replaced defaulted to null, and the call sites test for
     // exactly null before awaiting it.
-    onmictoggle = null,
+    onmictoggle: onmictoggleProp,
+    onMicToggle: onMicToggleLegacy,
     isHistoryMode = false,
     initialState = null,
     approvedIcon,
@@ -73,6 +76,25 @@
     children,
     classes
   }: HITLProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onconfirm = $derived(
+    resolveDeprecatedProp('HITL', 'onConfirm', 'onconfirm', onConfirmLegacy, onconfirmProp)
+  );
+  const onmictoggle = $derived(
+    resolveDeprecatedProp(
+      'HITL',
+      'onMicToggle',
+      'onmictoggle',
+      onMicToggleLegacy,
+      onmictoggleProp
+    ) ?? null
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onconfirm, onmictoggle);
+  });
 
   const DEFAULT_HIDDEN_KEYS = [
     'action',

@@ -124,6 +124,8 @@ export type MediaPlayerEventProperties = {
   onplay?: (event: Event) => void;
   onpause?: (event: Event) => void;
   onvolumechange?: (muted: boolean) => void;
+  /** @deprecated Use `onvolumechange` instead. */
+  onVolumeChange?: (muted: boolean) => void;
   /**
    * The viewer showed or hid the captions, through the toggle or the browser's own menu.
    * Carries the state it is now in. Does not fire for a host's own `captionsVisible`

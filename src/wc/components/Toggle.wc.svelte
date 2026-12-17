@@ -20,7 +20,8 @@
       name: { type: 'String', reflect: true },
       value: { type: 'String', reflect: true },
       required: { type: 'Boolean', reflect: true },
-      form: { type: 'String', reflect: true }
+      form: { type: 'String', reflect: true },
+      onClick: { type: 'Object' }
     }
   }}
 />

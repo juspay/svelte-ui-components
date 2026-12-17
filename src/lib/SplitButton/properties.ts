@@ -27,4 +27,6 @@ export type OptionalSplitButtonProperties = {
 export type SplitButtonEventProperties = {
   onclick?: (event: MouseEvent) => void;
   onselect?: (item: MenuItem) => void;
+  /** @deprecated Use `onselect` instead. */
+  onSelect?: (item: MenuItem) => void;
 };

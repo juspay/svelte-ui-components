@@ -36,6 +36,7 @@
   import type { TooltipAnchor } from '#lib/_chart/types.js';
   import { pointerPositionIn, dismissOnOutsidePointerDown } from '#lib/_chart/interactions.js';
   import { SvelteMap, SvelteSet } from 'svelte/reactivity';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   // ── Per-instance uid prefix for <defs> ids (A1-3) ─────────────
   // `$props.id()` is unique per component instance and identical on server and
@@ -86,7 +87,8 @@
     tooltipSnippet,
     empty,
     renderOverlay,
-    onchartready,
+    onchartready: onchartreadyProp,
+    onChartReady: onChartReadyLegacy,
     highlightedIndex = null,
     normaliseToFirstPoint = false,
     topN,
@@ -95,13 +97,37 @@
     interactiveLegend = false,
     hideLegendBelow = 360,
     tooltipPortal = false,
-    onbarclick,
-    onbarhover,
+    onbarclick: onbarclickProp,
+    onBarClick: onBarClickLegacy,
+    onbarhover: onbarhoverProp,
+    onBarHover: onBarHoverLegacy,
     ariaLabel,
     ariaDescription,
     testId,
     classes
   }: BarChartProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onchartready = $derived(
+    resolveDeprecatedProp(
+      'BarChart',
+      'onChartReady',
+      'onchartready',
+      onChartReadyLegacy,
+      onchartreadyProp
+    )
+  );
+  const onbarclick = $derived(
+    resolveDeprecatedProp('BarChart', 'onBarClick', 'onbarclick', onBarClickLegacy, onbarclickProp)
+  );
+  const onbarhover = $derived(
+    resolveDeprecatedProp('BarChart', 'onBarHover', 'onbarhover', onBarHoverLegacy, onbarhoverProp)
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onchartready, onbarclick, onbarhover);
+  });
 
   // ── State ──────────────────────────────────────────────────────
 

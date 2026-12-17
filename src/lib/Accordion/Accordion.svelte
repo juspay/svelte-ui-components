@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { AccordionProperties } from './properties';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     native = false,
@@ -10,7 +11,8 @@
     expand = $bindable(false),
     children,
     trigger,
-    ontoggle,
+    ontoggle: ontoggleProp,
+    onToggle: onToggleLegacy,
     triggerClasses,
     classes,
     testId,
@@ -18,6 +20,16 @@
     panelId,
     lazy = false
   }: AccordionProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const ontoggle = $derived(
+    resolveDeprecatedProp('Accordion', 'onToggle', 'ontoggle', onToggleLegacy, ontoggleProp)
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(ontoggle);
+  });
 
   /* The trigger and the panel are siblings, not ancestor/descendant, so nothing in the
      markup tells assistive technology which region the trigger's aria-expanded refers to.

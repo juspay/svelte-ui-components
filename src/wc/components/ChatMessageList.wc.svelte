@@ -21,7 +21,10 @@
       classes: { type: 'String' },
       chatMessageListAriaLabel: { type: 'String', attribute: 'aria-label', reflect: true },
       onretry: { type: 'Object' },
-      onfeedback: { type: 'Object' }
+      onfeedback: { type: 'Object' },
+      onScrollState: { type: 'Object' },
+      onRetry: { type: 'Object' },
+      onFeedback: { type: 'Object' }
     }
   }}
 />

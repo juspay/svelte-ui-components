@@ -63,6 +63,10 @@ export type ToolbarProperties = ToolbarEventProperties & {
 
 export type ToolbarEventProperties = {
   onbackclick?: () => void;
+  /** @deprecated Use `onbackclick` instead. */
+  onBackClick?: () => void;
+  /** @deprecated Use `onbackclick` instead. */
+  onbackClick?: () => void;
   onkeydown?: (event: KeyboardEvent) => void;
 };
 

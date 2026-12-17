@@ -14,7 +14,9 @@
       infoMessage: { type: 'String', attribute: 'info-message' },
       invalid: { type: 'Boolean', reflect: true },
       onchange: { type: 'Object' },
-      oninput: { type: 'Object' }
+      oninput: { type: 'Object' },
+      onChange: { type: 'Object' },
+      onInput: { type: 'Object' }
     }
   }}
 />

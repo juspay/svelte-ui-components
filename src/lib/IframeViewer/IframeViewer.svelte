@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte';
   import type { IframeViewerProperties } from './properties';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     unstyled = false,
@@ -20,8 +21,25 @@
     testId,
     classes,
     // Called unguarded below, so it keeps the no-op default the resolver gave it.
-    onmessage = () => {}
+    onmessage: onmessageProp,
+    onMessage: onMessageLegacy
   }: IframeViewerProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onmessage = $derived(
+    resolveDeprecatedProp(
+      'IframeViewer',
+      'onMessage',
+      'onmessage',
+      onMessageLegacy,
+      onmessageProp
+    ) ?? (() => {})
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onmessage);
+  });
 
   let iframeEl = $state<HTMLIFrameElement | null>(null);
   const assignFrameElement = (node: HTMLIFrameElement | null) => {

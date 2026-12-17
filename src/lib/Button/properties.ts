@@ -81,9 +81,10 @@ export type OptionalButtonProperties = {
    */
   loaderType?: LoaderType | null;
   /**
-   * Opt in to 1.x behaviour for `showLoader` without a `loaderType` (unset or `null`): the
-   * button is disabled, without a spinner and without dimming. Defaults to `false`, where such a
-   * `showLoader` has no effect. For consumers moving from 1.x.
+   * 1.x and 2.x behaviour for `showLoader` without a `loaderType` (unset or `null`): the
+   * button is disabled, without a spinner and without dimming. Defaults to `true`, so an
+   * upgrading consumer keeps it. Pass `false` for the 4.0 to 4.65 behaviour, where such a
+   * `showLoader` has no effect.
    */
   legacyLoaderDisables?: boolean;
   /**

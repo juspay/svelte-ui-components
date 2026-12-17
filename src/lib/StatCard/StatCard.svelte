@@ -5,6 +5,7 @@
   import CheckListItem from '../CheckListItem/CheckListItem.svelte';
   import AnimatedNumber from '../AnimatedNumber/AnimatedNumber.svelte';
   import { isAnimatableMetric } from './metric';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     title,
@@ -27,8 +28,25 @@
     testId,
     classes,
     onclick,
-    oncheckboxchange
+    oncheckboxchange: oncheckboxchangeProp,
+    onCheckboxChange: onCheckboxChangeLegacy
   }: StatCardProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const oncheckboxchange = $derived(
+    resolveDeprecatedProp(
+      'StatCard',
+      'onCheckboxChange',
+      'oncheckboxchange',
+      onCheckboxChangeLegacy,
+      oncheckboxchangeProp
+    )
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(oncheckboxchange);
+  });
 
   const isInteractive = $derived(typeof onclick === 'function');
   let actionButton: HTMLButtonElement | null = $state(null);

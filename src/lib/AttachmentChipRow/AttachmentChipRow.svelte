@@ -4,6 +4,7 @@
   import Scroller from '../Scroller/Scroller.svelte';
   import { tooltip } from '../Tooltip/tooltip-action';
   import type { AttachmentChipRowProperties } from './properties';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   /**
    * The pending-attachment strip above a chat composer: image thumbnails, video
@@ -15,12 +16,18 @@
     images = [],
     files = [],
     videos = [],
-    onremoveimage,
-    onremovefile,
-    onremovevideo,
-    onopenimage,
-    onopenvideo,
-    onopenfile,
+    onremoveimage: onremoveimageProp,
+    onRemoveImage: onRemoveImageLegacy,
+    onremovefile: onremovefileProp,
+    onRemoveFile: onRemoveFileLegacy,
+    onremovevideo: onremovevideoProp,
+    onRemoveVideo: onRemoveVideoLegacy,
+    onopenimage: onopenimageProp,
+    onOpenImage: onOpenImageLegacy,
+    onopenvideo: onopenvideoProp,
+    onOpenVideo: onOpenVideoLegacy,
+    onopenfile: onopenfileProp,
+    onOpenFile: onOpenFileLegacy,
     imageTooltip,
     videoTooltip,
     removeIcon,
@@ -29,6 +36,74 @@
     classes,
     ariaLabel = 'Pending attachments'
   }: AttachmentChipRowProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onremoveimage = $derived(
+    resolveDeprecatedProp(
+      'AttachmentChipRow',
+      'onRemoveImage',
+      'onremoveimage',
+      onRemoveImageLegacy,
+      onremoveimageProp
+    )
+  );
+  const onremovefile = $derived(
+    resolveDeprecatedProp(
+      'AttachmentChipRow',
+      'onRemoveFile',
+      'onremovefile',
+      onRemoveFileLegacy,
+      onremovefileProp
+    )
+  );
+  const onremovevideo = $derived(
+    resolveDeprecatedProp(
+      'AttachmentChipRow',
+      'onRemoveVideo',
+      'onremovevideo',
+      onRemoveVideoLegacy,
+      onremovevideoProp
+    )
+  );
+  const onopenimage = $derived(
+    resolveDeprecatedProp(
+      'AttachmentChipRow',
+      'onOpenImage',
+      'onopenimage',
+      onOpenImageLegacy,
+      onopenimageProp
+    )
+  );
+  const onopenvideo = $derived(
+    resolveDeprecatedProp(
+      'AttachmentChipRow',
+      'onOpenVideo',
+      'onopenvideo',
+      onOpenVideoLegacy,
+      onopenvideoProp
+    )
+  );
+  const onopenfile = $derived(
+    resolveDeprecatedProp(
+      'AttachmentChipRow',
+      'onOpenFile',
+      'onopenfile',
+      onOpenFileLegacy,
+      onopenfileProp
+    )
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(
+      onremoveimage,
+      onremovefile,
+      onremovevideo,
+      onopenimage,
+      onopenvideo,
+      onopenfile
+    );
+  });
 
   function filenameHint(node: HTMLElement, filename: string) {
     const hint = tooltip(node, { text: filename, position: 'top' });

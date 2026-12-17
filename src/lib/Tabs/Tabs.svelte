@@ -8,6 +8,7 @@
   import chevronRightSvg from '#lib/assets/chevron-right.svg?raw';
   import chevronUpSvg from '#lib/assets/chevron-up.svg?raw';
   import chevronDownSvg from '#lib/assets/chevron-down.svg?raw';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     items,
@@ -25,9 +26,24 @@
     tab,
     classes,
     ariaLabel,
-    onchange,
-    onkeychange
+    onchange: onchangeProp,
+    onChange: onChangeLegacy,
+    onkeychange: onkeychangeProp,
+    onKeyChange: onKeyChangeLegacy
   }: TabsProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onchange = $derived(
+    resolveDeprecatedProp('Tabs', 'onChange', 'onchange', onChangeLegacy, onchangeProp)
+  );
+  const onkeychange = $derived(
+    resolveDeprecatedProp('Tabs', 'onKeyChange', 'onkeychange', onKeyChangeLegacy, onkeychangeProp)
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onchange, onkeychange);
+  });
 
   const isVertical = $derived(orientation === 'vertical');
   // `navigation` is passed AND every item has an href: the bar is site navigation, not a

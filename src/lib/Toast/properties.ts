@@ -29,6 +29,8 @@ export type OptionalToastProperties = {
 
 export type ToastEventProperties = {
   ontoasthide?: () => void;
+  /** @deprecated Use `ontoasthide` instead. */
+  onToastHide?: () => void;
 };
 
 export type ToastProperties = MandatoryToastProperties &

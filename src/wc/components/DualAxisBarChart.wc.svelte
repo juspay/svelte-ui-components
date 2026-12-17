@@ -29,7 +29,8 @@
       classes: { type: 'String' },
       tooltipSnippet: { type: 'Object' },
       tooltipValueFormatter: { type: 'Object' },
-      onbarclick: { type: 'Object' }
+      onbarclick: { type: 'Object' },
+      onBarClick: { type: 'Object' }
     }
   }}
 />

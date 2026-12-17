@@ -31,6 +31,10 @@ export type OptionalPaginationProperties = {
 
 export type PaginationEventProperties = {
   onchange?: (page: number) => void;
+  /** @deprecated Use `onchange` instead. */
+  onChange?: (page: number) => void;
   /** Fired when the load-more CTA is clicked (cursor mode). */
   onloadmore?: () => void;
+  /** @deprecated Use `onloadmore` instead. */
+  onLoadMore?: () => void;
 };

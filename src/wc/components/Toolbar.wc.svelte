@@ -27,7 +27,9 @@
       // Toolbar.svelte's title prop -- same reason Banner's WC never declares
       // its own title snippet either. `heading` reads consistently with the
       // sibling headingLevel/headingTestId props for this same feature.
-      heading: { type: 'String', attribute: 'heading' }
+      heading: { type: 'String', attribute: 'heading' },
+      onbackClick: { type: 'Object' },
+      onBackClick: { type: 'Object' }
     }
   }}
 />

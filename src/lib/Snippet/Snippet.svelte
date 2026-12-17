@@ -4,6 +4,7 @@
   import Button from '../Button/Button.svelte';
   import copySvg from '#lib/assets/copy.svg?raw';
   import { createCopyState } from './copyState.svelte';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     text,
@@ -14,10 +15,21 @@
     copiedLabel = 'Copied!',
     copyResetMs = 2000,
     multiline = false,
-    oncopy,
+    oncopy: oncopyProp,
+    onCopy: onCopyLegacy,
     onerror,
     classes
   }: SnippetProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const oncopy = $derived(
+    resolveDeprecatedProp('Snippet', 'onCopy', 'oncopy', onCopyLegacy, oncopyProp)
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(oncopy);
+  });
 
   // The whole copy affordance -- clipboard write, `copied` flag, the reset
   // timer's single-pending guarantee from #530, and teardown -- lives in

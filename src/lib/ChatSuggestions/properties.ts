@@ -66,4 +66,6 @@ export type OptionalChatSuggestionsProperties = {
 
 export type ChatSuggestionsEventProperties = {
   onselect?: (value: string, index: number) => void;
+  /** @deprecated Use `onselect` instead. */
+  onSelect?: (value: string, index: number) => void;
 };

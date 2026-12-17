@@ -4,6 +4,7 @@
   import Button from '../Button/Button.svelte';
   import Menu from '../Menu/Menu.svelte';
   import chevronDownSmSvg from '#lib/assets/chevron-down-sm.svg?raw';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     text,
@@ -14,8 +15,19 @@
     classes,
     triggerAriaLabel,
     onclick,
-    onselect
+    onselect: onselectProp,
+    onSelect: onSelectLegacy
   }: SplitButtonProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onselect = $derived(
+    resolveDeprecatedProp('SplitButton', 'onSelect', 'onselect', onSelectLegacy, onselectProp)
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onselect);
+  });
 
   let menuOpen = $state(false);
 

@@ -30,6 +30,8 @@ export type OptionalSnippetProperties = {
 
 export type SnippetEventProperties = {
   oncopy?: () => void;
+  /** @deprecated Use `oncopy` instead. */
+  onCopy?: () => void;
   /**
    * Fires when a clipboard write fails -- rejected (denied permission, a
    * non-secure context) or the Clipboard API being entirely absent -- with

@@ -10,7 +10,11 @@
       testId: { type: 'String', attribute: 'test-id' },
       suppressRoleAndTabindex: { type: 'Boolean', attribute: 'suppress-role-and-tabindex' },
       suppressContainerTestId: { type: 'Boolean', attribute: 'suppress-container-test-id' },
-      onhandlestepclick: { type: 'Object' }
+      onhandlestepclick: { type: 'Object' },
+      onstepclick: { type: 'Object' },
+      onStepClick: { type: 'Object' },
+      onhandleStepClick: { type: 'Object' },
+      onHandleStepClick: { type: 'Object' }
     }
   }}
 />

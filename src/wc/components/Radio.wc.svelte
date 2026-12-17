@@ -16,7 +16,8 @@
       classes: { type: 'String' },
       required: { type: 'Boolean', reflect: true },
       form: { type: 'String', reflect: true },
-      onchange: { type: 'Object' }
+      onchange: { type: 'Object' },
+      onChange: { type: 'Object' }
     }
   }}
 />

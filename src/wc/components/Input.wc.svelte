@@ -72,7 +72,17 @@
       onlefticonclick: { type: 'Object' },
       onrighticonclick: { type: 'Object' },
       labelSuffix: { type: 'Object' },
-      inputAutofocus: { type: 'Boolean', attribute: 'input-autofocus' }
+      inputAutofocus: { type: 'Boolean', attribute: 'input-autofocus' },
+      onFocus: { type: 'Object' },
+      onFocusout: { type: 'Object' },
+      onBlur: { type: 'Object' },
+      onInput: { type: 'Object' },
+      onPaste: { type: 'Object' },
+      onStateChange: { type: 'Object' },
+      onClick: { type: 'Object' },
+      onKeyDown: { type: 'Object' },
+      onLeftIconClick: { type: 'Object' },
+      onRightIconClick: { type: 'Object' }
     }
   }}
 />

@@ -14,7 +14,9 @@
       prevButtonTestId: { type: 'String', attribute: 'prev-button-test-id' },
       nextButtonTestId: { type: 'String', attribute: 'next-button-test-id' },
       onchange: { type: 'Object' },
-      onloadmore: { type: 'Object' }
+      onloadmore: { type: 'Object' },
+      onChange: { type: 'Object' },
+      onLoadMore: { type: 'Object' }
     }
   }}
 />

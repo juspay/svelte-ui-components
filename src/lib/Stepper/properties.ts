@@ -66,6 +66,14 @@ export type OptionalStepperProperties = {
 
 export type StepperEventProperties = {
   onhandlestepclick?: (event: { selectedIndex: number }) => void;
+  /** @deprecated Use `onhandlestepclick` instead. */
+  onHandleStepClick?: (event: { selectedIndex: number }) => void;
+  /** @deprecated Use `onhandlestepclick` instead. */
+  onhandleStepClick?: (event: { selectedIndex: number }) => void;
+  /** @deprecated Use `onhandlestepclick` instead. */
+  onStepClick?: (event: { selectedIndex: number }) => void;
+  /** @deprecated Use `onhandlestepclick` instead. */
+  onstepclick?: (event: { selectedIndex: number }) => void;
 };
 
 export type StepperProperties = MandatoryStepperProperties &
@@ -96,6 +104,8 @@ export type OptionalStepProperties = {
 
 export type StepEventProperties = {
   onclick?: (event: { selectedIndex: number }) => void;
+  /** @deprecated Use `onclick` instead. */
+  onClick?: (event: { selectedIndex: number }) => void;
   onkeydown?: (event: KeyboardEvent) => void;
 };
 

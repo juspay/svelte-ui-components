@@ -73,6 +73,12 @@ export type OptionalSplitInputProperties = {
 
 export type SplitInputEventProperties = {
   onchange?: (values: string[]) => void;
+  /** @deprecated Use `onchange` instead. */
+  onChange?: (values: string[]) => void;
   oninput?: (values: string[]) => void;
+  /** @deprecated Use `oninput` instead. */
+  onInput?: (values: string[]) => void;
   oncomplete?: (values: string[]) => void;
+  /** @deprecated Use `oncomplete` instead. */
+  onComplete?: (values: string[]) => void;
 };

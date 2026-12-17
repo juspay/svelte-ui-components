@@ -10,6 +10,7 @@
   import { SvelteMap } from 'svelte/reactivity';
   import Img from '#lib/Img/Img.svelte';
   import searchSvg from '#lib/assets/search.svg?raw';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   function defaultFilter(item: CommandItem, needle: string): boolean {
     return item.label.toLowerCase().includes(needle.toLowerCase());
@@ -29,13 +30,28 @@
     searchIcon,
     enableHotkey = true,
     filterFn = defaultFilter,
-    onselect,
-    onclose,
+    onselect: onselectProp,
+    onSelect: onSelectLegacy,
+    onclose: oncloseProp,
+    onClose: onCloseLegacy,
     classes,
     ariaLabel = 'Command menu',
     clearStateOnClose = false,
     onquerychange
   }: CommandMenuProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onselect = $derived(
+    resolveDeprecatedProp('CommandMenu', 'onSelect', 'onselect', onSelectLegacy, onselectProp)
+  );
+  const onclose = $derived(
+    resolveDeprecatedProp('CommandMenu', 'onClose', 'onclose', onCloseLegacy, oncloseProp)
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onselect, onclose);
+  });
 
   // Stable per-instance ids keep ARIA references distinct across menus.
   const uid = $props.id();

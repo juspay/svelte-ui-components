@@ -19,7 +19,9 @@
       activationMode: { type: 'String', attribute: 'activation-mode' },
       loop: { type: 'Boolean', reflect: true },
       tabsDir: { type: 'String', attribute: 'dir' },
-      onkeychange: { type: 'Object' }
+      onkeychange: { type: 'Object' },
+      onChange: { type: 'Object' },
+      onKeyChange: { type: 'Object' }
     }
   }}
 />

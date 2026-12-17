@@ -13,6 +13,7 @@
   } from '../_interaction/dismissal';
   import Button from '#lib/Button/Button.svelte';
   import Img from '#lib/Img/Img.svelte';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let overlayDiv: HTMLDivElement | null = $state(null);
   let overlayButton: HTMLButtonElement | null = $state(null);
@@ -43,12 +44,23 @@
     testId,
     content,
     footerSnippet,
-    onclose,
-    onheaderrightimageclick,
-    onheaderleftimageclick,
-    onprimarybuttonclick,
-    onsecondarybuttonclick,
-    onoverlayclick,
+    onclose: oncloseProp,
+    onClose: onCloseLegacy,
+    onheaderrightimageclick: onheaderrightimageclickProp,
+    onheaderRightImageClick: onheaderRightImageClickLegacy,
+    onHeaderRightImageClick: onHeaderRightImageClickLegacy,
+    onheaderleftimageclick: onheaderleftimageclickProp,
+    onheaderLeftImageClick: onheaderLeftImageClickLegacy,
+    onHeaderLeftImageClick: onHeaderLeftImageClickLegacy,
+    onprimarybuttonclick: onprimarybuttonclickProp,
+    onprimaryButtonClick: onprimaryButtonClickLegacy,
+    onPrimaryButtonClick: onPrimaryButtonClickLegacy,
+    onsecondarybuttonclick: onsecondarybuttonclickProp,
+    onsecondaryButtonClick: onsecondaryButtonClickLegacy,
+    onSecondaryButtonClick: onSecondaryButtonClickLegacy,
+    onoverlayclick: onoverlayclickProp,
+    onoverlayClick: onoverlayClickLegacy,
+    onOverlayClick: onOverlayClickLegacy,
     onkeydown,
     ondismiss,
     dismissOnHeaderRightImage = false,
@@ -64,6 +76,98 @@
     role,
     overlayAriaLabel
   }: ModalProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onclose = $derived(
+    resolveDeprecatedProp('Modal', 'onClose', 'onclose', onCloseLegacy, oncloseProp)
+  );
+  const onheaderrightimageclick = $derived(
+    resolveDeprecatedProp(
+      'Modal',
+      'onHeaderRightImageClick',
+      'onheaderrightimageclick',
+      onHeaderRightImageClickLegacy,
+      resolveDeprecatedProp(
+        'Modal',
+        'onheaderRightImageClick',
+        'onheaderrightimageclick',
+        onheaderRightImageClickLegacy,
+        onheaderrightimageclickProp
+      )
+    )
+  );
+  const onheaderleftimageclick = $derived(
+    resolveDeprecatedProp(
+      'Modal',
+      'onHeaderLeftImageClick',
+      'onheaderleftimageclick',
+      onHeaderLeftImageClickLegacy,
+      resolveDeprecatedProp(
+        'Modal',
+        'onheaderLeftImageClick',
+        'onheaderleftimageclick',
+        onheaderLeftImageClickLegacy,
+        onheaderleftimageclickProp
+      )
+    )
+  );
+  const onprimarybuttonclick = $derived(
+    resolveDeprecatedProp(
+      'Modal',
+      'onPrimaryButtonClick',
+      'onprimarybuttonclick',
+      onPrimaryButtonClickLegacy,
+      resolveDeprecatedProp(
+        'Modal',
+        'onprimaryButtonClick',
+        'onprimarybuttonclick',
+        onprimaryButtonClickLegacy,
+        onprimarybuttonclickProp
+      )
+    )
+  );
+  const onsecondarybuttonclick = $derived(
+    resolveDeprecatedProp(
+      'Modal',
+      'onSecondaryButtonClick',
+      'onsecondarybuttonclick',
+      onSecondaryButtonClickLegacy,
+      resolveDeprecatedProp(
+        'Modal',
+        'onsecondaryButtonClick',
+        'onsecondarybuttonclick',
+        onsecondaryButtonClickLegacy,
+        onsecondarybuttonclickProp
+      )
+    )
+  );
+  const onoverlayclick = $derived(
+    resolveDeprecatedProp(
+      'Modal',
+      'onOverlayClick',
+      'onoverlayclick',
+      onOverlayClickLegacy,
+      resolveDeprecatedProp(
+        'Modal',
+        'onoverlayClick',
+        'onoverlayclick',
+        onoverlayClickLegacy,
+        onoverlayclickProp
+      )
+    )
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(
+      onclose,
+      onheaderrightimageclick,
+      onheaderleftimageclick,
+      onprimarybuttonclick,
+      onsecondarybuttonclick,
+      onoverlayclick
+    );
+  });
 
   // A dismissible backdrop has its own native button, beside the content panel.
   // It must never make the whole panel an interactive descendant of a button.

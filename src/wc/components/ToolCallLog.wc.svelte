@@ -7,7 +7,8 @@
       onchipclick: { type: 'Object' },
       testId: { type: 'String', attribute: 'test-id' },
       classes: { type: 'String' },
-      usePortal: { type: 'Boolean', attribute: 'use-portal' }
+      usePortal: { type: 'Boolean', attribute: 'use-portal' },
+      onChipClick: { type: 'Object' }
     }
   }}
 />

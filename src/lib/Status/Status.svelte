@@ -2,6 +2,7 @@
   import type { StatusProperties } from './properties';
   import Button from '#lib/Button/Button.svelte';
   import Img from '#lib/Img/Img.svelte';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   /**
    * What `statusIcon` used to default to. It is a relative URL resolved against
@@ -39,12 +40,36 @@
     statusDescription = '',
     buttonProperties,
     classes,
-    onbuttonclick,
+    onbuttonclick: onbuttonclickProp,
+    onbuttonClick: onbuttonClickLegacy,
+    onButtonClick: onButtonClickLegacy,
     icon,
     descriptionSnippet,
     children,
     testId
   }: StatusProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onbuttonclick = $derived(
+    resolveDeprecatedProp(
+      'Status',
+      'onButtonClick',
+      'onbuttonclick',
+      onButtonClickLegacy,
+      resolveDeprecatedProp(
+        'Status',
+        'onbuttonClick',
+        'onbuttonclick',
+        onbuttonClickLegacy,
+        onbuttonclickProp
+      )
+    )
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onbuttonclick);
+  });
 
   // `??` rather than a parameter default: a `<sui-status>` whose `status-icon`
   // attribute is removed hands the component `null`, which a default would pass

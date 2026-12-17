@@ -764,7 +764,11 @@ export type OptionalTableProperties = {
 
 export type TableEventProperties = {
   onrowclick?: (rowIndex: number, rowData: JSONValue[], originalIndex: number) => void;
+  /** @deprecated Use `onrowclick` instead. */
+  onRowClick?: (rowIndex: number, rowData: JSONValue[], originalIndex: number) => void;
   onsort?: (columnIndex: number, direction: SortDirection) => void;
+  /** @deprecated Use `onsort` instead. */
+  onSort?: (columnIndex: number, direction: SortDirection) => void;
   /**
    * Fires with every `onsort`, carrying the same change keyed by column ID —
    * the input half of the controlled contract (`sortState`) speaks IDs, so the
@@ -782,4 +786,6 @@ export type TableEventProperties = {
    * server decide what rows to show.
    */
   onsearchchange?: (searchTerm: string) => void;
+  /** @deprecated Use `onsearchchange` instead. */
+  onSearchChange?: (searchTerm: string) => void;
 };

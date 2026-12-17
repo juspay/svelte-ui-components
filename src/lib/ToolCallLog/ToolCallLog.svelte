@@ -7,8 +7,32 @@
   import { computeMenuDropdownPosition } from '../Menu/dropdownPosition';
   import { eventHitsInside } from '../_interaction/dismissal';
   import type { ToolCallChip, ToolCallLogProperties } from './properties';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
-  let { chips, onchipclick, testId, classes, usePortal = true }: ToolCallLogProperties = $props();
+  let {
+    chips,
+    onchipclick: onchipclickProp,
+    onChipClick: onChipClickLegacy,
+    testId,
+    classes,
+    usePortal = true
+  }: ToolCallLogProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onchipclick = $derived(
+    resolveDeprecatedProp(
+      'ToolCallLog',
+      'onChipClick',
+      'onchipclick',
+      onChipClickLegacy,
+      onchipclickProp
+    )
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onchipclick);
+  });
 
   // Exactly one popover open at a time, component-local.
   let openIndex = $state<number | null>(null);

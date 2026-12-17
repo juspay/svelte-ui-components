@@ -30,7 +30,13 @@
       ondeleteclick: { type: 'Object' },
       onopen: { type: 'Object' },
       onclose: { type: 'Object' },
-      onchange: { type: 'Object' }
+      onchange: { type: 'Object' },
+      onImageClick: { type: 'Object' },
+      onEditClick: { type: 'Object' },
+      onDeleteClick: { type: 'Object' },
+      onOpen: { type: 'Object' },
+      onDismiss: { type: 'Object' },
+      onIndexChange: { type: 'Object' }
     }
   }}
 />

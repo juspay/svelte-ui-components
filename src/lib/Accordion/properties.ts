@@ -46,4 +46,6 @@ export type OptionalAccordionProperties = {
 
 export type AccordionEventProperties = {
   ontoggle?: (expanded: boolean) => void;
+  /** @deprecated Use `ontoggle` instead. */
+  onToggle?: (expanded: boolean) => void;
 };

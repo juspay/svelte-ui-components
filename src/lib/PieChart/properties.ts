@@ -98,6 +98,8 @@ export type OptionalPieChartProperties = {
    * always `'donut-chart'` regardless of whether `innerRadius` is set.
    */
   onchartready?: (api: ChartHighlightAPI) => void;
+  /** @deprecated Use `onchartready` instead. */
+  onChartReady?: (api: ChartHighlightAPI) => void;
   /**
    * Index of the slice to highlight programmatically. The highlighted slice
    * scales out and all others dim, exactly as if the user were hovering it.
@@ -120,5 +122,9 @@ export type OptionalPieChartProperties = {
 
 export type PieChartEventProperties = {
   onsliceclick?: (event: { index: number; slice: PieChartSlice }) => void;
+  /** @deprecated Use `onsliceclick` instead. */
+  onSliceClick?: (event: { index: number; slice: PieChartSlice }) => void;
   onslicehover?: (event: { index: number; slice: PieChartSlice } | null) => void;
+  /** @deprecated Use `onslicehover` instead. */
+  onSliceHover?: (event: { index: number; slice: PieChartSlice } | null) => void;
 };

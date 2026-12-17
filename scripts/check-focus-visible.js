@@ -102,28 +102,28 @@ const isStyled = (f) => /\.(svelte|css)$/.test(f) && !/\.test\./.test(f);
  */
 const ANCESTOR_FOCUS_WITHIN_ALLOWLIST = new Map([
   [
-    'src/lib/Select/Select.svelte:1634',
+    'src/lib/Select/Select.svelte:1654',
     {
       ancestorToken: '.select-trigger',
       note: '.select-search suppresses its own outline; the ancestor .select-trigger:focus-within paints the enclosing field outline. The source reference follows the current suppression location.'
     }
   ],
   [
-    'src/lib/ChatComposer/ChatComposer.svelte:871',
+    'src/lib/ChatComposer/ChatComposer.svelte:982',
     {
       ancestorToken: '.chat-composer',
       note: '.input has no focus rule of its own; compensated by the ancestor .chat-composer:focus-within in the same file. Existing suppression relocated by the composer focus handle and trailing snippet.'
     }
   ],
   [
-    'src/lib/DateRangePicker/DateRangePicker.svelte:2023',
+    'src/lib/DateRangePicker/DateRangePicker.svelte:2073',
     {
       ancestorToken: '.drp-date-input',
       note: '.drp-date-input-value has no focus rule of its own; compensated by the ancestor .drp-date-input:focus-within (same file).'
     }
   ],
   [
-    'src/lib/DateRangePicker/DateRangePicker.svelte:2125',
+    'src/lib/DateRangePicker/DateRangePicker.svelte:2175',
     {
       ancestorToken: '.drp-time-input',
       note: '.drp-time-field has no focus rule of its own; compensated by the ancestor .drp-time-input:focus-within (same file).'

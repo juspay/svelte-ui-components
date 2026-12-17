@@ -57,6 +57,8 @@ export type ImgEventProperties = {
   onload?: (event: Event) => void;
   /** Released 4.x callback remains callable without an argument. */
   onerror?: () => void;
+  /** @deprecated Use `onerror` instead. */
+  onError?: () => void;
   /** Opt-in native error event, after the same fallback chain as onerror. */
   onimageerror?: (event: Event) => void;
 };

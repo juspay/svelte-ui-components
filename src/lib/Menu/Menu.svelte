@@ -13,6 +13,7 @@
   import { findInteractive } from '../_interaction/focusable';
   import { tokenizedFly } from '../Animations/tokenizedFly';
   import type { MenuProperties, MenuItem, MenuPlacement } from './properties';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     items,
@@ -20,9 +21,12 @@
     testId,
     trigger,
     interactiveTrigger = false,
-    onselect,
-    onopen,
-    onclose,
+    onselect: onselectProp,
+    onSelect: onSelectLegacy,
+    onopen: onopenProp,
+    onOpen: onOpenLegacy,
+    onclose: oncloseProp,
+    onClose: onCloseLegacy,
     classes,
     transformSvg,
     selectedValue = null,
@@ -33,6 +37,22 @@
     placement = 'bottom-left',
     usePortal = false
   }: MenuProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onselect = $derived(
+    resolveDeprecatedProp('Menu', 'onSelect', 'onselect', onSelectLegacy, onselectProp)
+  );
+  const onopen = $derived(
+    resolveDeprecatedProp('Menu', 'onOpen', 'onopen', onOpenLegacy, onopenProp)
+  );
+  const onclose = $derived(
+    resolveDeprecatedProp('Menu', 'onClose', 'onclose', onCloseLegacy, oncloseProp)
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onselect, onopen, onclose);
+  });
 
   let itemRole = $derived(menuRole === 'listbox' ? 'option' : 'menuitem');
 

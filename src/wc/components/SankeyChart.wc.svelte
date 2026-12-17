@@ -36,7 +36,11 @@
       onnodeclick: { type: 'Object' },
       onlinkclick: { type: 'Object' },
       onnodehover: { type: 'Object' },
-      onlinkhover: { type: 'Object' }
+      onlinkhover: { type: 'Object' },
+      onNodeClick: { type: 'Object' },
+      onLinkClick: { type: 'Object' },
+      onNodeHover: { type: 'Object' },
+      onLinkHover: { type: 'Object' }
     }
   }}
 />

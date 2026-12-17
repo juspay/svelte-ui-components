@@ -41,4 +41,6 @@ export type OptionalBannerProperties = {
 export type BannerEventProperties = {
   onclick?: (event: MouseEvent) => void;
   ondismiss?: () => void;
+  /** @deprecated Use `ondismiss` instead. */
+  onDismiss?: () => void;
 };

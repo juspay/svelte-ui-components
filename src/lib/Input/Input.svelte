@@ -7,6 +7,7 @@
   import { validateInput } from '#lib/utils.js';
   import type { InputProperties } from './properties';
   import type { ValidationState } from '#lib/types.js';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     native = false,
@@ -42,15 +43,23 @@
     testId = '',
     textTransformers = [],
     textViewPresentation = [],
-    onfocus,
-    onfocusout,
-    onblur,
-    oninput,
-    onpaste,
+    onfocus: onfocusProp,
+    onFocus: onFocusLegacy,
+    onfocusout: onfocusoutProp,
+    onFocusout: onFocusoutLegacy,
+    onblur: onblurProp,
+    onBlur: onBlurLegacy,
+    oninput: oninputProp,
+    onInput: onInputLegacy,
+    onpaste: onpasteProp,
+    onPaste: onPasteLegacy,
     // Called unguarded below, so it keeps the no-op default the resolver gave it.
-    onstatechange = () => {},
-    onclick,
-    onkeydown,
+    onstatechange: onstatechangeProp,
+    onStateChange: onStateChangeLegacy,
+    onclick: onclickProp,
+    onClick: onClickLegacy,
+    onkeydown: onkeydownProp,
+    onKeyDown: onKeyDownLegacy,
     classes,
     role,
     ariaLabel,
@@ -60,8 +69,10 @@
     ariaActivedescendant,
     leftIcon,
     rightIcon,
-    onlefticonclick,
-    onrighticonclick,
+    onlefticonclick: onlefticonclickProp,
+    onLeftIconClick: onLeftIconClickLegacy,
+    onrighticonclick: onrighticonclickProp,
+    onRightIconClick: onRightIconClickLegacy,
     leftIconLabel = 'Leading action',
     rightIconLabel = 'Trailing action',
     searchable = false,
@@ -78,6 +89,72 @@
     resize = 'none',
     showCount = false
   }: InputProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onlefticonclick = $derived(
+    resolveDeprecatedProp(
+      'Input',
+      'onLeftIconClick',
+      'onlefticonclick',
+      onLeftIconClickLegacy,
+      onlefticonclickProp
+    )
+  );
+  const onrighticonclick = $derived(
+    resolveDeprecatedProp(
+      'Input',
+      'onRightIconClick',
+      'onrighticonclick',
+      onRightIconClickLegacy,
+      onrighticonclickProp
+    )
+  );
+  const oninput = $derived(
+    resolveDeprecatedProp('Input', 'onInput', 'oninput', onInputLegacy, oninputProp)
+  );
+  const onfocus = $derived(
+    resolveDeprecatedProp('Input', 'onFocus', 'onfocus', onFocusLegacy, onfocusProp)
+  );
+  const onfocusout = $derived(
+    resolveDeprecatedProp('Input', 'onFocusout', 'onfocusout', onFocusoutLegacy, onfocusoutProp)
+  );
+  const onblur = $derived(
+    resolveDeprecatedProp('Input', 'onBlur', 'onblur', onBlurLegacy, onblurProp)
+  );
+  const onpaste = $derived(
+    resolveDeprecatedProp('Input', 'onPaste', 'onpaste', onPasteLegacy, onpasteProp)
+  );
+  const onclick = $derived(
+    resolveDeprecatedProp('Input', 'onClick', 'onclick', onClickLegacy, onclickProp)
+  );
+  const onstatechange = $derived(
+    resolveDeprecatedProp(
+      'Input',
+      'onStateChange',
+      'onstatechange',
+      onStateChangeLegacy,
+      onstatechangeProp
+    ) ?? (() => {})
+  );
+  const onkeydown = $derived(
+    resolveDeprecatedProp('Input', 'onKeyDown', 'onkeydown', onKeyDownLegacy, onkeydownProp)
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(
+      onlefticonclick,
+      onrighticonclick,
+      oninput,
+      onfocus,
+      onfocusout,
+      onblur,
+      onpaste,
+      onclick,
+      onstatechange,
+      onkeydown
+    );
+  });
 
   // `required` decides when it is supplied at all, so a caller migrating one call site
   // at a time gets an unambiguous direction; `mandatory` answers only when `required`

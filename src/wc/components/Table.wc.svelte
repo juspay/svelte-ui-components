@@ -42,7 +42,10 @@
       onsort: { type: 'Object' },
       onsortchange: { type: 'Object' },
       onsearchchange: { type: 'Object' },
-      labels: { type: 'Object' }
+      labels: { type: 'Object' },
+      onRowClick: { type: 'Object' },
+      onSort: { type: 'Object' },
+      onSearchChange: { type: 'Object' }
     }
   }}
 />

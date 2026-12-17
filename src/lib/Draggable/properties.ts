@@ -26,6 +26,12 @@ export type OptionalDraggableProperties = {
 
 export type DraggableEventProperties = {
   onmovestart?: (position: DragPosition) => void;
+  /** @deprecated Use `onmovestart` instead. */
+  onMoveStart?: (position: DragPosition) => void;
   onmove?: (position: DragPosition) => void;
+  /** @deprecated Use `onmove` instead. */
+  onMove?: (position: DragPosition) => void;
   onmoveend?: (position: DragPosition) => void;
+  /** @deprecated Use `onmoveend` instead. */
+  onMoveEnd?: (position: DragPosition) => void;
 };

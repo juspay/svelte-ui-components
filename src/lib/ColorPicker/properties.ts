@@ -40,5 +40,9 @@ export type OptionalColorPickerProperties = {
 
 export type ColorPickerEventProperties = {
   onchange?: (value: string) => void;
+  /** @deprecated Use `onchange` instead. */
+  onChange?: (value: string) => void;
   oninput?: (value: string) => void;
+  /** @deprecated Use `oninput` instead. */
+  onInput?: (value: string) => void;
 };

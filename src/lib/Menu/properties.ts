@@ -95,6 +95,12 @@ export type OptionalMenuProperties = {
 
 export type MenuEventProperties = {
   onselect?: (item: MenuItem) => void;
+  /** @deprecated Use `onselect` instead. */
+  onSelect?: (item: MenuItem) => void;
   onopen?: () => void;
+  /** @deprecated Use `onopen` instead. */
+  onOpen?: () => void;
   onclose?: () => void;
+  /** @deprecated Use `onclose` instead. */
+  onClose?: () => void;
 };

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { capturePointer, releasePointer } from '../_interaction/pointerCapture';
   import type { ResizableProperties, ResizeEdge } from './properties';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     width = $bindable(null),
@@ -14,12 +15,43 @@
     disabled = false,
     handleLabel = 'Resize',
     children,
-    onresize,
-    onresizestart,
-    onresizeend,
+    onresize: onresizeProp,
+    onResize: onResizeLegacy,
+    onresizestart: onresizestartProp,
+    onResizeStart: onResizeStartLegacy,
+    onresizeend: onresizeendProp,
+    onResizeEnd: onResizeEndLegacy,
     testId,
     classes
   }: ResizableProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onresize = $derived(
+    resolveDeprecatedProp('Resizable', 'onResize', 'onresize', onResizeLegacy, onresizeProp)
+  );
+  const onresizestart = $derived(
+    resolveDeprecatedProp(
+      'Resizable',
+      'onResizeStart',
+      'onresizestart',
+      onResizeStartLegacy,
+      onresizestartProp
+    )
+  );
+  const onresizeend = $derived(
+    resolveDeprecatedProp(
+      'Resizable',
+      'onResizeEnd',
+      'onresizeend',
+      onResizeEndLegacy,
+      onresizeendProp
+    )
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onresize, onresizestart, onresizeend);
+  });
 
   const DIRS: Record<ResizeEdge, { x: -1 | 0 | 1; y: -1 | 0 | 1 }> = {
     top: { x: 0, y: -1 },

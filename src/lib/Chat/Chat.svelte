@@ -5,6 +5,7 @@
   import ChatSuggestions from '../ChatSuggestions/ChatSuggestions.svelte';
   import ThinkingIndicator from '../ThinkingIndicator/ThinkingIndicator.svelte';
   import type { ChatProperties } from './properties';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     messages,
@@ -45,18 +46,72 @@
     stopIcon,
     voiceIcon,
     attachIcon,
-    onsend,
-    onsuggestion,
-    onclose,
-    onstop,
-    onvoice,
-    onattach,
-    onretry,
-    onfeedback,
+    onsend: onsendProp,
+    onSend: onSendLegacy,
+    onsuggestion: onsuggestionProp,
+    onSuggestion: onSuggestionLegacy,
+    onclose: oncloseProp,
+    onClose: onCloseLegacy,
+    onstop: onstopProp,
+    onStop: onStopLegacy,
+    onvoice: onvoiceProp,
+    onVoice: onVoiceLegacy,
+    onattach: onattachProp,
+    onAttach: onAttachLegacy,
+    onretry: onretryProp,
+    onRetry: onRetryLegacy,
+    onfeedback: onfeedbackProp,
+    onFeedback: onFeedbackLegacy,
     onscrollstate,
     testId,
     classes
   }: ChatProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onsend = $derived(
+    resolveDeprecatedProp('Chat', 'onSend', 'onsend', onSendLegacy, onsendProp)
+  );
+  const onsuggestion = $derived(
+    resolveDeprecatedProp(
+      'Chat',
+      'onSuggestion',
+      'onsuggestion',
+      onSuggestionLegacy,
+      onsuggestionProp
+    )
+  );
+  const onclose = $derived(
+    resolveDeprecatedProp('Chat', 'onClose', 'onclose', onCloseLegacy, oncloseProp)
+  );
+  const onstop = $derived(
+    resolveDeprecatedProp('Chat', 'onStop', 'onstop', onStopLegacy, onstopProp)
+  );
+  const onvoice = $derived(
+    resolveDeprecatedProp('Chat', 'onVoice', 'onvoice', onVoiceLegacy, onvoiceProp)
+  );
+  const onattach = $derived(
+    resolveDeprecatedProp('Chat', 'onAttach', 'onattach', onAttachLegacy, onattachProp)
+  );
+  const onretry = $derived(
+    resolveDeprecatedProp('Chat', 'onRetry', 'onretry', onRetryLegacy, onretryProp)
+  );
+  const onfeedback = $derived(
+    resolveDeprecatedProp('Chat', 'onFeedback', 'onfeedback', onFeedbackLegacy, onfeedbackProp)
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(
+      onsend,
+      onsuggestion,
+      onclose,
+      onstop,
+      onvoice,
+      onattach,
+      onretry,
+      onfeedback
+    );
+  });
 
   let showHeader = $derived(
     title.length > 0 ||

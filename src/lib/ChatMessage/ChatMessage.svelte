@@ -13,6 +13,7 @@
   import { partyOf } from '../Chat/roles';
   import type { ChatMessageProperties } from './properties';
   import type { EscapedMarkdownOptions } from '../MarkdownText/properties';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     role,
@@ -38,12 +39,37 @@
     collapseLabel = 'Collapse message',
     feedbackUpLabel = 'Good response',
     feedbackDownLabel = 'Bad response',
-    onretry,
-    onfeedback,
-    oncopy,
+    onretry: onretryProp,
+    onRetry: onRetryLegacy,
+    onfeedback: onfeedbackProp,
+    onFeedback: onFeedbackLegacy,
+    oncopy: oncopyProp,
+    onCopy: onCopyLegacy,
     testId,
     classes
   }: ChatMessageProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onretry = $derived(
+    resolveDeprecatedProp('ChatMessage', 'onRetry', 'onretry', onRetryLegacy, onretryProp)
+  );
+  const onfeedback = $derived(
+    resolveDeprecatedProp(
+      'ChatMessage',
+      'onFeedback',
+      'onfeedback',
+      onFeedbackLegacy,
+      onfeedbackProp
+    )
+  );
+  const oncopy = $derived(
+    resolveDeprecatedProp('ChatMessage', 'onCopy', 'oncopy', onCopyLegacy, oncopyProp)
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onretry, onfeedback, oncopy);
+  });
 
   // A long message can be collapsed to a few lines and opened by click or keyboard.
   // Consumers had been rebuilding this around the `body` snippet; it belongs here so

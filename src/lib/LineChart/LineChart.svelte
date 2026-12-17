@@ -24,6 +24,7 @@
   import type { LegendItem, Point, TooltipAnchor } from '#lib/_chart/types.js';
   import { pointerPositionIn, dismissOnOutsidePointerDown } from '#lib/_chart/interactions.js';
   import { SvelteSet } from 'svelte/reactivity';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   // ── Props ──────────────────────────────────────────────────────
 
@@ -60,14 +61,51 @@
     hideLegendBelow = 360,
     tooltipPortal = false,
     highlightedIndex = null,
-    onchartready,
-    onpointclick,
-    onpointhover,
+    onchartready: onchartreadyProp,
+    onChartReady: onChartReadyLegacy,
+    onpointclick: onpointclickProp,
+    onPointClick: onPointClickLegacy,
+    onpointhover: onpointhoverProp,
+    onPointHover: onPointHoverLegacy,
     ariaLabel,
     ariaDescription,
     testId,
     classes
   }: LineChartProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onpointclick = $derived(
+    resolveDeprecatedProp(
+      'LineChart',
+      'onPointClick',
+      'onpointclick',
+      onPointClickLegacy,
+      onpointclickProp
+    )
+  );
+  const onpointhover = $derived(
+    resolveDeprecatedProp(
+      'LineChart',
+      'onPointHover',
+      'onpointhover',
+      onPointHoverLegacy,
+      onpointhoverProp
+    )
+  );
+  const onchartready = $derived(
+    resolveDeprecatedProp(
+      'LineChart',
+      'onChartReady',
+      'onchartready',
+      onChartReadyLegacy,
+      onchartreadyProp
+    )
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onpointclick, onpointhover, onchartready);
+  });
 
   // Per-instance id for the SVG <linearGradient id> references and the live
   // status region. `$props.id()` is unique per component instance and identical

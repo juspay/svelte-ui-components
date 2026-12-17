@@ -3,6 +3,7 @@
   import chevronLeftLgSvg from '#lib/assets/chevron-left-lg.svg?raw';
   import chevronRightLgSvg from '#lib/assets/chevron-right-lg.svg?raw';
   import Button from '../Button/Button.svelte';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     pages,
@@ -15,9 +16,26 @@
     testId,
     previousIcon,
     nextIcon,
-    onpagechange,
+    onpagechange: onpagechangeProp,
+    onPageChange: onPageChangeLegacy,
     classes
   }: BookProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onpagechange = $derived(
+    resolveDeprecatedProp(
+      'Book',
+      'onPageChange',
+      'onpagechange',
+      onPageChangeLegacy,
+      onpagechangeProp
+    )
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onpagechange);
+  });
 
   let startX = 0;
   let isDragging = false;

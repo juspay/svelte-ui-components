@@ -215,6 +215,8 @@ export type OptionalSelectProperties = {
 
 export type SelectEventProperties = {
   onchange?: (value: string[]) => void;
+  /** @deprecated Use `onchange` instead. */
+  onChange?: (value: string[]) => void;
   /**
    * Fires when the clear button empties the selection, after `onchange` has
    * already reported the new empty value. Use it to distinguish "cleared" from
@@ -222,5 +224,9 @@ export type SelectEventProperties = {
    */
   onclear?: () => void;
   onopen?: () => void;
+  /** @deprecated Use `onopen` instead. */
+  onOpen?: () => void;
   onclose?: () => void;
+  /** @deprecated Use `onclose` instead. */
+  onClose?: () => void;
 };

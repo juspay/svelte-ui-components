@@ -50,7 +50,10 @@
       chartAriaLabel: { type: 'String', attribute: 'chart-aria-label' },
       chartAriaDescription: { type: 'String', attribute: 'chart-aria-description' },
       testId: { type: 'String', attribute: 'test-id' },
-      classes: { type: 'String' }
+      classes: { type: 'String' },
+      onChartReady: { type: 'Object' },
+      onPointClick: { type: 'Object' },
+      onPointHover: { type: 'Object' }
     }
   }}
 />

@@ -42,6 +42,10 @@ export type OptionalLottiePlayerProperties = {
 export type LottiePlayerEventProperties = {
   /** Fired when the animation completes (non-looping). */
   oncomplete?: () => void;
+  /** @deprecated Use `oncomplete` instead. */
+  onComplete?: () => void;
   /** Fired when the animation fails to load. */
   onerror?: () => void;
+  /** @deprecated Use `onerror` instead. */
+  onError?: () => void;
 };

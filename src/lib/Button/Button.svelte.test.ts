@@ -121,11 +121,30 @@ describe('Button shrinkable', () => {
 });
 
 describe('Button legacy showLoader without a loader type', () => {
-  it('has no effect by default, as in 4.x', () => {
+  it('disables the button by default, as in 1.x and 2.x', () => {
     const { container } = render(Button, { text: 'Pay', showLoader: true });
     const node = button(container);
-    expect(node.disabled).toBe(false);
-    expect(node.classList.contains('legacy-busy')).toBe(false);
+    expect(node.disabled).toBe(true);
+    expect(node.classList.contains('legacy-busy')).toBe(true);
+  });
+
+  it('has no effect when legacyLoaderDisables is false, as in 4.0 to 4.65', () => {
+    for (const props of [{}, { loaderType: null }]) {
+      const { container } = render(Button, {
+        text: 'Pay',
+        showLoader: true,
+        legacyLoaderDisables: false,
+        ...props
+      });
+      const node = button(container);
+      expect(node.disabled).toBe(false);
+      expect(node.classList.contains('legacy-busy')).toBe(false);
+    }
+  });
+
+  it('does not disable without showLoader', () => {
+    const { container } = render(Button, { text: 'Pay' });
+    expect(button(container).disabled).toBe(false);
   });
 
   it('with legacyLoaderDisables, disables without dimming when loaderType is unset or null', () => {

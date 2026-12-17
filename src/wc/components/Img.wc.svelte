@@ -17,7 +17,8 @@
       inlineSvg: { type: 'Boolean', attribute: 'inline-svg' },
       decorative: { type: 'Boolean' },
       currentColor: { type: 'Boolean', attribute: 'current-color' },
-      transformSvg: { type: 'Object' }
+      transformSvg: { type: 'Object' },
+      onError: { type: 'Object' }
     }
   }}
 />

@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { StepProperties } from './properties';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     stepIndex,
@@ -13,9 +14,20 @@
     ariaLabel,
     testId,
     suppressRoleAndTabindex,
-    onclick,
+    onclick: onclickProp,
+    onClick: onClickLegacy,
     onkeydown
   }: StepProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onclick = $derived(
+    resolveDeprecatedProp('Step', 'onClick', 'onclick', onClickLegacy, onclickProp)
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onclick);
+  });
 
   // Per-instance, because `step-label-${stepIndex}` collides across two Steppers
   // on one page and `aria-labelledby` then resolves to whichever matching id

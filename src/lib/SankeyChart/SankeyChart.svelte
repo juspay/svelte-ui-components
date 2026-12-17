@@ -23,6 +23,7 @@
     type TooltipAnchor
   } from '#lib/_chart/types.js';
   import { SvelteMap, SvelteSet } from 'svelte/reactivity';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   // ── Props ──────────────────────────────────────────────────────
 
@@ -40,10 +41,14 @@
     valueFormat,
     tooltipSnippet,
     empty,
-    onnodeclick,
-    onlinkclick,
-    onnodehover,
-    onlinkhover,
+    onnodeclick: onnodeclickProp,
+    onNodeClick: onNodeClickLegacy,
+    onlinkclick: onlinkclickProp,
+    onLinkClick: onLinkClickLegacy,
+    onnodehover: onnodehoverProp,
+    onNodeHover: onNodeHoverLegacy,
+    onlinkhover: onlinkhoverProp,
+    onLinkHover: onLinkHoverLegacy,
     ariaLabel,
     ariaDescription,
     testId,
@@ -58,6 +63,49 @@
     marginX = 40,
     tooltipPortal = false
   }: SankeyChartProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onnodeclick = $derived(
+    resolveDeprecatedProp(
+      'SankeyChart',
+      'onNodeClick',
+      'onnodeclick',
+      onNodeClickLegacy,
+      onnodeclickProp
+    )
+  );
+  const onlinkclick = $derived(
+    resolveDeprecatedProp(
+      'SankeyChart',
+      'onLinkClick',
+      'onlinkclick',
+      onLinkClickLegacy,
+      onlinkclickProp
+    )
+  );
+  const onnodehover = $derived(
+    resolveDeprecatedProp(
+      'SankeyChart',
+      'onNodeHover',
+      'onnodehover',
+      onNodeHoverLegacy,
+      onnodehoverProp
+    )
+  );
+  const onlinkhover = $derived(
+    resolveDeprecatedProp(
+      'SankeyChart',
+      'onLinkHover',
+      'onlinkhover',
+      onLinkHoverLegacy,
+      onlinkhoverProp
+    )
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onnodeclick, onlinkclick, onnodehover, onlinkhover);
+  });
 
   // ── State ──────────────────────────────────────────────────────
 

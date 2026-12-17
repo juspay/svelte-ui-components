@@ -24,6 +24,7 @@
   import sortDefaultSvg from '#lib/assets/sort-default.svg?raw';
   import searchSvg from '#lib/assets/search.svg?raw';
   import closeSvg from '#lib/assets/close.svg?raw';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     tableTitle = '',
@@ -46,8 +47,10 @@
     sortDefaultIcon,
     cell,
     empty,
-    onrowclick,
-    onsort,
+    onrowclick: onrowclickProp,
+    onRowClick: onRowClickLegacy,
+    onsort: onsortProp,
+    onSort: onSortLegacy,
     onsortchange,
     classes,
     paginatorSlot,
@@ -55,7 +58,8 @@
     getCellTestId,
     checkboxSelection,
     searchConfig,
-    onsearchchange,
+    onsearchchange: onsearchchangeProp,
+    onSearchChange: onSearchChangeLegacy,
     pagination,
     toolbarSlot,
     rowNumberColumn = false,
@@ -77,6 +81,28 @@
       usePortal: boolean;
     }>;
   } = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onrowclick = $derived(
+    resolveDeprecatedProp('Table', 'onRowClick', 'onrowclick', onRowClickLegacy, onrowclickProp)
+  );
+  const onsort = $derived(
+    resolveDeprecatedProp('Table', 'onSort', 'onsort', onSortLegacy, onsortProp)
+  );
+  const onsearchchange = $derived(
+    resolveDeprecatedProp(
+      'Table',
+      'onSearchChange',
+      'onsearchchange',
+      onSearchChangeLegacy,
+      onsearchchangeProp
+    )
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onrowclick, onsort, onsearchchange);
+  });
 
   // ─── Keyed column model → positional projection ─────────────────────────────
   // When `columns` is provided, the keyed model is normalized once and the

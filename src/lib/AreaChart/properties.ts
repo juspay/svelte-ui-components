@@ -94,7 +94,21 @@ export type AreaChartEventProperties = {
       point: AreaChartDataPoint;
     } | null
   ) => void;
+  /** @deprecated Use `onpointhover` instead. */
+  onPointHover?: (
+    event: {
+      seriesIndex: number;
+      pointIndex: number;
+      point: AreaChartDataPoint;
+    } | null
+  ) => void;
   onpointclick?: (event: {
+    seriesIndex: number;
+    pointIndex: number;
+    point: AreaChartDataPoint;
+  }) => void;
+  /** @deprecated Use `onpointclick` instead. */
+  onPointClick?: (event: {
     seriesIndex: number;
     pointIndex: number;
     point: AreaChartDataPoint;

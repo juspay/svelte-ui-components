@@ -62,4 +62,6 @@ export type OptionalChoiceboxProperties = {
 
 export type ChoiceboxEventProperties = {
   onclick?: (selected: boolean) => void;
+  /** @deprecated Use `onclick` instead. */
+  onClick?: (selected: boolean) => void;
 };

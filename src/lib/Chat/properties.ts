@@ -56,12 +56,28 @@ export type OptionalChatProperties = {
 
 export type ChatEventProperties = {
   onsend?: (value: string, attachments: File[]) => void;
+  /** @deprecated Use `onsend` instead. */
+  onSend?: (value: string, attachments: File[]) => void;
   onsuggestion?: (value: string, index: number) => void;
+  /** @deprecated Use `onsuggestion` instead. */
+  onSuggestion?: (value: string, index: number) => void;
   onclose?: () => void;
+  /** @deprecated Use `onclose` instead. */
+  onClose?: () => void;
   onstop?: () => void;
+  /** @deprecated Use `onstop` instead. */
+  onStop?: () => void;
   onvoice?: () => void;
+  /** @deprecated Use `onvoice` instead. */
+  onVoice?: () => void;
   onattach?: (files: File[]) => void;
+  /** @deprecated Use `onattach` instead. */
+  onAttach?: (files: File[]) => void;
   onretry?: () => void;
+  /** @deprecated Use `onretry` instead. */
+  onRetry?: () => void;
   onfeedback?: (value: ChatMessageFeedback, message: ChatMessageData) => void;
+  /** @deprecated Use `onfeedback` instead. */
+  onFeedback?: (value: ChatMessageFeedback, message: ChatMessageData) => void;
   onscrollstate?: ChatMessageListProperties['onscrollstate'];
 };

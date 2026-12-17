@@ -5,6 +5,7 @@
   import fullscreenSvg from '#lib/assets/fullscreen.svg?raw';
   import exitFullscreenSvg from '#lib/assets/exit-fullscreen.svg?raw';
   import type { ChatHeaderProperties } from './properties';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     title = '',
@@ -21,11 +22,22 @@
     closeIcon,
     closeLabel = 'Close',
     showClose,
-    onclose,
+    onclose: oncloseProp,
+    onClose: onCloseLegacy,
     children,
     testId,
     classes
   }: ChatHeaderProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onclose = $derived(
+    resolveDeprecatedProp('ChatHeader', 'onClose', 'onclose', onCloseLegacy, oncloseProp)
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onclose);
+  });
 
   let displayClose = $derived(showClose ?? typeof onclose === 'function');
   let displayExpand = $derived(showExpand ?? typeof onexpandchange === 'function');

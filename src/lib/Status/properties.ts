@@ -69,4 +69,8 @@ export type StatusProperties = StatusEventProperties & {
 
 export type StatusEventProperties = {
   onbuttonclick?: () => void;
+  /** @deprecated Use `onbuttonclick` instead. */
+  onButtonClick?: () => void;
+  /** @deprecated Use `onbuttonclick` instead. */
+  onbuttonClick?: () => void;
 };

@@ -173,7 +173,21 @@ export type LineChartEventProperties = {
     pointIndex: number;
     point: LineChartDataPoint;
   }) => void;
+  /** @deprecated Use `onpointclick` instead. */
+  onPointClick?: (event: {
+    seriesIndex: number;
+    pointIndex: number;
+    point: LineChartDataPoint;
+  }) => void;
   onpointhover?: (
+    event: {
+      seriesIndex: number;
+      pointIndex: number;
+      point: LineChartDataPoint;
+    } | null
+  ) => void;
+  /** @deprecated Use `onpointhover` instead. */
+  onPointHover?: (
     event: {
       seriesIndex: number;
       pointIndex: number;
@@ -186,4 +200,6 @@ export type LineChartEventProperties = {
    * highlighting without knowledge of the chart's internal state.
    */
   onchartready?: (api: ChartHighlightAPI) => void;
+  /** @deprecated Use `onchartready` instead. */
+  onChartReady?: (api: ChartHighlightAPI) => void;
 };

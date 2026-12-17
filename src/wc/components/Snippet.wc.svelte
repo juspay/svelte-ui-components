@@ -13,7 +13,8 @@
       oncopy: { type: 'Object' },
       onerror: { type: 'Object' },
       copyIcon: { type: 'Object' },
-      multiline: { type: 'Boolean', reflect: true }
+      multiline: { type: 'Boolean', reflect: true },
+      onCopy: { type: 'Object' }
     }
   }}
 />

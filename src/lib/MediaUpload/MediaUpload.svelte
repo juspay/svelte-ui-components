@@ -7,6 +7,7 @@
   import closeSvg from '#lib/assets/close.svg?raw';
   import fileSvg from '#lib/assets/file.svg?raw';
   import type { MediaUploadItem, MediaUploadProperties, MediaUploadRejection } from './properties';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     label,
@@ -28,12 +29,37 @@
     errorMessages,
     files = $bindable([]),
     animateCounter = false,
-    onchange,
-    onremove,
-    onerror,
+    onchange: onchangeProp,
+    onFilesChange: onFilesChangeLegacy,
+    onremove: onremoveProp,
+    onRemove: onRemoveLegacy,
+    onerror: onerrorProp,
+    onRejected: onRejectedLegacy,
     testId,
     classes
   }: MediaUploadProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onchange = $derived(
+    resolveDeprecatedProp(
+      'MediaUpload',
+      'onFilesChange',
+      'onchange',
+      onFilesChangeLegacy,
+      onchangeProp
+    )
+  );
+  const onremove = $derived(
+    resolveDeprecatedProp('MediaUpload', 'onRemove', 'onremove', onRemoveLegacy, onremoveProp)
+  );
+  const onerror = $derived(
+    resolveDeprecatedProp('MediaUpload', 'onRejected', 'onerror', onRejectedLegacy, onerrorProp)
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onchange, onremove, onerror);
+  });
 
   let items: MediaUploadItem[] = $state([]);
   let error: string = $state('');

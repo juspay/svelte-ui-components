@@ -4,6 +4,7 @@
   import Img from '#lib/Img/Img.svelte';
   import type { ListItemProperties } from './properties';
   import { resolveLabelHtml } from './label';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     leftImageUrl,
@@ -27,11 +28,21 @@
     centerContent,
     rightContent,
     bottomContent,
-    onleftimageclick,
-    onrightimageclick,
-    oncentertextclick,
-    onitemclick,
-    ontopsectionclick,
+    onleftimageclick: onleftimageclickProp,
+    onleftImageClick: onleftImageClickLegacy,
+    onLeftImageClick: onLeftImageClickLegacy,
+    onrightimageclick: onrightimageclickProp,
+    onrightImageClick: onrightImageClickLegacy,
+    onRightImageClick: onRightImageClickLegacy,
+    oncentertextclick: oncentertextclickProp,
+    oncenterTextClick: oncenterTextClickLegacy,
+    onCenterTextClick: onCenterTextClickLegacy,
+    onitemclick: onitemclickProp,
+    onitemClick: onitemClickLegacy,
+    onItemClick: onItemClickLegacy,
+    ontopsectionclick: ontopsectionclickProp,
+    ontopSectionClick: ontopSectionClickLegacy,
+    onTopSectionClick: onTopSectionClickLegacy,
     onkeydown,
     classes,
     transformSvg,
@@ -39,6 +50,94 @@
     ariaSelected,
     id
   }: ListItemProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onleftimageclick = $derived(
+    resolveDeprecatedProp(
+      'ListItem',
+      'onLeftImageClick',
+      'onleftimageclick',
+      onLeftImageClickLegacy,
+      resolveDeprecatedProp(
+        'ListItem',
+        'onleftImageClick',
+        'onleftimageclick',
+        onleftImageClickLegacy,
+        onleftimageclickProp
+      )
+    )
+  );
+  const onrightimageclick = $derived(
+    resolveDeprecatedProp(
+      'ListItem',
+      'onRightImageClick',
+      'onrightimageclick',
+      onRightImageClickLegacy,
+      resolveDeprecatedProp(
+        'ListItem',
+        'onrightImageClick',
+        'onrightimageclick',
+        onrightImageClickLegacy,
+        onrightimageclickProp
+      )
+    )
+  );
+  const oncentertextclick = $derived(
+    resolveDeprecatedProp(
+      'ListItem',
+      'onCenterTextClick',
+      'oncentertextclick',
+      onCenterTextClickLegacy,
+      resolveDeprecatedProp(
+        'ListItem',
+        'oncenterTextClick',
+        'oncentertextclick',
+        oncenterTextClickLegacy,
+        oncentertextclickProp
+      )
+    )
+  );
+  const onitemclick = $derived(
+    resolveDeprecatedProp(
+      'ListItem',
+      'onItemClick',
+      'onitemclick',
+      onItemClickLegacy,
+      resolveDeprecatedProp(
+        'ListItem',
+        'onitemClick',
+        'onitemclick',
+        onitemClickLegacy,
+        onitemclickProp
+      )
+    )
+  );
+  const ontopsectionclick = $derived(
+    resolveDeprecatedProp(
+      'ListItem',
+      'onTopSectionClick',
+      'ontopsectionclick',
+      onTopSectionClickLegacy,
+      resolveDeprecatedProp(
+        'ListItem',
+        'ontopSectionClick',
+        'ontopsectionclick',
+        ontopSectionClickLegacy,
+        ontopsectionclickProp
+      )
+    )
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(
+      onleftimageclick,
+      onrightimageclick,
+      oncentertextclick,
+      onitemclick,
+      ontopsectionclick
+    );
+  });
 
   // DESIGN_PRINCIPLES.md principle 4: a region only takes role="button" + a tab stop when
   // it was actually given its own click handler -- otherwise a single list item nests up to

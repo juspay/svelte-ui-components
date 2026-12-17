@@ -55,4 +55,6 @@ export type IframeViewerEventProperties = {
    * `allowedOrigins` and whose source is the embedded iframe window.
    */
   onmessage?: (event: MessageEvent) => void;
+  /** @deprecated Use `onmessage` instead. */
+  onMessage?: (event: MessageEvent) => void;
 };

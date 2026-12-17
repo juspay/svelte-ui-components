@@ -13,6 +13,7 @@
   import chevronRightSvg from '#lib/assets/chevron-right-lg.svg?raw';
   import editSvg from '#lib/assets/edit.svg?raw';
   import deleteSvg from '#lib/assets/delete.svg?raw';
+  import { readDeprecatedProps, resolveDeprecatedProp } from '../deprecation';
 
   let {
     images,
@@ -30,16 +31,65 @@
     deleteIcon,
     itemFooter,
     testId,
-    onimageclick,
-    oneditclick,
-    ondeleteclick,
-    onopen,
-    onclose,
-    onchange,
+    onimageclick: onimageclickProp,
+    onImageClick: onImageClickLegacy,
+    oneditclick: oneditclickProp,
+    onEditClick: onEditClickLegacy,
+    ondeleteclick: ondeleteclickProp,
+    onDeleteClick: onDeleteClickLegacy,
+    onopen: onopenProp,
+    onOpen: onOpenLegacy,
+    onclose: oncloseProp,
+    onDismiss: onDismissLegacy,
+    onchange: onchangeProp,
+    onIndexChange: onIndexChangeLegacy,
     onkeydown,
     classes,
     lightboxTransitionDuration
   }: GalleryProperties = $props();
+
+  // Every spelling this component still accepts resolves to one value; the lowercase one wins.
+  const onimageclick = $derived(
+    resolveDeprecatedProp(
+      'Gallery',
+      'onImageClick',
+      'onimageclick',
+      onImageClickLegacy,
+      onimageclickProp
+    )
+  );
+  const oneditclick = $derived(
+    resolveDeprecatedProp(
+      'Gallery',
+      'onEditClick',
+      'oneditclick',
+      onEditClickLegacy,
+      oneditclickProp
+    )
+  );
+  const ondeleteclick = $derived(
+    resolveDeprecatedProp(
+      'Gallery',
+      'onDeleteClick',
+      'ondeleteclick',
+      onDeleteClickLegacy,
+      ondeleteclickProp
+    )
+  );
+  const onopen = $derived(
+    resolveDeprecatedProp('Gallery', 'onOpen', 'onopen', onOpenLegacy, onopenProp)
+  );
+  const onclose = $derived(
+    resolveDeprecatedProp('Gallery', 'onDismiss', 'onclose', onDismissLegacy, oncloseProp)
+  );
+  const onchange = $derived(
+    resolveDeprecatedProp('Gallery', 'onIndexChange', 'onchange', onIndexChangeLegacy, onchangeProp)
+  );
+
+  // Read once at mount so a deprecated spelling is reported even if the event never fires.
+  $effect.pre(() => {
+    readDeprecatedProps(onimageclick, oneditclick, ondeleteclick, onopen, onclose, onchange);
+  });
 
   let lightboxDiv: HTMLDivElement | null = $state(null);
   let closeButtonWrap: HTMLDivElement | null = $state(null);

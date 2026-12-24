@@ -447,6 +447,8 @@ test("DateRangePicker's typed date fields show inline error text while the typed
   const startDateInput = page.getByTestId('drp-typeable-dates-demo-start-date');
   const originalValue = await startDateInput.inputValue();
   await expect(startDateInput).toHaveAttribute('aria-invalid', 'false');
+  const apply = picker.getByRole('button', { name: 'Apply date selection' });
+  await expect(apply).toBeEnabled();
 
   await step(
     page,
@@ -475,13 +477,26 @@ test("DateRangePicker's typed date fields show inline error text while the typed
 
   await step(
     page,
-    'Blurring an unparseable field discards it and reverts to the last committed value.',
+    'Blurring keeps the rejected text in the field, still marked invalid, and Apply stays disabled.',
     async () => {
       await startDateInput.blur();
     }
   );
+  await expect(startDateInput).toHaveValue('13/45/9999');
+  await expect(startDateInput).toHaveAttribute('aria-invalid', 'true');
+  expect(await resolvedDescription(page, '[data-pw="drp-typeable-dates-demo-start-date"]')).toBe(
+    'Enter a date this picker accepts, like 12 Mar 2025.'
+  );
+  await expect(apply).toBeDisabled();
+
+  await step(page, 'Correcting the date clears the error and enables Apply again.', async () => {
+    await startDateInput.fill(originalValue);
+    await startDateInput.blur();
+  });
   await expect(startDateInput).toHaveValue(originalValue);
   await expect(startDateInput).toHaveAttribute('aria-invalid', 'false');
+  await expect(startDateInput).not.toHaveAttribute('aria-describedby');
+  await expect(apply).toBeEnabled();
 });
 
 // The previous title for the test below ("...describes itself through

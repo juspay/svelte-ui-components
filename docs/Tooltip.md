@@ -67,7 +67,7 @@ Override these custom properties to theme the component.
 
 ## Tooltip Action
 
-The `tooltip` Svelte action is a renderless alternative to the `<Tooltip>` component. It attaches hover and focus listeners directly to the host element without injecting a wrapper `<div>`, so it does not affect flex-child sizing inside toolbars and icon rows. The bubble uses `position: fixed` coordinates in the closest open native dialog in the trigger’s DOM tree, otherwise in the trigger’s shadow root or `document.body`. The bubble is measured after mounting, clamped so it never crosses the viewport edge (8px margin), and flipped to the opposite side when the preferred side has no room; the arrow stays anchored over the trigger even when the bubble shifts.
+The `tooltip` Svelte action is a renderless alternative to the `<Tooltip>` component. It attaches hover and focus listeners directly to the host element without injecting a wrapper `<div>`, so it does not affect flex-child sizing inside toolbars and icon rows. The bubble uses `position: fixed` coordinates in the closest open native dialog in the trigger’s DOM tree, otherwise in the trigger’s shadow root or `document.body`. The bubble is measured after mounting, clamped so a top or bottom bubble never crosses the viewport edge (8px margin, and at most the viewport width minus 16px), and flipped to the opposite side when the preferred side has no room; the arrow stays anchored over the trigger even when the bubble shifts.
 
 ```svelte
 <script>

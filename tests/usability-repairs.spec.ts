@@ -178,7 +178,7 @@ test.describe('consumer usability repairs', () => {
             (tipBox?.width ?? 0) / 2 -
             ((triggerBox?.x ?? 0) + (triggerBox?.width ?? 0) / 2)
         )
-      ).toBeLessThan(12);
+      ).toBeLessThan(2);
     }
   });
 

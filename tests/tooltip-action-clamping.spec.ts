@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { fixtureBaseURL } from './support/fixture-server';
 import { gotoHydrated } from './support/hydrated';
 
 // The use:tooltip action used to centre its bubble on the trigger with a bare
@@ -91,5 +92,42 @@ test.describe('tooltip action — viewport clamping', () => {
     }
     // Flipped: the bubble sits fully above the trigger instead of below it.
     expect(bubbleBox.y + bubbleBox.height).toBeLessThanOrEqual(triggerBox.y + 1);
+  });
+});
+
+test.describe('tooltip action — bubble width', () => {
+  test.use({ viewport: { width: 360, height: 640 } });
+
+  test.beforeEach(async ({ page }) => {
+    await page.goto(`${fixtureBaseURL}/tooltip-action/`);
+  });
+
+  // Side placements are never shifted horizontally, so wrapping is all that
+  // keeps them on screen when neither side has room.
+  test('a side bubble with no room on either side wraps inside the viewport', async ({ page }) => {
+    await page.getByRole('button', { name: 'Side' }).hover();
+    const box = await page.getByRole('tooltip').boundingBox();
+    if (box === null) {
+      throw new Error('boundingBox is null');
+    }
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(360);
+  });
+
+  test('a width set through classes applies to the bubble', async ({ page }) => {
+    await page.getByRole('button', { name: 'Sized' }).hover();
+    // 120px of content plus the default 10px of padding on each side.
+    await expect(page.getByRole('tooltip')).toHaveCSS('width', '120px');
+    expect((await page.getByRole('tooltip').boundingBox())?.width).toBeCloseTo(140, 0);
+  });
+
+  test('a bubble allowed to be wider than the viewport stays inside it', async ({ page }) => {
+    await page.getByRole('button', { name: 'Wide' }).hover();
+    const box = await page.getByRole('tooltip').boundingBox();
+    if (box === null) {
+      throw new Error('boundingBox is null');
+    }
+    expect(box.x).toBeGreaterThanOrEqual(7.5);
+    expect(box.x + box.width).toBeLessThanOrEqual(352.5);
   });
 });

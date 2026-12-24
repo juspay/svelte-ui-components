@@ -103,6 +103,14 @@ export const tooltip = (
     viewportPortalTarget(node, true).appendChild(bubbleEl);
   };
 
+  // Top and bottom bubbles are centred from their measured width, so that width must
+  // not depend on `left`. Shrink-to-fit stops at the containing block's right edge;
+  // this margin moves that limit to the viewport width instead, without setting a
+  // `width` that would override one from `classes`.
+  const unboundedByLeft = (left: number): string => {
+    return `calc(100% - ${left}px - 100vw + ${2 * EDGE_MARGIN}px)`;
+  };
+
   /**
    * Compute and apply `top`/`left` fixed coordinates plus arrow styles based on the
    * current bounding rect of the host element and the active `position` option.
@@ -124,6 +132,13 @@ export const tooltip = (
     const arrowSize = 5; // px — matches --tooltip-arrow-size default
     const bg = 'var(--tooltip-arrow-color,var(--tooltip-background,#333333))';
     const t = 'transparent';
+
+    // Side bubbles keep shrink-to-fit: a right-hand bubble wraps at the edge instead of crossing it.
+    const centred = preferred === 'top' || preferred === 'bottom';
+    if (centred) {
+      bubbleEl.style.left = '0px';
+      bubbleEl.style.marginRight = unboundedByLeft(0);
+    }
 
     // Stubbed DOMs (unit tests) report no dimensions; clamping then no-ops.
     const bubbleWidth = bubbleEl.offsetWidth || 0;
@@ -178,6 +193,9 @@ export const tooltip = (
     const fixed = viewportPortalPosition(parent, left, top);
     bubbleEl.style.top = `${fixed.top}px`;
     bubbleEl.style.left = `${fixed.left}px`;
+    if (centred) {
+      bubbleEl.style.marginRight = unboundedByLeft(fixed.left);
+    }
     bubbleEl.style.transformOrigin = '0 0';
     bubbleEl.style.transform = fixed.transform === '' ? 'none' : fixed.transform;
 

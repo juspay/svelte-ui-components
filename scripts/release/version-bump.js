@@ -43,6 +43,10 @@ const OTHER_BREAKING = new RegExp(`(${MAINTENANCE})(\\(.+\\))?!:`);
 // commits -- the same failure as reading only the newest commit, one level up.
 const ROOT_TAG = /^(\d+)\.(\d+)\.(\d+)$/;
 const MCP_TAG = /^mcp-(\d+)\.(\d+)\.(\d+)$/;
+// Everything the MCP tarball is built from: its build copies `docs/` in, so a
+// docs change is a change to what it serves. The `publish-mcp` gate in
+// .github/workflows/release.yml matches the same folders.
+export const MCP_PATHS = ['mcp', 'docs'];
 // Release commits from before the move to tags are still in the history, and
 // must never drive a bump.
 const ANY_RELEASE = /^chore\(release\):/;
@@ -156,7 +160,7 @@ export function latestReleaseTag(target = 'root', options = {}) {
 /**
  * Every commit after `since` (or the whole history when null), newest first.
  *
- * @param {{ cwd?: string, path?: string, since?: string | null }} [options]
+ * @param {{ cwd?: string, paths?: readonly string[], since?: string | null }} [options]
  * @returns {readonly Commit[]}
  */
 export function readLog(options = {}) {
@@ -166,8 +170,8 @@ export function readLog(options = {}) {
   if (typeof options.since === 'string') {
     args.push(`${options.since}..HEAD`);
   }
-  if (typeof options.path === 'string') {
-    args.push('--', options.path);
+  if (options.paths) {
+    args.push('--', ...options.paths);
   }
   return git(args, options.cwd)
     .split('\x1e')
@@ -186,12 +190,12 @@ export function readLog(options = {}) {
  */
 export function planRelease(target = 'root', options = {}) {
   const last = latestReleaseTag(target, options);
-  // MCP versions only what happened inside `mcp/`, which is also what gates
-  // the job running at all. The root package versions the whole tree.
+  // MCP versions only what happened inside MCP_PATHS. The root package versions
+  // the whole tree.
   const commits = readLog({
     cwd: options.cwd,
     since: last?.tag ?? null,
-    ...(target === 'mcp' ? { path: 'mcp' } : {})
+    ...(target === 'mcp' ? { paths: MCP_PATHS } : {})
   });
   const bump = bumpForRange(commits);
   const baseVersion = last?.version ?? null;

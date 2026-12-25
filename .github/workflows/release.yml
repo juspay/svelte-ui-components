@@ -87,8 +87,10 @@ jobs:
             echo "No root package changes detected"
           fi
 
-          # MCP package = anything under mcp/
-          MCP_CHANGES=$(echo "$CHANGED_FILES" | grep "^mcp/" || true)
+          # MCP package = anything under mcp/, plus docs/, which its build
+          # copies into the tarball. scripts/release/version-bump.js ranges
+          # over the same two folders.
+          MCP_CHANGES=$(echo "$CHANGED_FILES" | grep -E "^(mcp|docs)/" || true)
           if [ -n "$MCP_CHANGES" ]; then
             echo "mcp_changed=true" >> "$GITHUB_OUTPUT"
             echo "MCP package has changes:"
@@ -559,8 +561,8 @@ jobs:
 
       # `--mcp` changes two things from the root job: the range stops at
       # MCP's own last tag (`mcp-X.Y.Z`) rather than the root package's, and it
-      # counts only commits that touched `mcp/`, which is also what gates this
-      # job running at all.
+      # counts only commits that touched `mcp/` or `docs/`, which is also what
+      # gates this job running at all.
       - name: Determine MCP version
         id: version-bump
         run: node scripts/release/version-bump.js --mcp

@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -8,6 +8,7 @@ import {
   bumpForRange,
   incrementVersion,
   latestReleaseTag,
+  MCP_PATHS,
   planRelease,
   versionOfTag
 } from './version-bump.js';
@@ -177,7 +178,33 @@ describe('planning a release from the git history', { timeout: 30_000 }, () => {
     expect(mcp.newVersion).toBe('4.0.3');
   });
 
-  it('counts only commits that touched mcp/ for the MCP package', () => {
+  it('counts a docs-only commit for the MCP package, which ships docs/', () => {
+    const { dir, git, commit } = repo();
+    commit('fix(mcp): first', 'mcp/a.txt');
+    git('tag', '-a', 'mcp-4.0.0', '-m', 'r');
+    commit('feat(skeleton): document it', 'docs/Skeleton.md');
+    const plan = planRelease('mcp', { cwd: dir });
+    expect(plan.commits.map((entry) => entry.subject)).toEqual(['feat(skeleton): document it']);
+    expect(plan.newVersion).toBe('4.1.0');
+  });
+
+  it('gates the MCP publish job on the same folders it versions from', () => {
+    const workflow = readFileSync(join(process.cwd(), '.github/workflows/release.yml'), 'utf8');
+    const gate = /MCP_CHANGES=.*grep -E "\^\(([a-z|]+)\)\/"/.exec(workflow);
+    expect(gate?.[1].split('|').sort()).toEqual([...MCP_PATHS].sort());
+  });
+
+  it('does not count a src-only commit for the MCP package', () => {
+    const { dir, git, commit } = repo();
+    commit('fix(mcp): first', 'mcp/a.txt');
+    git('tag', '-a', 'mcp-4.0.0', '-m', 'r');
+    commit('feat(root): library only', 'src/a.txt');
+    const plan = planRelease('mcp', { cwd: dir });
+    expect(plan.commits).toEqual([]);
+    expect(plan.newVersion).toBe('4.0.1');
+  });
+
+  it('counts only commits that touched what the MCP package ships', () => {
     const { dir, git, commit } = repo();
     commit('fix(mcp): first', 'mcp/a.txt');
     git('tag', '-a', 'mcp-4.0.0', '-m', 'r');

@@ -6,7 +6,7 @@
     "url": "git+https://github.com/juspay/svelte-ui-components.git",
     "directory": "mcp"
   },
-  "description": "MCP server for @juspay/svelte-ui-components - provides structured access to component props, CSS variables, and usage patterns",
+  "description": "MCP server for @juspay/svelte-ui-components - provides structured access to component props, CSS variables, and usage patterns from the library docs",
   "type": "module",
   "main": "build/index.js",
   "bin": {

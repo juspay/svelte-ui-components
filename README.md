@@ -589,6 +589,8 @@ npm install @juspay/svelte-ui-components-mcp
 
 It provides full component documentation — props, events, CSS variables, type references — through a standard MCP tool interface. Useful for integrating component knowledge into AI coding assistants.
 
+The package ships a copy of `docs/`, so a push to `release` that changes `docs/` or `mcp/` publishes a new version of it once the release checks pass.
+
 ---
 
 ## Development

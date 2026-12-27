@@ -111,6 +111,11 @@ export const tooltip = (
     return `calc(100% - ${left}px - 100vw + ${2 * EDGE_MARGIN}px)`;
   };
 
+  // The same margin, used to stop shrink-to-fit `space` pixels after `left`.
+  const boundedTo = (left: number, space: number): string => {
+    return `calc(100% - ${left + space}px)`;
+  };
+
   /**
    * Compute and apply `top`/`left` fixed coordinates plus arrow styles based on the
    * current bounding rect of the host element and the active `position` option.
@@ -138,11 +143,14 @@ export const tooltip = (
     if (centred) {
       bubbleEl.style.left = '0px';
       bubbleEl.style.marginRight = unboundedByLeft(0);
+    } else {
+      bubbleEl.style.marginRight = '';
     }
+    bubbleEl.style.overflowWrap = 'break-word';
 
     // Stubbed DOMs (unit tests) report no dimensions; clamping then no-ops.
-    const bubbleWidth = bubbleEl.offsetWidth || 0;
-    const bubbleHeight = bubbleEl.offsetHeight || 0;
+    let bubbleWidth = bubbleEl.offsetWidth || 0;
+    let bubbleHeight = bubbleEl.offsetHeight || 0;
     const viewportWidth =
       typeof window !== 'undefined' && window.innerWidth > 0
         ? window.innerWidth
@@ -167,6 +175,18 @@ export const tooltip = (
 
     const side: TooltipPosition =
       !fits(preferred) && fits(oppositeOf(preferred)) ? oppositeOf(preferred) : preferred;
+
+    // Unlike a right-hand bubble, a left one does not reach a viewport edge by itself.
+    const leftSpace = rect.left - OFFSET - EDGE_MARGIN;
+    const squeezed = side === 'left' && !fits('left');
+    if (squeezed) {
+      bubbleEl.style.left = '0px';
+      bubbleEl.style.marginRight = boundedTo(0, leftSpace);
+      // break-word leaves the minimum width at the longest word, which may not fit either.
+      bubbleEl.style.overflowWrap = 'anywhere';
+      bubbleWidth = bubbleEl.offsetWidth || 0;
+      bubbleHeight = bubbleEl.offsetHeight || 0;
+    }
 
     let top: number;
     let left: number;
@@ -195,6 +215,8 @@ export const tooltip = (
     bubbleEl.style.left = `${fixed.left}px`;
     if (centred) {
       bubbleEl.style.marginRight = unboundedByLeft(fixed.left);
+    } else if (squeezed) {
+      bubbleEl.style.marginRight = boundedTo(fixed.left, leftSpace);
     }
     bubbleEl.style.transformOrigin = '0 0';
     bubbleEl.style.transform = fixed.transform === '' ? 'none' : fixed.transform;

@@ -114,6 +114,50 @@ test.describe('tooltip action — bubble width', () => {
     expect(box.x + box.width).toBeLessThanOrEqual(360);
   });
 
+  test('a left bubble with no room on either side wraps between the edge and its trigger', async ({
+    page
+  }) => {
+    const trigger = page.getByRole('button', { name: 'Left' });
+    // Focus, not hover: the trigger moves below, and a pointer left behind would hide the bubble.
+    await trigger.focus();
+    const tip = page.getByRole('tooltip');
+    const expectBesideTrigger = async () => {
+      const box = await tip.boundingBox();
+      const triggerBox = await trigger.boundingBox();
+      if (box === null || triggerBox === null) {
+        throw new Error('boundingBox is null');
+      }
+      expect(box.x).toBeGreaterThanOrEqual(7.5);
+      expect(box.x + box.width).toBeLessThanOrEqual(triggerBox.x);
+    };
+    await expectBesideTrigger();
+
+    // A scroll repositions the visible bubble, which has to keep the same limit.
+    await page.evaluate(() => window.dispatchEvent(new Event('scroll')));
+    await expectBesideTrigger();
+    const squeezedWidth = (await tip.boundingBox())?.width ?? 0;
+
+    // Once the trigger has room on its left, the limit must not linger.
+    await trigger.evaluate((el) => {
+      el.style.left = '300px';
+    });
+    await page.evaluate(() => window.dispatchEvent(new Event('scroll')));
+    await expectBesideTrigger();
+    expect((await tip.boundingBox())?.width ?? 0).toBeGreaterThan(squeezedWidth + 20);
+  });
+
+  test('a squeezed left bubble breaks a word that is wider than the space', async ({ page }) => {
+    const trigger = page.getByRole('button', { name: 'Unbroken' });
+    await trigger.hover();
+    const box = await page.getByRole('tooltip').boundingBox();
+    const triggerBox = await trigger.boundingBox();
+    if (box === null || triggerBox === null) {
+      throw new Error('boundingBox is null');
+    }
+    expect(box.x).toBeGreaterThanOrEqual(7.5);
+    expect(box.x + box.width).toBeLessThanOrEqual(triggerBox.x);
+  });
+
   test('a width set through classes applies to the bubble', async ({ page }) => {
     await page.getByRole('button', { name: 'Sized' }).hover();
     // 120px of content plus the default 10px of padding on each side.
